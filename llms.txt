@@ -1,0 +1,18 @@
+# Karaca Games
+
+Choose from 12 games and play right in your browser.
+
+- [Little Shop](https://karacaismail.github.io/en/little-shop/) Fill orders from the shelves before you run out of moves.
+- [Pack and Go](https://karacaismail.github.io/en/pack-and-go/) Fit your belongings into a suitcase.
+- [Color Factory](https://karacaismail.github.io/en/color-factory/) Mix colors to match the target shade.
+- [Clean My World](https://karacaismail.github.io/en/clean-my-world/) Scrub away the dirt and make your world sparkle.
+- [Pocket Garden](https://karacaismail.github.io/en/pocket-garden/) Grow and harvest your plants.
+- [Lost and Found](https://karacaismail.github.io/en/lost-and-found/) Follow the clues to pick out a lost item.
+- [Tiny Hotel](https://karacaismail.github.io/en/tiny-hotel/) Tell your own story in a hotel room.
+- [Toy Hospital](https://karacaismail.github.io/en/toy-hospital/) Repair toys and get them back in play.
+- [Two Little Friends](https://karacaismail.github.io/en/two-little-friends/) Guide two friends to solve puzzles together.
+- [One More Floor](https://karacaismail.github.io/en/one-more-floor/) Manage a tower floor by floor.
+- [Tiny Island](https://karacaismail.github.io/en/tiny-island/) Build your own island.
+- [Mini Metro Town](https://karacaismail.github.io/en/mini-metro-town/) Manage transport between neighborhoods.
+
+karacahanismail@gmail.com
