@@ -3,8 +3,20 @@ out="$PWD/../../evidence"
 sudo setfacl -m "u:$(id -un):rw" /dev/kvm
 sdkmanager "emulator" 'platforms;android-37.0' 'build-tools;37.0.0' 'system-images;android-36;aosp_atd;x86_64' > /dev/null
 emulator -accel-check
+export ANDROID_AVD_HOME="$HOME/.android/avd"
+export ANDROID_USER_HOME="$HOME/.android"
+mkdir -p "$ANDROID_AVD_HOME"
 avdmanager create avd --name test --package 'system-images;android-36;aosp_atd;x86_64' --device pixel_6 <<<no
+if [ ! -f "$ANDROID_AVD_HOME/test.ini" ]; then
+  ini=$(find "$HOME" "$ANDROID_HOME" -name test.ini -path "*/avd/*" -print -quit)
+  test -n "$ini"
+  export ANDROID_AVD_HOME=$(dirname "$ini")
+fi
+emulator -list-avds | grep -Fx test
 emulator @test -no-snapshot -no-window -gpu swiftshader -noaudio -no-boot-anim -memory 2048 >"$out/emulator.log" 2>&1 &
+emu=$!
+sleep 8
+kill -0 "$emu" || { tail -30 "$out/emulator.log"; exit 1; }
 node android-build.mjs
 timeout 150 adb wait-for-device
 timeout 180 bash -c 'until adb shell getprop sys.boot_completed |grep -q 1;do sleep 2;done'
