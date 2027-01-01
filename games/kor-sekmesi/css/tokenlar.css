@@ -1,0 +1,172 @@
+/* Kor Sekmesi merkezi tokenlar. Bütün renk, yazı, boşluk, köşe, gölge ve süre değerleri buradadır.
+   Kimlik: fırın içi. Koyu kömür zemin, kül rengi kabuk, patlıcan moru öz, soğuk çelikten beyaz kora ısınan top.
+   CSS ortam ve kapsayıcı sorgusunda var() okunmaz. Eşikler burada ve test/token-denetim.mjs içinde yazılıdır:
+     640px  yatay yerleşim bu genişlikten sonra açılır. Piksel seçildi: yerleşim yazı boyuna değil ekran biçimine bağlıdır.
+     12rem  yatayda ad sütunu bundan darsa kural cümlesi gizlenir. Cümle menüde de yazar.
+     4rem   dikeyde sahnenin üstünde bu kadar boşluk varsa oyunun adı görünür.
+     8rem   boşluk bu kadarsa ad büyür ve kural cümlesi de görünür. */
+@font-face {
+  font-family: 'Outfit';
+  src: url('../fonts/outfit.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Yazı */
+  --yazi-ailesi: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --yazi-kucuk: 0.875rem; /* 14 px, en küçük okunan metin */
+  --yazi-govde: 1rem; /* 16 px */
+  --yazi-baslik: 1.25rem;
+  --yazi-buyuk: 1.5rem;
+  --yazi-dev: 3rem;
+  --yazi-tabela: clamp(3rem, 34cqh, 5rem); /* dikeyde oyunun adı, üstündeki boşlukla büyür */
+  --satir: 1.25;
+  --satir-govde: 1.45;
+  --satir-tek: 1;
+  --satir-yuk: calc(var(--yazi-govde) * var(--satir-govde)); /* gövde metninin bir satırı */
+  --agirlik-govde: 450;
+  --agirlik-orta: 600;
+  --agirlik-kalin: 750;
+  --harf-arasi-etiket: 0.04em;
+
+  /* Ana palet */
+  --komur-derin: #120d0b;
+  --komur: #1c1512;
+  --komur-ust: #2a1f1a;
+  --komur-acik: #3d2e27;
+  --komur-cizgi: #6b574b;
+  --krem: #f8ecd9;
+  --krem-soluk: #cdbba6;
+  --kul: #b7a592;
+  --kul-acik: #ddd0be;
+  --kul-koyu: #84735f;
+  --celik: #93a7b8;
+  --celik-acik: #c9d6e0;
+  --celik-koyu: #4c5a66;
+  --mor: #2d1b33;
+  --mor-acik: #6d4a78;
+  --kor-beyaz: #fff4dc;
+  --kor-sari: #ffc94d;
+  --kor-sari-acik: #ffdc85;
+  --kor-turuncu: #ff8a2b;
+  --kor-kirmizi: #e4482b;
+  --kor-koyu: #8f2b1d;
+  --cam-gobegi: #62e3cb;
+  --cam-gobegi-koyu: #1d6d62;
+
+  /* Anlamlı arayüz tokenları */
+  --zemin: var(--komur-derin);
+  --yuzey: var(--komur-ust);
+  --yuzey-ic: var(--komur);
+  --metin: var(--krem);
+  --metin-ikincil: var(--krem-soluk);
+  --dugme: var(--komur-acik);
+  --dugme-uzeri: var(--komur-cizgi);
+  --dugme-basili: var(--komur);
+  --dugme-metin: var(--krem);
+  --birincil: var(--kor-sari);
+  --birincil-uzeri: var(--kor-sari-acik);
+  --birincil-basili: var(--kor-turuncu);
+  --birincil-metin: var(--komur-derin);
+  --secili: var(--kor-sari);
+  --secili-metin: var(--komur-derin);
+  --devredisi: var(--komur);
+  --devredisi-metin: var(--krem-soluk);
+  --guc: var(--cam-gobegi);
+  --odak: currentColor;
+  --odak-kalinlik: 0.25rem;
+  --odak-ic: 22%;
+  --odak-alt: 0.2em; /* başlıkta odak çizgisinin yazıya uzaklığı */
+  --perde: rgb(10 7 6 / 0.72);
+  --gizli-boy: 1px;
+  --cizgi: 1px;
+  --golge-yazi: 0 0 0.25rem var(--komur-derin), 0 0 0.75rem var(--komur-derin), 0 0.125rem 0 var(--komur-derin);
+
+  /* Canvas renkleri. js/tokenlar.js içindeki R bunları okur. */
+  --c-firinUst: #1a1210;
+  --c-firinAlt: #2b1712;
+  --c-derz: var(--kul-koyu);
+  --c-kabuk: var(--kul);
+  --c-kabukIsik: var(--kul-acik);
+  --c-kabukKalin: var(--kul-koyu);
+  --c-kabukBenek: #5f5244;
+  --c-oz: var(--mor);
+  --c-ozKenar: var(--mor-acik);
+  --c-ayna: var(--celik);
+  --c-aynaIsik: var(--celik-acik);
+  --c-aynaKoyu: var(--celik-koyu);
+  --c-guc: var(--cam-gobegi);
+  --c-gucKoyu: var(--cam-gobegi-koyu);
+  --c-isi0: var(--celik);
+  --c-isi1: #c9806a;
+  --c-isi2: var(--kor-kirmizi);
+  --c-isi3: var(--kor-turuncu);
+  --c-isi4: var(--kor-sari);
+  --c-korBeyaz: var(--kor-beyaz);
+  --c-korSari: var(--kor-sari);
+  --c-korTuruncu: var(--kor-turuncu);
+  --c-korKirmizi: var(--kor-kirmizi);
+  --c-korKoyu: var(--kor-koyu);
+  --c-cubuk: #59493f;
+  --c-cubukIsik: #8a776a;
+  --c-pipSonuk: var(--komur-derin);
+  --c-yazi: var(--krem);
+  --c-yaziKontur: var(--komur-derin);
+  --c-kul: var(--kul-acik);
+  --c-duman: var(--krem-soluk);
+
+  /* Boşluk ve ölçü. Boşluklar pikseldir: yazı büyüyünce boşluk büyümez, yer metne ve sahneye kalır. */
+  --b-1: 4px;
+  --b-2: 8px;
+  --b-3: 12px;
+  --b-4: 16px;
+  --b-6: 24px;
+  --hedef: 44px; /* en küçük dokunma alanı */
+  --hedef-genis: 56px;
+  --kose: 0.875rem;
+  --kose-kucuk: 0.5rem;
+  --kose-hap: 999px;
+  --golge: 0 0.75rem 2.5rem rgb(0 0 0 / 0.55);
+  --golge-dugme: 0 0.125rem 0 rgb(0 0 0 / 0.45);
+  --pencere-gen: 26rem;
+  --panel-en-az: 9rem;
+  --panel-en-cok: 17rem;
+  --nokta-sutun: 4;
+  --eylem-esneme: 3;
+  --nokta: 0.5rem;
+  --nokta-buyuk: 0.75rem; /* tabeladaki beş ısı noktası */
+  --tabela-satir: 0.95;
+  --anahtar-gen: 2.75rem;
+  --anahtar-yuk: 1.5rem;
+  --anahtar-top: 1.125rem;
+  --anahtar-kayma: 1.25rem;
+  --simge: 1.5rem;
+  /* Üst bilgi 14rem'den genişse sayaçlar tek satırdır, darsa alt alta dizilir. Puan büyüyünce satır atlamaz. */
+  --sayac-gecis: calc((14rem - 100%) * 999);
+
+  /* Sahne: 3'e 4 oran. Dikeyde kapsayıcıya sığar, yatayda yüksekliğe göre genişler.
+     Sahnenin alt sınırları pikseldir: yazı büyüyünce sahne küçülmez. */
+  --sahne-oran: 3 / 4;
+  --sahne-gen: min(100cqw, 75cqh);
+  --sahne-en-az: 320px; /* dikeyde en az 240 piksel genişlik */
+  --yan-en-az: 144px; /* yatayda yan sütunların en dar hali */
+  --sahne-yatay: min(calc((100dvh - var(--b-6)) * 0.75), calc(100vw - var(--yan-en-az) * 2 - var(--b-4) * 2 - var(--b-6)));
+  --sahne-dikey-en-cok: calc((100vw - var(--b-4)) / 0.75); /* tam genişlikte sahnenin yüksekliği */
+  --bant-ust: 52%; /* tuğla ızgarasının hemen altı */
+  --anlatim-en-az: var(--satir-yuk); /* anlatım satırı hep yer tutar: sahne oyun içinde boy değiştirmez */
+  --anlatim-ogren: calc(var(--satir-yuk) * 2);
+  --kaydir-golge: var(--b-6);
+
+  /* Hareket */
+  --egri: cubic-bezier(.65, 0, .35, 1);
+  --sure-hizli: 120ms;
+  --sure-orta: 240ms;
+  --sure-bant: 1600ms;
+  --sure-tekrar: 170ms; /* basılı yön düğmesinde açı adımının tekrarı */
+  --sure-sonuc: 650ms; /* son efekt görünsün diye sonuç penceresinden önceki pay */
+  --sure-devam: 500ms; /* duraklamadan uçan topa dönerken hazırlık payı */
+  --sure-nisan-koruma: 300ms; /* yakalama anındaki basış koru atmaz */
+  --bant-kayma: 0.5rem;
+}

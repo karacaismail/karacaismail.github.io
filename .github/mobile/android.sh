@@ -55,7 +55,9 @@ import sharp from 'sharp'
 import fs from 'node:fs'
 const root='../../evidence/'
 const files=fs.readdirSync(root).filter(v=>v.endsWith('.png'))
-if(files.length!==48)throw Error('Missing device screenshots')
+// Four pictures per game: phone and tablet, both ways up.
+const games=fs.readFileSync('ids.txt','utf8').trim().split('\n').length
+if(files.length!==4*games)throw Error('Missing device screenshots')
 for(const file of files){
  const stats=await sharp(root+file).stats()
  if(stats.channels.slice(0,3).every(c=>c.stdev<5))throw Error('Blank screenshot '+file)

@@ -1,0 +1,148 @@
+/* Kenardan merkezi tokenlar. Bütün renk, yazı, boşluk, köşe, gölge, süre ve eğri değerleri buradadır. */
+@font-face {
+  font-family: 'Outfit';
+  src: url('../fonts/outfit.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Yazı */
+  --yazi-ailesi: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --yazi-kucuk: 0.875rem; /* 14 px, en küçük okunan metin */
+  --yazi-govde: 1rem; /* 16 px */
+  --yazi-sayi: 1.375rem;
+  --yazi-baslik: 1.625rem;
+  --satir: 1.3;
+  --satir-tek: 1;
+  --agirlik-govde: 420;
+  --agirlik-orta: 560;
+  --agirlik-kalin: 700;
+  --harf-arasi-etiket: 0.04em;
+
+  /* Ana palet: kum tepsisi ve sırlı çakıl */
+  --kum: #f3ebdd;
+  --kum-acik: #fbf6ec;
+  --tepsi: #e4d6bf;
+  --tepsi-kenar: #b79a6f;
+  --tepsi-kenar-koyu: #8f744c;
+  --cukur: #d8c7ab;
+  --murekkep: #2b2622;
+  --murekkep-yumusak: #453d36;
+  --murekkep-ikincil: #5a5048;
+  --kiremit: #b4472e;
+  --zeytin: #5e6b2a;
+  --deniz-cami: #1f6f78;
+  --hardal: #9a6200;
+  --erik: #6b3f6e;
+  --kazik: #3a2f28;
+
+  /* Anlamlı arayüz tokenları */
+  --zemin: var(--kum);
+  --yuzey: var(--kum-acik);
+  --metin: var(--murekkep);
+  --metin-ikincil: var(--murekkep-ikincil);
+  --dugme: var(--tepsi);
+  --dugme-uzeri: var(--cukur);
+  --dugme-basili: var(--tepsi-kenar);
+  --dugme-metin: var(--murekkep);
+  --birincil: var(--murekkep);
+  --birincil-uzeri: var(--murekkep-yumusak);
+  --birincil-basili: var(--kazik);
+  --birincil-metin: var(--kum-acik);
+  --secili: var(--deniz-cami);
+  --devredisi-metin: var(--murekkep-ikincil);
+  --devredisi-soluk: 0.55;
+  --centik-dolu: var(--kiremit);
+  --centik-bos: var(--cukur);
+  --odak: var(--murekkep);
+  --odak-ters: var(--kum-acik);
+  --odak-kalinlik: 0.1875rem;
+  --odak-bosluk: 0.125rem;
+  --perde: rgb(43 38 34 / 0.45);
+  --saydam: transparent;
+  --gizli-boy: 1px;
+
+  /* Canvas renkleri. js/tokenlar.js bu adları R ile okur. */
+  --c-tepsi: var(--tepsi);
+  --c-kenar: var(--tepsi-kenar);
+  --c-kenar-koyu: var(--tepsi-kenar-koyu);
+  --c-cukur: var(--cukur);
+  --c-tas-1: var(--kiremit);
+  --c-tas-2: var(--zeytin);
+  --c-tas-3: var(--deniz-cami);
+  --c-tas-4: var(--hardal);
+  --c-tas-5: var(--erik);
+  --c-ortak: var(--kum-acik);
+  --c-kazik: var(--kazik);
+  --c-murekkep: var(--murekkep);
+  --c-isik: var(--kum-acik);
+
+  /* Boşluk ve ölçü */
+  --b-1: 0.25rem;
+  --b-2: 0.5rem;
+  --b-3: 0.75rem;
+  --b-4: 1rem;
+  --b-5: 1.5rem;
+  --dokunma: 2.75rem; /* 44 px */
+  --dugme-boy: 3rem;
+  --dugme-buyuk-boy: 3.25rem;
+  --kenar-payi: 8px; /* px: metin büyüyünce kenar payı büyümez, tahtaya yer kalır */
+  /* Tahta ölçüleri px ile yazılır: metin büyüyünce tahta büyümez, sayfa uzar. */
+  --tahta-en-az-en: 288px; /* 6 sütun x 44 px ve tepsi kenarı */
+  --tahta-en-az-boy: 336px; /* 7 satır x 44 px, tepsi kenarı ve gölgesi */
+  --panel-en: min(22rem, 40vw);
+  --oyun-en-cok: 34rem;
+  --oyun-yatay-en-cok: 60rem;
+  --oyun-yatay-boy: min(100dvh, 44rem); /* geniş ekranda oyun ortada durur */
+  --pencere-en-cok: calc(100vw - 1.5rem);
+  --pencere-boy-en-cok: calc(100dvh - 1.5rem);
+  --durum-boy: 2.6em; /* iki satır */
+  --pencere-en: 28rem;
+  --bolum-dugme: 3.5rem;
+  --bolum-sutun: 4;
+  --centik-en: 0.5rem;
+  --centik-boy: 0.875rem;
+  --centik-buyuk-en: 0.875rem;
+  --centik-buyuk-boy: 1.75rem;
+  --centik-egim: -12deg;
+  --anahtar-en: 3rem;
+  --anahtar-boy: 1.75rem;
+  --anahtar-top: 1.25rem;
+  --anahtar-yol: 1.25rem;
+  --anahtar-yazi-taban: 8rem;
+  --simge: 1.5rem;
+  --simge-cizgi: 0.1875rem;
+  --cizgi: 1px;
+
+  /* Köşe */
+  --kose-2: 0.875rem;
+  --kose-3: 1.25rem;
+  --kose-tam: 62.5rem;
+
+  /* Gölge */
+  --golge-dugme: 0 0.125rem 0 rgb(43 38 34 / 0.16);
+  --golge-yaprak: 0 -0.25rem 1.75rem rgb(43 38 34 / 0.22);
+  --golge-pencere: 0 0.75rem 2.5rem rgb(43 38 34 / 0.3);
+  --yaprak-kayma: 1.5rem;
+
+  /* Hareket */
+  --egri: cubic-bezier(.65, 0, .35, 1);
+  --sure-hizli: 120ms; /* düğme, anahtar, fiske izi */
+  --sure-orta: 220ms; /* yaprak ve pencere */
+  --sure-az: 60ms; /* azaltılmış harekette kalan kısa geçiş */
+  --sure-kayma: 160ms;
+  --sure-ufalanma: 170ms;
+  --sure-sira: 18ms; /* grubun taşları arasındaki gecikme */
+  --sure-dogum: 200ms;
+  --sure-sarsinti: 150ms;
+  --sure-dalga: 460ms;
+  --sure-parcacik: 520ms;
+  --sure-ret: 260ms;
+  --sure-dizilme: 260ms; /* bölüm açılırken taşların yerine oturması */
+  --sure-dizilme-sira: 14ms;
+  --sure-gosterge: 1500ms; /* öğretici parmağın bir turu */
+  --sure-gosterge-bekle: 2400ms; /* giriş yoksa öğretici parmak bu kadar sonra çıkar */
+  --sure-yazi-bekle: 6000ms; /* giriş yoksa yazılı ipucu bu kadar sonra çıkar */
+}

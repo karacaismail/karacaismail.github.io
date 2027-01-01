@@ -1,111 +1,149 @@
 # İsmail Karaca
 
-> İsmail Karaca'nın girişimleri, GitHub Pages sayfaları, tarayıcı oyunları ve diğer ürünleri tek sayfada. Her kaydın bağlantısı ve kısa açıklaması var.
+> İsmail Karaca'nın girişimleri, müşteri ve işveren siteleri, GitHub Pages sayfaları, tarayıcı oyunları ve diğer ürünleri tek sayfada.
 
 ## Girişimlerim
 
-- [Titanlar](https://titanlar.com): Eğitim ve danışmanlık markası. Deneyimi gençlere ve işletmelere aktarır.
-- [AtonotA](https://atonota.com/tr): İstanbul merkezli AtonotA, teknoloji girişimlerine sermaye ortağı olur.
-- [idpass](https://idpass.dev/tr): Bütün uygulamalarınız için tek giriş.
-- [corecore](https://corecore.app/tr): Şirket uygulamalarınız tek panelde.
-- [corecore geliştirici sitesi](https://corecore.dev/tr): Çok kiracılı SaaS uygulamaları için açık kaynaklı ortak temel.
-- [karacaismail.com](https://karacaismail.com): İsmail Karaca'nın yönetim görevleri, danışmanlığı ve ürünleri bu sitededir.
-- [Karaca Consultant A.Ş.](https://karacaismail.com/profil/karaca-consultant): İstanbul merkezli yönetim danışmanlığı şirketi.
-- [Özgeçmiş](https://karacaismail.github.io/mycv/): İsmail Karaca'nın Türkçe ve İngilizce özgeçmişi.
+Kurduğum markalar, şirketim ve kendi sitelerim.
+
+- [Titanlar](https://titanlar.com): Eğitim ve danışmanlık markası. Deneyimi gençlere ve işletmelere aktarır. Tür: Marka.
+- [AtonotA](https://atonota.com/tr): İstanbul merkezli AtonotA, teknoloji girişimlerine sermaye ortağı olur. Tür: Şirket.
+- [idpass](https://idpass.dev/tr): Bütün uygulamalarınız için tek giriş. Tür: Ürün markası.
+- [corecore](https://corecore.app/tr): Şirket uygulamalarınız tek panelde. Tür: Ürün markası.
+- [corecore geliştirici sitesi](https://corecore.dev/tr): Çok kiracılı SaaS uygulamaları için açık kaynaklı ortak temel. Tür: Ürün sitesi.
+- [karacaismail.com](https://karacaismail.com): İsmail Karaca'nın yönetim görevleri, danışmanlığı ve ürünleri bu sitededir. Tür: Kişisel site.
+- [Karaca Consultant A.Ş.](https://karacaismail.com/profil/karaca-consultant): İstanbul merkezli yönetim danışmanlığı şirketi. Tür: Şirket.
+- [Özgeçmiş](https://karacaismail.github.io/mycv/): İsmail Karaca'nın Türkçe ve İngilizce özgeçmişi. Tür: Kişisel site.
+
+## Müşteri ve işveren siteleri
+
+Görev aldığım kurumlar ve hazırladığım siteler. Bu kurumlar ve markalar bana ait değildir.
+
+- [istoc.com](https://istoc.com): İşletmeler arası (B2B) toptan ticaret pazaryeri. İlişki: Görev aldığım kurum.
+- [thoptan.com](https://thoptan.com): İşletmeler arası (B2B) toptan satış pazaryeri. Satıcılar mağaza açar. İlişki: Görev aldığım kurum.
+- [CronBI](https://cronbi.com): CronBI adını taşıyan alan adı. Sayfada henüz içerik yok. İlişki: Görev aldığım kurum.
+- [Turksab Group](https://www.turksab.com): Turksab Group'un kurumsal sitesi. Danışmanlık ve toptan e-ticaret işlerini tanıtır. İlişki: Görev aldığım kurum.
+- [Merpolon](https://merpolon.com): Merteks Elastomer'in kurumsal sitesi. Kauçuk ve poliüretan kaplı merdaneleri tanıtır. İlişki: Hazırladığım site.
+- [SUPPA CO](https://karacaismail.github.io/suppa/): Füme dana ürünleri markası SUPPA CO'nun sitesi. İlişki: Hazırladığım site.
 
 ## Sayfalarım
 
-GitHub Pages ile yayınlanan sayfalar. Listede taslaklar ve denemeler de var.
+GitHub Pages ile yayınlanan sayfalar. Listede taslaklar, denemeler ve başka markalar için hazırladığım işler de var.
 
 ### Plan ve strateji
 
-- [Girişimci Aksiyon Planı](https://karacaismail.github.io/decisionactplanclaude/): Girişimci Aksiyon Planı: sekiz karar, otuz beş adım, kanıta dayalı kapılar
-- [Karar Atlası · Karar panosu](https://karacaismail.github.io/decisionactplancodex/): Girişimci kararları için yerel çalışma alanı
-- [Karar Kitabı: 50 Stratejik Düşünme Modeli](https://karacaismail.github.io/karar/): Karar Kitabı, 50 stratejik düşünme modeli, uygulama adımları ve gerçek iş vakalarıyla.
-- [Yazılım geliştirme stratejisi · İş Fikirlerim](https://karacaismail.github.io/isfikirlerimchatgpt/): Kanıta dayalı kişisel iş fikri değerlendirmeleri, kapsamı açık geçici portföy.
+- [Girişimci Aksiyon Planı](https://karacaismail.github.io/decisionactplanclaude/): İş fikrinizi sekiz karar ve otuz beş adımla sınayan plan aracı.
+- [Karar Atlası: karar panosu](https://karacaismail.github.io/decisionactplancodex/): İş fikrini sınayan, kanıt ve görev tutan çalışma alanı.
+- [Karar Kitabı: 50 Stratejik Düşünme Modeli](https://karacaismail.github.io/karar/): Modelleri uygulama adımları ve gerçek iş vakalarıyla anlatır.
+- [İş Fikirlerim: yazılım geliştirme stratejisi](https://karacaismail.github.io/isfikirlerimchatgpt/): Yazılım projelerini ve geliştirme adımlarını karşılaştıran karar masası.
 - [Proje Seçim Şablonu](https://karacaismail.github.io/bpclaude/): Altı ayda nakit hedefi için proje seçim ve puanlama defteri.
-- [Girişim atlası · BPGPT](https://karacaismail.github.io/bpgpt/): Girişimlerini yeniden keşfet: yazılım türü, amacı, somut kullanım örneği ve gelir stratejisi.
-- [Icebox Görev Formu (plane-icebox-form)](https://karacaismail.github.io/plane-icebox-form/)
-- [Icebox Görev Formu (plane-icebox-form-claude)](https://karacaismail.github.io/plane-icebox-form-claude/): Plane Icebox görev formu, mobile-first (320px→8K), WCAG 2.2 AA, React + Mantine + Radix + ECharts + Phosphor
-- [Strateji Simülatörü](https://karacaismail.github.io/strategy-simulator/): Strateji Simülatörü, planlama öncesi yapılandırılmış bir değerlendirme aracı. Tek dosya, çevrimdışı, veriler yalnızca tarayıcıda.
+- [Girişim atlası · BPGPT](https://karacaismail.github.io/bpgpt/): Her girişimin yazılım türünü, amacını ve gelir stratejisini anlatır.
+- [Icebox görev formu](https://karacaismail.github.io/plane-icebox-form/): İşi, sınırlarını ve kalite ölçütlerini altı adımda tarif eden form.
+- [Icebox görev formu: Claude sürümü](https://karacaismail.github.io/plane-icebox-form-claude/): Aynı formun dar ekrandan başlayan, erişilebilirlik hedefli sürümü.
+- [Strateji Simülatörü](https://karacaismail.github.io/strategy-simulator/): Bir fikri planlamadan önce en çok 32 soruyla değerlendirir.
 - [meta-framer](https://karacaismail.github.io/actionplan/): Stratejik iş kırılımı ve görev yönetimi aracı.
-- [Great Doers v4](https://karacaismail.github.io/great-doers-v4/)
-- [Agile 12 Prensip: Kesintisiz Sunum](https://karacaismail.github.io/agile12/)
+- [Cups & Clouds: dijital pazarlama denetimi ve eylem panosu](https://karacaismail.github.io/capclouds/): Site denetimi, rakip karşılaştırması, yol haritası ve bütçe hesabı.
+- [Great Doers v4](https://karacaismail.github.io/great-doers-v4/): Great Doers için stratejik eylem planı ve yatırım karar odası.
+- [Agile 12 Prensip: Kesintisiz Sunum](https://karacaismail.github.io/agile12/): Çevik yaklaşımın 12 ilkesini kendiliğinden ilerleyen slaytlarla gösterir.
+- [Mutiler · 20 Aylık Yol Haritası · 2026-2027](https://karacaismail.github.io/mutiler/): Etiket ve ambalaj işinde niş liderlik için 500.000 TL bütçeli strateji.
+- [Segika · 12 Aylık Yatırım Geri Dönüş Raporu](https://karacaismail.github.io/tamsamsom/): Büyüme ile kâr ve zarar dengesini senaryolarla gösteren etkileşimli rapor.
+- [Asimod: yatırım raporu ve simülasyon](https://karacaismail.github.io/asimodanaliz/): İç giyim markası için pazar büyüklüğü, birim ekonomisi ve pazar payı benzetimi.
 - [Stratejik Kâr Pusulası](https://karacaismail.github.io/Stratejik-Kar-Pusulasi/): E-ticaret satıcıları için maliyet ve kârlılık hesaplayıcı.
 
 ### arsam.net
 
-- [DestekTeşvik: Başvuru İşletim Sistemi](https://karacaismail.github.io/destektesvik/): ARSAM için destek, hibe ve teşvik başvuru işletim sistemi. Uygunluk, sıralama, çift finansman kontrolü ve başvuru sırası.
-- [ARSAM.NET · Yönetim ve Karar Admin Paneli (arsamstr)](https://karacaismail.github.io/arsamstr/)
-- [arsam.net tasarım akımları](https://karacaismail.github.io/arsam-tasarim-akimlari/): arsam.net için 14 tasarım akımı, tek ürün mimarisi. Mobil öncelikli emlak SaaS sayfa galerisi.
+- [DestekTeşvik: Başvuru İşletim Sistemi](https://karacaismail.github.io/destektesvik/): Destek, hibe ve teşvik başvurularında uygunluğu ve sırayı izler.
+- [ARSAM.NET yönetim ve karar paneli](https://karacaismail.github.io/arsamstr/): Patron soruları, ortak kararlar, geciken işler ve uyum riskleri tek panelde.
+- [arsam.net tasarım akımları](https://karacaismail.github.io/arsam-tasarim-akimlari/): Aynı ilan verisiyle hazırlanmış 14 farklı sayfa tasarımı.
 - [arsam.net tasarım akımları (ikinci kopya)](https://karacaismail.github.io/emlak123/): Tasarım akımları galerisinin ikinci kopyası.
-- [ARSAM.NET · Yönetim ve Karar Admin Paneli (arsamrefleks)](https://karacaismail.github.io/arsamrefleks/)
-- [arsamprototypev19 · Experiment Board](https://karacaismail.github.io/arsamprototypev19/): 17 tasarım akımı, aynı arsa ilanı. Deney anahtarlı prototip vitrini.
-- [LandX: AI-First Arsa Pazaryeri](https://karacaismail.github.io/landxpanelpages/): LandX, AI-first arsa pazaryeri. Alıcı, satıcı/emlakçı ve yönetici panelleri.
-- [arsam.net](https://karacaismail.github.io/arsafoinal/)
-- [arsam/labs · konsol](https://karacaismail.github.io/aifirst/)
+- [arsam.net: kurucu CEO anlaşması ve yol haritası](https://karacaismail.github.io/yanhak/): Anlaşma senaryolarını ve koşullu talep paketini hazırlayan araç.
+- [ARSAM.NET yönetim ve karar paneli: eski tarihli kopya](https://karacaismail.github.io/arsamrefleks/): Aynı panelin daha önce güncellenen kopyası.
+- [arsam.net: Yatırımcı Sunumu](https://karacaismail.github.io/finalarsa/): Başlangıç bütçesini, yatırımcı rolünü ve ilk 90 gün hedeflerini anlatır.
+- [arsam.net prototip vitrini](https://karacaismail.github.io/arsamprototypev19/): Aynı kurgusal arsa ilanı 17 ayrı tasarım akımıyla üretildi.
+- [LandX: yapay zekâ öncelikli arsa pazaryeri](https://karacaismail.github.io/landxpanelpages/): Alıcı, satıcı ve yönetici panellerini gösteren ön yüz.
+- [arsam.net: sekiz bölümlü yatırım sunumu](https://karacaismail.github.io/arsafoinal/): Yatırım tutarını, pazarı, stratejiyi ve finansal planı anlatır.
+- [arsam/labs konsolu](https://karacaismail.github.io/aifirst/): İlanları, satıcı sağlığını ve dolandırıcılık kümelerini izleyen konsol denemesi.
+- [arsam.net: Arsa Arazi Yatırım Sunumu](https://karacaismail.github.io/arsa/): 2026-2032 dönemi için temkinli senaryoda gelir ve gider eğrileri.
+- [arsam.net: stratejik finansal plan](https://karacaismail.github.io/arsam/): Temkinli senaryoda 18 aylık projeksiyon, pazar ve başabaş hesabı.
 
 ### Yapay zekâ
 
 - [GenUI Atlas](https://karacaismail.github.io/agenticodex/): Üretken arayüz araçları, kümeleri ve iş akışları atlası.
-- [Fabrika Karar Merkezi](https://karacaismail.github.io/agenticlaude/): Fabrika Karar Merkezi: kararlar ve dayandıkları kaynaklı bulgular
+- [Fabrika Karar Merkezi](https://karacaismail.github.io/agenticlaude/): Kararları ve dayandıkları 3.468 kaynaklı bulguyu bir arada gösterir.
 - [futuristic](https://karacaismail.github.io/futuristic/): Yapay zekâ ile video ve yazılım üretimi üzerine araştırma atlası.
-- [AiCommandCard: Cihaz Önizleme](https://karacaismail.github.io/codexpanelaicard/)
-- [claudepanelaicard Storybook sayfası](https://karacaismail.github.io/claudepanelaicard/)
-- [AURA: AI-First Workspace](https://karacaismail.github.io/teamslike/)
+- [CronHR: insan kaynakları paneli demosu](https://karacaismail.github.io/CronHR/): Yapay zekâ destekli panelin örnek verili ön yüzü.
+- [AiCommandCard: Cihaz Önizleme](https://karacaismail.github.io/codexpanelaicard/): Bileşeni telefon, tablet ve bilgisayar boyutlarında gösterir.
+- [Panel bileşenleri: Storybook kataloğu](https://karacaismail.github.io/claudepanelaicard/): Renk, yazı, boşluk ve yerleşim bileşenlerini örnekleriyle gösterir.
+- [AURA: AI-First Workspace](https://karacaismail.github.io/teamslike/): Yapay zekâ öncelikli iletişim çalışma alanı demosu.
 
 ### Tasarım
 
 - [UI Kit](https://karacaismail.github.io/ui-kit-platform/): Arayüz bileşenlerini canlı önizleme ve düzenlenebilir kodla gösteren çalışma alanı.
-- [GenUX Typography Studio](https://karacaismail.github.io/genux-typography-studio/): HTML5 elementleri ve ürün türleri için tipografi kararları: test et, karşılaştır, standartlaştır.
-- [arasta · Cihaz laboratuvarı (arasta-open-pencil)](https://karacaismail.github.io/arasta-open-pencil/): Arasta B2B marketplace: native open-pencil design, 484 adaptive screens, static viewer and measured tool evaluation
-- [arasta · Cihaz laboratuvarı (arasta-openpencil-zseven)](https://karacaismail.github.io/arasta-openpencil-zseven/): arasta: 484 adaptive B2B marketplace screens designed natively in ZSeven OpenPencil
-- [Arasta · Ekran görüntüleyici](https://karacaismail.github.io/arasta-penpot-mcp/): Penpot 2.18 yalnızca MCP ile: adaptive B2B pazar yeri tasarımları, uyum/direnç raporu ve MCP iyileştirmeleri
+- [GenUX Typography Studio](https://karacaismail.github.io/genux-typography-studio/): HTML öğeleri ve ürün türleri için yazı kararlarını karşılaştıran araç.
+- [arasta cihaz laboratuvarı: open-pencil](https://karacaismail.github.io/arasta-open-pencil/): B2B pazaryeri tasarımını 22 ekran boyunda gösteren görüntüleyici.
+- [arasta cihaz laboratuvarı: ZSeven OpenPencil](https://karacaismail.github.io/arasta-openpencil-zseven/): Aynı pazaryeri ekranlarının ZSeven OpenPencil ile tasarlanan sürümü.
+- [Arasta ekran görüntüleyici: Penpot](https://karacaismail.github.io/arasta-penpot-mcp/): Penpot ile tasarlanıp koda çevrilen 22 sayfa, 22 ekran boyunda.
 - [Ürün Detay Sayfası Laboratuvarı](https://karacaismail.github.io/b2bproductpage/): Tek ürün için 12 farklı ürün detay sayfası tasarımı.
-- [Lottie GSAP Components](https://karacaismail.github.io/lottiegsapcomponents/)
+- [Lottie GSAP Components](https://karacaismail.github.io/lottiegsapcomponents/): GSAP ve Lottie ile hazırlanmış animasyon bileşenleri koleksiyonu.
 
 ### Frappe
 
 - [frappesetup](https://karacaismail.github.io/frappesetup/): corecore ve idpass için Frappe ile SaaS geliştirme görevleri.
-- [Satış Ortaklığı](https://karacaismail.github.io/sales-partner-web/): Sales Partner panel ön yüzü. Örnek veriyle tarayıcıda çalışır.
+- [Satış Ortaklığı](https://karacaismail.github.io/sales-partner-web/): Satış ortaklarının hakediş ve ödemelerini izleyen, örnek verili panel.
 - [SaaS özellik atlası](https://karacaismail.github.io/saas/): SaaS geliştirme planı ve özellik listesi.
 - [Press talimatları](https://karacaismail.github.io/pressguide/): Frappe Press için uygulamalı kurulum notları.
 - [Frappe App Atlası](https://karacaismail.github.io/frappe-app-atlasi/): Frappe ve ERPNext uygulamalarını teknik güven ve özellik puanıyla karşılaştırır.
-- [GenUI Frontend Gereksinimleri](https://karacaismail.github.io/genui/): Ant Design + Frappe Framework merkezli, Keycloak kimlikli, yapay zekâ öncelikli GenUI frontend için gereksinim ve mimari sözleşmesi.
+- [GenUI ön yüz gereksinimleri](https://karacaismail.github.io/genui/): Ant Design ve Frappe tabanlı ön yüz için gereksinim ve mimari sözleşmesi.
+- [Hakediş uyum platformu: yazılım geliştirme teklifi](https://karacaismail.github.io/hrmshakedis/): İnşaat firması için özel geliştirme teklifi ve aşamalı proje planı.
+
+### istoc
+
+- [iStoc Satış ve Pazarlama Planı](https://karacaismail.github.io/19ekim/): Ekip için roller, iş akışları, hedefler ve 90 günlük eylem planı.
+- [istoc.com ana sayfası: tasarım önerisi](https://karacaismail.github.io/istochome/): Toptan pazaryerinin ana sayfası için hazırladığım yeni tasarım.
+- [İstoc Pazar Yeri Rehberi](https://karacaismail.github.io/istocpazar2/): Soğuk başlangıç sorunu için problem haritası ve çözüm önerileri.
+- [İstoç B2B iş listesi](https://karacaismail.github.io/istoc-b2b-backlog/): Pazaryeri görevlerini, bağımlılıkları, riskleri ve öncelikleri tutan çalışma alanı.
+- [iStoc.com: Proje Yönetim Sistemi](https://karacaismail.github.io/istockanban/): Pazaryeri geliştirme aşamaları için kanban tahtası.
+- [istoc.com: yapay zekâ temelli B2B pazaryeri strateji paneli](https://karacaismail.github.io/istocpazar/): İstoç esnafının dünya pazarına çıkışı için 10 adımlık plan.
 
 ### Meta-framework
 
 - [Domain Checklist](https://karacaismail.github.io/metaframework/): Boştaki 950 .com alan adı adayı için kontrol listesi.
 - [Docs Viewer](https://karacaismail.github.io/docs-viewer/): Statik JSON ile çalışan mimari belge görüntüleyici.
-- [Framework Master: JSON-driven DDD Modüler Monolith (framework-renderer)](https://karacaismail.github.io/framework-renderer/): JSON-driven, AI-first eğitim ve mimari referans rehberi. DDD modüler monolith framework için interaktif dokümantasyon.
-- [Framework Master: JSON-driven DDD Modüler Monolith (ddd_moduler_monolith)](https://karacaismail.github.io/ddd_moduler_monolith/): JSON-driven, AI-first eğitim ve mimari referans rehberi. DDD modüler monolith framework için interaktif dokümantasyon.
+- [Framework Master: modüler monolit rehberi](https://karacaismail.github.io/framework-renderer/): Modüler monolit mimarisi için etkileşimli eğitim ve başvuru rehberi.
+- [Framework Master: modüler monolit rehberi (ikinci yayın)](https://karacaismail.github.io/ddd_moduler_monolith/): Aynı rehberin ikinci yayını.
 - [Karar Sihirbazı](https://karacaismail.github.io/condtechstackform/): Koşullu formu Kanban önerisine çeviren karar aracı.
-- [LandX: Agent-Native Meta-Framework](https://karacaismail.github.io/landxpanel/): AI-first meta-framework modül kataloğu. 6 katman, 33 modül, agent-native runtime.
+- [LandX: Agent-Native Meta-Framework](https://karacaismail.github.io/landxpanel/): Altı katman ve 33 modülden oluşan modül kataloğu.
 
 ### AtonotA
 
-- [Workbench](https://karacaismail.github.io/atonota-workbench/): Atonota static Workbench application launcher
-- [Atonota: Eylem planı](https://karacaismail.github.io/atonota-action-plan/): Atonota için ilişkili genel ve kişisel eylem planı
-- [Atonota: Developer Console](https://karacaismail.github.io/devpanel/): AI-first, DX odaklı developer panel, tanım-öncelikli, test-önce (devpanel.md)
+- [Workbench](https://karacaismail.github.io/atonota-workbench/): AtonotA ekibinin tasarım araçlarını ve bileşen hattını açan başlatıcı.
+- [Atonota: Eylem planı](https://karacaismail.github.io/atonota-action-plan/): Genel ve kişisel yol haritaları, görevler ve altyapı adımları.
+- [Atonota: geliştirici konsolu](https://karacaismail.github.io/devpanel/): Tasarlama, yürütme, gözlem ve denetim ekranlarını toplayan panel.
 
 ### Oyun
 
 - [Pipsworth](https://karacaismail.github.io/pipsworth/): Rakibin zarını görün, 21 puanla onu geçen zarı kurun. Çocuklara olasılık karşılaştırmayı öğretir.
-- [MONSTER MAZE 3D](https://karacaismail.github.io/incigame/)
+- [MONSTER MAZE 3D](https://karacaismail.github.io/incigame/): Üç boyutlu labirentte mücevherleri toplayın ve çıkış kapısına ulaşın. Dokuz bölüm sizi bekler.
 
 ### Kişisel
 
 - [Özgeçmiş](https://karacaismail.github.io/mycv/): İsmail Karaca'nın Türkçe ve İngilizce özgeçmişi.
+- [Aile planlayıcısı](https://karacaismail.github.io/aile/): Aile bütçesini, ödemeleri ve taşınma hazırlığını bir arada tutar.
+- [Yaşam Planı Pusulası](https://karacaismail.github.io/pusula/): Kişisel beş yıllık plan raporunun eski sürümü.
+- [Yaşam ve Ekonomik Özgürlük Raporu v3](https://karacaismail.github.io/yasam-ekonomik-ozgurluk-raporu/): Kişisel hedefler için beş yıllık plan raporu.
+- [Kurban Bayramı Tatil Planlayıcı: Sefaköy çıkışlı](https://karacaismail.github.io/antalya/): Dört kişilik aile için Akdeniz ve Ege rotasını, süreyi ve giderleri hesaplar.
 
 ### Diğer
 
-- [Rol formu](https://karacaismail.github.io/clddlg/)
-- [Rol keşfi](https://karacaismail.github.io/cdxdlg/): Yetişkinler için bağlamsal rol keşfi ve çevrimdışı TypeScript formu
+- [Rol formu](https://karacaismail.github.io/clddlg/): Yetişkinler için hazırlanmış, kısa ve tam sürümü olan tercih formu.
+- [Rol keşfi](https://karacaismail.github.io/cdxdlg/): Yetişkinler için, internet olmadan da açılan tercih formu.
+- [SUPPA CO](https://karacaismail.github.io/suppa/): Füme dana ürünleri markası SUPPA CO'nun sitesi.
 - [İlk İlkeler](https://karacaismail.github.io/first/): Herbert Spencer'ın First Principles kitabının Türkçe çevirisi ve okuma sitesi.
 - [Espresso Atlası](https://karacaismail.github.io/kahveci/): Kaynaklı espresso makinesi ve ekipman karşılaştırması.
 - [Kitap Atlası](https://karacaismail.github.io/kitapsxsil/): İşletme, strateji ve yönetim kitapları için birleşik okuma kitaplığı.
 - [Strateji Eğitim Atlası](https://karacaismail.github.io/cyriptoEdu/): Algoritmik ticaret stratejilerini öğreten ve simüle eden eğitim sitesi. Yatırım tavsiyesi değildir.
-- [Adres Girişi - Smart Address Input](https://karacaismail.github.io/addressdemo/)
+- [Merpolon](https://karacaismail.github.io/merpolon/): Merteks Elastomer'in kurumsal sitesi. Kauçuk ve poliüretan kaplı merdaneleri tanıtır.
+- [Akıllı adres girişi](https://karacaismail.github.io/addressdemo/): Mahalle ya da semt yazınca adres öneren teslimat formu denemesi.
 
 ## Oyunlarım
 
@@ -118,6 +156,10 @@ GitHub Pages ile yayınlanan sayfalar. Listede taslaklar ve denemeler de var.
 - [Gelin Duymasın](https://karacaismail.github.io/games/gelin-duymasin/): Davetlileri çevirin ve fısıltıyı salonda yayın. Haber geline ulaşırsa deneme yanar. Erken sürüm.
 - [Bir Çorap Daha](https://karacaismail.github.io/games/bir-corap-daha/): Bavula bir eşya daha koyun ya da fermuarı çekin. Bavul patlarsa tur yanar. Erken sürüm.
 - [Poz Kaçtı!](https://karacaismail.github.io/games/poz-kacti/): Basılı tutun ve tarama çizgisini ilerletin. Üç ayrı anı tek fotoğrafta birleştirin. Erken sürüm.
+- [MONSTER MAZE 3D](https://karacaismail.github.io/incigame/): Üç boyutlu labirentte mücevherleri toplayın ve çıkış kapısına ulaşın. Dokuz bölüm sizi bekler. İngilizce.
+- [Yarım Duvar](https://karacaismail.github.io/games/yarim-duvar/): Düğmeyi basılı tutun ve duvarı örün. Top ıslak duvara değerse duvar yıkılır, bırakınca duvar kurur. Erken sürüm.
+- [Kenardan](https://karacaismail.github.io/games/kenardan/): Bir sırayı ya da sütunu kenardan fiskeleyin. Aynı renkli komşu taşlar gider, kalan taşlar o yöne yığılır. Erken sürüm.
+- [Kor Sekmesi](https://karacaismail.github.io/games/kor-sekmesi/): Topu çubukla beş kez sektirin ve kabukları kırın. Beşinci sekmede top kor olur ve özleri deler. Erken sürüm.
 
 ## Diğer ürünlerim
 

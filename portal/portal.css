@@ -1,44 +1,111 @@
 @font-face{font-family:Outfit;src:url(latin-ext.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF}
 @font-face{font-family:Outfit;src:url(latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
 
-/* Bütün değerler bu tokenlardan gelir. Bileşenlere sabit değer yazmayın. */
+/* Bütün değerler bu tokenlardan gelir. Bileşenlere sabit değer yazmayın.
+   test/uretim.test.mjs içindeki token denetimi :root dışındaki her sabit rengi, ölçüyü, süreyi ve eğriyi yakalar. */
 :root{
   color-scheme:light dark;
-  /* Renk */
-  --kagit:#f5f1e8;
-  --yuzey:#ebe5d6;
-  --yuzey-koyu:#ded6c3;
-  --yuzey-uzerinde:#d2c9b3;
-  --murekkep:#1c1a15;
-  --metin:#3a362c;
-  --soluk:#585244;
-  --vurgu:#0d5445;
-  --vurgu-basili:#083a2f;
-  --cizgi:#d3cbb8;
-  --alan-cizgi:#6b6455;
-  --secili-zemin:#1c1a15;
-  --secili-metin:#f5f1e8;
-  --odak:#1c1a15;
-  --yuzen-zemin:#1c1a15;
-  --yuzen-metin:#f5f1e8;
-  --yuzen-ustunde:#3a362c;
-  --golge:0 .25rem 1rem #1c1a1540;
+  /* Zemin ve yüzey: açık şema kararlı beyazdır, bölümler kendi tonunu taşır. */
+  --zemin:#ffffff;
+  --yuzey:#f1f2f6;
+  --yuzey-2:#e3e6ed;
+  --yuzey-3:#d3d7e1;
+  /* Metin */
+  --metin:#0b0c10;
+  --metin-2:#343946;
+  --metin-3:#4d5362;
+  /* Çizgi */
+  --cizgi:#d9dce4;
+  --cizgi-guclu:#6a7080;
+  /* Marka vurgusu: kor kırmızısı */
+  --vurgu:#c2330d;
+  --vurgu-metni:#ffffff;
+  --odak:var(--vurgu);
+  --secili-zemin:#0b0c10;
+  --secili-metin:#ffffff;
+  /* İmza jesti: ismin arkasındaki tek dolu daire. Kapanış aynı rengi zemin yapar. */
+  --imza:#ff5a2b;
+  --imza-metni:#0b0c10;
+  --isim-imza-ustu:var(--metin);
+  --zemin-kapanis:var(--imza);
+  /* Kapanıştaki kesik daire açılıştaki imza dairesini yineler. Üstündeki metin iki tonda da okunur. */
+  --kapanis-daire:#e5481f;
+  --kapanis-metin:#0b0c10;
+  --kapanis-dugme:#0b0c10;
+  --kapanis-dugme-metni:#ffffff;
+  /* Bölüm renkleri ve zeminleri */
+  --renk-girisim:#c2330d;
+  --renk-oyun-kapi:#5a2bd6;
+  --renk-musteri:#0b5c8a;
+  --renk-sayfa:#0a6a57;
+  --renk-urun:#2c47b0;
+  --zemin-musteri:#eceef2;
+  --zemin-sayfa:#d9f0e6;
+  --zemin-urun:#e3e7fb;
+  /* Oyun bölümü iki şemada da gece salonu gibi koyu mordur. Kapak renkleri oyunların kendi rengidir. */
+  --zemin-oyun:#24135c;
+  --renk-oyun:#ffd23f;
+  --oyun-metin:#ffffff;
+  --oyun-metin-2:#ddd4ff;
+  --oyun-cizgi:#4f3aa6;
+  --oyun-cizgi-guclu:#9a86f0;
+  --oyun-odak:#ffd23f;
+  --afis-metin:#1d1836;
+  /* Bölüm zemininde desen yoktur. Bölümleri yalnız renk tonu ayırır. Tek istisna oyun bölümünün ışığıdır. */
+  --isik-oyun-1:#ff7ab83d;
+  --isik-oyun-2:#ffd23f2e;
+  /* Tipografik kapak: kendi sitesi olmayan kaydın tasarlanmış kapağı. Üç ton vardır, iki şemada aynıdır. */
+  --kapak-1-zemin:#0b0c10;
+  --kapak-1-metin:#ffffff;
+  --kapak-1-daire:#ff5a2b;
+  --kapak-2-zemin:#ff5a2b;
+  --kapak-2-metin:#0b0c10;
+  --kapak-2-daire:#ffd23f;
+  --kapak-3-zemin:#0b5c8a;
+  --kapak-3-metin:#ffffff;
+  --kapak-3-daire:#24135c;
+  --kapak-zemin:var(--kapak-1-zemin);
+  --kapak-metin:var(--kapak-1-metin);
+  --kapak-daire:var(--kapak-1-daire);
+  /* Kapak ölçüleri kapağın kendi kutusuna göredir (cqw, cqh). Kapak küçülünce yazı da küçülür, ad 14 pikselin altına inmez. */
+  --kapak-ic:7cqw;
+  --kapak-harf:50cqh;
+  --kapak-ad:max(.875rem,6.5cqw);
+  --kapak-daire-cap:58cqw;
+  --kapak-daire-x:-12cqw;
+  --kapak-daire-y:-26cqw;
+  /* Ürün grubunun tonu. Grup kendi tonunu yazar. */
+  --grup-ton:var(--renk-urun);
+  --isik-oyun:radial-gradient(28rem 28rem at 6% 0,var(--isik-oyun-1),transparent 70%),radial-gradient(36rem 36rem at 98% 100%,var(--isik-oyun-2),transparent 70%);
+  --golge:0 .75rem 2rem #0b0c1029;
+  /* Ekran görüntüsü sayfadan hafif gölgeyle ayrılır. Çerçeve çizgisi yoktur. */
+  --golge-gorsel:0 .125rem .75rem #0b0c1026;
   /* Yazı */
   --yazi:Outfit,system-ui,sans-serif;
-  --boyut-kucuk:.875rem;
-  --boyut-govde:1rem;
-  --boyut-ara:1.125rem;
-  --boyut-ad:1.25rem;
-  --boyut-giris:clamp(1.125rem,2.4vw,1.375rem);
-  /* Başlık ekran eninin sekizde birini geçmez. Metin büyüyünce kelime ortadan bölünmez. */
-  --boyut-baslik:min(clamp(1.75rem,5vw,2.75rem),12vw);
-  --boyut-isim:clamp(2.25rem,10vw,6rem);
+  --y-kucuk:.875rem;
+  --y-govde:1rem;
+  /* Okunan metin yalnız rem ile ölçülür. Kök yazı büyüyünce ad, özet ve adres de aynı oranda büyür. */
+  --y-ara:1.125rem;
+  --y-ad:1.25rem;
+  --y-ad-buyuk:clamp(1.5rem,1.1rem + 1.5vw,2.25rem);
+  --y-vizyon:min(clamp(2rem,1.2rem + 3vw,3.25rem),11vw);
+  /* Dev başlıklar ekran eniyle sınırlıdır. Büyütülmüş metinde de gövde metninden büyük kalır, kelime ortadan bölünmez. */
+  --y-baslik:min(clamp(2rem,1.2rem + 3.6vw,3.75rem),11vw);
+  --y-isim:min(clamp(3.5rem,1.2rem + 7.2vw,7rem),17.5vw);
+  /* Dar ekranda isim tek satırdır. İlk ekranda kapılara yer kalır. */
+  --y-isim-dar:min(2.75rem,12.5vw);
+  --y-no:min(clamp(4rem,2.2rem + 8vw,9rem),24vw);
+  --y-sayac:min(clamp(2.5rem,1.6rem + 3.4vw,4.5rem),14vw);
+  --y-kapanis:min(clamp(2.25rem,1.2rem + 4.6vw,4.75rem),11vw);
   --satir:1.5;
-  --satir-sik:1.1;
+  --satir-sik:1.25;
+  --satir-baslik:.95;
+  --satir-rakam:.8;
   --normal:400;
-  --orta:500;
-  --kalin:620;
-  --sikistirma:-.03em;
+  --yarim:600;
+  --kalin:700;
+  --agir:800;
+  --sikistirma:-.035em;
   --aralama:.08em;
   /* Boşluk */
   --b1:.25rem;
@@ -48,151 +115,612 @@
   --b5:1.5rem;
   --b6:2rem;
   --b7:3rem;
-  --b8:clamp(3.5rem,9vw,7rem);
-  /* Süs boşluğu dar ekranda genişliğe bağlıdır. Metin büyüyünce büyümez. */
-  --kenar-boslugu:min(5vw,4rem);
-  --kutu-boslugu:min(5vw,1.5rem);
-  --dugme-boslugu:min(4vw,1rem);
-  --katman-yuzen:10;
-  --sayfa-eni:74rem;
-  --bas-eni:16rem;
-  --oge-eni:17rem;
-  --gezinme-eni:8.5rem;
-  --okuma-eni:38rem;
-  /* Köşe, kenar, dokunma */
-  --kose:.375rem;
-  --hap:999rem;
-  --ince:1px;
-  --dokunma:2.75rem;
-  /* Odak: çevreyi sarmayan tek çizgi */
-  --odak-kalinlik:3px;
-  --odak-aralik:4px;
-  --odak-alan:inset 0 calc(var(--odak-kalinlik) * -1) 0 0 var(--odak);
+  /* Kenar ve satır içi boşluk ekran eniyle sınırlıdır. Metin büyüyünce metne yer kalır. */
+  --kenar:min(clamp(1rem,4vw,3rem),5vw);
+  --satir-ic:min(.5rem,2.5vw);
+  --afis-ic:min(1rem,5vw);
+  /* Çubuk içerikle aynı sol kenarı kullanır. */
+  --cubuk-kenar:var(--kenar);
+  --bolum-boslugu:clamp(2.25rem,1.5rem + 3vw,3.5rem);
+  --bas-boslugu:clamp(1.25rem,1rem + 1.2vw,2rem);
+  /* Ölçü */
+  --sayfa-eni:76rem;
+  --metin-eni:34rem;
+  --ozet-eni:48rem;
+  --hedef:2.75rem;
+  --hedef-buyuk:3.25rem;
+  --hap-yuk:2.25rem;
+  /* Çubuk yüksekliği ekran boyuyla sınırlıdır. Metin büyüyünce yapışkan çubuk ekranı kapatmaz. Dokunma alanı 44 pikselin altına inmez. */
+  --cubuk-yuk:max(44px,min(3rem,9vh));
+  /* Çubuğun ölçülen yüksekliği. Betik gerçek değeri yazar, betik yoksa tek satır yüksekliği geçerlidir. */
+  --cubuk-olculen:var(--cubuk-yuk);
+  /* Arama alanı ve düğmesi de ekran boyuyla sınırlıdır. */
+  --ara-yuk:max(44px,min(2.75rem,9vh));
+  --simge:min(1.25rem,6vw);
+  /* Dar çubukta bağlantı adları arasında en az 12 piksel boşluk kalır. Arama düğmesinin simgesi içerik kenarına hizalanır. */
+  --b-ic:.375rem;
+  --ara-tasma:min(.75rem,3.75vw);
+  --ara-bosluk:min(.75rem,3vw);
+  --ara-en-az:12ch;
+  --simge-cizgi:2;
+  --ara-ic:calc(var(--ara-bosluk) * 2 + var(--simge));
+  --nokta:1px;
+  --kirp:inset(50%);
+  --yari:50%;
+  --tam:100%;
+  --cizgi-kalinlik:.0625rem;
+  --cizgi-kalin:.125rem;
+  --isaret-kalinlik:.25rem;
+  --odak-kalinlik:.1875rem;
+  --odak-aralik:.25rem;
+  --imza-isareti:2rem;
+  /* İmza dairesi ismin yazı boyuyla büyür. Tek satırda küçük, iki satırda büyük durur. */
+  --imza-cap:2.15em;
+  --imza-cap-dar:1.5em;
+  --imza-tasma:.55em;
+  --kapi-oran:2/1;
+  /* Dar ve kısa ekranda kapı tek satırdır: küçük görsel solda, yazı sağda. */
+  --kapi-kucuk:4rem;
+  /* Dar ekranda küçük görsel, ekran görüntüsünün küçültülmüşü değildir. Görselin bir köşesine yakın kırpımdır. */
+  --yakin:2.2;
+  --yakin-kapi:2.6;
+  --olcek-tam:1;
+  --gorsel-olcek:var(--olcek-tam);
+  --bakis-sol-ust:0% 0%;
+  --bakis-ust:50% 0%;
+  --bakis-sag-ust:100% 0%;
+  --bakis-sol:0% 50%;
+  --bakis-orta:50% 50%;
+  --bakis-sag:100% 50%;
+  --bakis-alt:50% 100%;
+  --bakis:var(--bakis-sol-ust);
+  --satir-gorsel:6.5rem;
+  --oyun-kare:4.5rem;
+  --vizyon-gorsel:20rem;
+  /* Dar ekranda öne çıkan oyunun görseli az kırpılır: şapka ve çene görünür. */
+  --vizyon-dar-oran:5/4;
+  --vizyon-bakis:50% 15%;
+  --oyna-kare:min(2rem,10vw);
+  /* Temizleme düğmesi 44 pikselden dar olmaz. Büyütülmüş metinde yazılan kelimeye yer kalır. */
+  --sil-eni:max(44px,min(2.75rem,14vw));
+  --ekran-boyu:100dvh;
+  --bos-boyu:60vh;
+  --kapanis-cap:min(30rem,85vw);
+  --kapanis-tasma:min(9rem,22vw);
+  --gorsel-oran:16/10;
+  --genis-oran:2/1;
+  --kare-oran:1;
+  /* Kart ızgarası: 390 pikselden dar ekranda tek sütun, sonra iki sütun. Metin büyüyünce tek sütuna iner. */
+  --kart-en-az:10.5rem;
+  --yan-gorsel:48%;
+  --yan-en-az:7rem;
+  --yazi-en-az:8.5rem;
+  /* Arama alanı yazı boyuyla büyür. Büyütülmüş metinde yer tutucu yarım kalmaz. */
+  --ara-eni:calc(var(--ara-ic) + 8.5em + var(--ara-bosluk));
+  /* Sayfalarım tablosunda başlık sütunu içeriği kadar geniştir, bu sınırı aşmaz. */
+  --sutun-ad:min(22rem,30vw);
+  --sutun-grup:min(15rem,22vw);
+  --sutun-urun-ad:min(17rem,24vw);
+  /* Koyu şemada açık renkli ekran görüntüleri kısılır. */
+  --gorsel-isik:1;
+  /* Köşe kararı tektir: bütün kutular, düğmeler ve görseller keskin köşelidir. Yuvarlak olan yalnız imza dairesidir. */
+  --kose:0;
   /* Hareket */
-  --sure:180ms;
   --egri:cubic-bezier(.65,0,.35,1);
+  --sure-1:140ms;
+  --sure-2:320ms;
   --gecikme:0ms;
-  --gecis:var(--sure) var(--egri) var(--gecikme);
+  --buyume:1.04;
+  --kayma:.25rem;
+  --yarim-tur:180deg;
+  /* Katman */
+  --k-alt:-1;
+  --k-ust:1;
+  --k-cubuk:20;
+  --k-atla:30;
+}
+@media (min-width:48rem){
+  :root{--cubuk-yuk:max(44px,min(3.5rem,9vh));--oyun-kare:5.5rem}
+}
+/* Kısa ekranda (yatay telefon) süs boşluğu azalır. Yazı ve dokunma alanı küçülmez. */
+@media (max-height:30rem){
+  :root{--bolum-boslugu:2.25rem}
 }
 @media (prefers-color-scheme: dark){
   :root{
-    --kagit:#15140f;
-    --yuzey:#1f1d17;
-    --yuzey-koyu:#2b2820;
-    --yuzey-uzerinde:#38342a;
-    --murekkep:#f3efe4;
-    --metin:#d9d3c4;
-    --soluk:#aca594;
-    --vurgu:#86d6c0;
-    --vurgu-basili:#b0e8d9;
-    --cizgi:#37332a;
-    --alan-cizgi:#9a9382;
-    --secili-zemin:#f3efe4;
-    --secili-metin:#15140f;
-    --odak:#f3efe4;
-    --yuzen-zemin:#f3efe4;
-    --yuzen-metin:#15140f;
-    --yuzen-ustunde:#d9d3c4;
-    --golge:0 .25rem 1rem #00000080;
+    --zemin:#0b0c10;
+    --yuzey:#171a23;
+    --yuzey-2:#222633;
+    --yuzey-3:#2d3242;
+    --metin:#f4f2ec;
+    --metin-2:#c6c9d3;
+    --metin-3:#a3a8b6;
+    --cizgi:#2a2e3a;
+    --cizgi-guclu:#7b8194;
+    --vurgu:#ff5a2b;
+    --vurgu-metni:#0b0c10;
+    --secili-zemin:#f4f2ec;
+    --secili-metin:#0b0c10;
+    --imza:#e5481f;
+    --kapanis-daire:#ff5a2b;
+    --renk-girisim:#ff7a52;
+    --renk-oyun-kapi:#b9a4ff;
+    --renk-musteri:#7cc4ee;
+    --renk-sayfa:#6fd9c0;
+    --renk-urun:#a3b8ff;
+    --zemin-musteri:#14161d;
+    --zemin-sayfa:#0e1a1b;
+    --zemin-urun:#14162c;
+    --golge:0 .75rem 2rem #000000a6;
+    --golge-gorsel:0 .125rem .75rem #00000080;
+    --gorsel-isik:.86;
   }
 }
 
+/* --- Temel --- */
 *,*::before,*::after{box-sizing:border-box}
+html{font-family:var(--yazi);-webkit-text-size-adjust:var(--tam);text-size-adjust:var(--tam);scroll-padding-block-start:calc(var(--cubuk-olculen) + var(--cizgi-kalinlik));background:var(--zemin);color:var(--metin)}
+@media (prefers-reduced-motion: no-preference){
+  html{scroll-behavior:smooth}
+}
+/* Kelime yalnız satıra sığmazsa bölünür. */
+/* Gövde en az ekran boyundadır. Az içerikte kapanış ekranın dibine oturur, altında boş alan kalmaz. */
+body{display:flex;flex-direction:column;min-height:var(--ekran-boyu);margin:0;background:var(--zemin);font-size:var(--y-govde);line-height:var(--satir);font-weight:var(--normal);overflow-wrap:break-word}
+main{display:flex;flex:1 0 auto;flex-direction:column}
+h1,h2,h3,p,ul{margin:0;padding:0}
+ul{list-style:none}
+img,svg{display:block}
+img{max-width:var(--tam);height:auto}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
 [hidden]{display:none!important}
-/* Sabit duran dönüş bağlantısı odaklanan öğeyi örtmesin. */
-html{scroll-padding-block-end:calc(var(--dokunma) + var(--b6))}
-/* Kelime yalnız satıra sığmazsa bölünür. Bağlantı metni uzun adres ve depo adı taşır, dar kutuda o da bölünür. */
-body{margin:0;background:var(--kagit);color:var(--metin);font-family:var(--yazi);font-size:var(--boyut-govde);line-height:var(--satir);overflow-wrap:break-word;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-a{overflow-wrap:anywhere}
-h1,h2,h3,p,ul{margin:0}
-ul{padding:0;list-style:none}
-.sayfa{max-width:var(--sayfa-eni);margin-inline:auto;padding-inline:var(--kenar-boslugu)}
+.gizli{position:absolute;width:var(--nokta);height:var(--nokta);overflow:hidden;clip-path:var(--kirp);white-space:nowrap}
+.ic{width:min(100% - 2 * var(--kenar),var(--sayfa-eni));margin-inline:auto}
+.simge{width:var(--simge);height:var(--simge);flex:none;fill:none;stroke:currentColor;stroke-width:var(--simge-cizgi);stroke-linecap:round}
+.ok{display:inline-block;transition:transform var(--sure-1) var(--egri) var(--gecikme)}
+.ad{font-weight:var(--kalin);line-height:var(--satir-sik)}
+.cumle{color:var(--metin-2)}
+[data-ton=girisim]{--ton:var(--renk-girisim)}
+[data-ton=musteri]{--ton:var(--renk-musteri)}
+[data-ton=sayfa]{--ton:var(--renk-sayfa)}
+[data-ton=oyun]{--ton:var(--renk-oyun-kapi)}
+[data-ton=urun]{--ton:var(--renk-urun)}
 
-/* Bağlantı, düğme ve alan: ortak durumlar */
-a,button{color:var(--murekkep);transition:color var(--gecis),background-color var(--gecis)}
-a{display:inline-block;min-width:var(--dokunma);min-height:var(--dokunma);padding-block:var(--b2);font-weight:var(--kalin);text-decoration:none}
-a:hover{color:var(--vurgu);text-decoration:underline;text-decoration-thickness:var(--ince);text-underline-offset:var(--odak-aralik)}
-a:active{color:var(--vurgu-basili)}
-button{min-width:var(--dokunma);min-height:var(--dokunma);padding:var(--b2) var(--dugme-boslugu);border:0;border-radius:var(--hap);background:var(--yuzey-koyu);font:inherit;font-weight:var(--orta);cursor:pointer}
-button:hover{background:var(--yuzey-uzerinde)}
-button:active{background:var(--yuzey-uzerinde);color:var(--vurgu-basili)}
+/* --- Odak: çevreleyen halka yok. Klavye modunda ad kalın alt çizgi alır, görsel ve simge düğmesi tek kenardan işaretlenir. --- */
 :focus-visible{outline:none}
-[data-klavye] a:focus-visible,[data-klavye] button:focus-visible{text-decoration:underline;text-decoration-thickness:var(--odak-kalinlik);text-underline-offset:var(--odak-aralik);text-decoration-color:currentColor}
-[data-klavye] input:focus-visible{box-shadow:var(--odak-alan)}
+[data-klavye] :is(a,button):focus-visible{text-decoration:underline var(--odak-kalinlik) var(--odak);text-underline-offset:var(--odak-aralik)}
+[data-klavye] :is(.kart,.kapi,.satir,.oyun,.vizyon,.urun,#bolumler a):focus-visible{text-decoration:none}
+[data-klavye] :is(.kart,.kapi,.satir,.oyun,.vizyon,.urun,#bolumler a):focus-visible :is(.ad,.b-ad){text-decoration:underline var(--odak-kalinlik) var(--odak);text-underline-offset:var(--odak-aralik)}
+[data-klavye] :is(.kart,.kapi):focus-visible :is(.cerceve,.kapi-gorsel){box-shadow:0 var(--isaret-kalinlik) 0 0 var(--odak)}
+[data-klavye] .imza:focus-visible .imza-isaret{box-shadow:0 var(--isaret-kalinlik) 0 0 var(--metin)}
+[data-klavye] :is(.sekme[aria-selected=true],.dugme,.atla):focus-visible{text-decoration-color:currentColor}
+[data-klavye] .ara input:focus-visible{box-shadow:inset 0 calc(-1 * var(--odak-kalinlik)) 0 0 var(--odak)}
+/* Simge düğmesinde çizilecek metin yoktur. Gösterge düğmenin alt kenarındaki düz çizgidir. */
+[data-klavye] :is(.ara-ac,.ara-sil,.ara-kapat):focus-visible{box-shadow:inset 0 calc(-1 * var(--isaret-kalinlik)) 0 0 var(--odak)}
+/* Bu bağlantının kalıcı bir alt çizgisi vardır. Odak, kutunun altına ikinci ve kalın bir çizgi ekler. */
+[data-klavye] .duz-bag:focus-visible{box-shadow:0 var(--isaret-kalinlik) 0 0 var(--odak)}
 @media (forced-colors: active){
   [data-klavye] :focus-visible{outline:2px solid CanvasText}
 }
 
-.atla{position:absolute;inset-inline-start:var(--kenar-boslugu);inset-block-start:calc(var(--b8) * -2);padding:var(--b2) var(--b4);background:var(--yuzey-koyu)}
-.atla:focus{inset-block-start:var(--b2)}
-/* Uzun listeden bölüm gezinmesine dönüş. Gezinme görünürken ve arama yazılırken gizlenir. */
-.bolumlere{position:fixed;z-index:var(--katman-yuzen);inset-block-end:var(--b4);inset-inline-end:var(--kenar-boslugu);max-width:calc(100% - var(--kenar-boslugu) * 2);padding:var(--b2) var(--b4);border-radius:var(--hap);background:var(--yuzen-zemin);color:var(--yuzen-metin);box-shadow:var(--golge);font-size:var(--boyut-kucuk);font-weight:var(--orta);line-height:calc(var(--dokunma) - var(--b2) * 2)}
-.bolumlere:hover,.bolumlere:active{background:var(--yuzen-ustunde);color:var(--yuzen-metin)}
+.atla{position:absolute;inset-block-start:0;inset-inline-start:0;z-index:var(--k-atla);padding:var(--b3) var(--b4);background:var(--vurgu);color:var(--vurgu-metni);font-weight:var(--kalin);transform:translateY(calc(-1 * var(--tam)))}
+.atla:focus{transform:none}
 
-/* Üst bölüm */
-.ust{padding-block:var(--b8) var(--b5)}
-.unvan{color:var(--soluk);font-size:var(--boyut-kucuk);font-weight:var(--orta);letter-spacing:var(--aralama);text-transform:uppercase}
-h1{margin-block:var(--b3) var(--b5);color:var(--murekkep);font-size:var(--boyut-isim);font-weight:var(--kalin);line-height:var(--satir-sik);letter-spacing:var(--sikistirma)}
-.tanitim{max-width:var(--okuma-eni);color:var(--murekkep);font-size:var(--boyut-giris)}
-nav ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--gezinme-eni)),1fr));gap:var(--b1) var(--b5);margin-block-start:var(--b7)}
-nav a{font-size:var(--boyut-ara)}
-.sira,.sayi,.adres,.tur,.ipucu,.tarih{color:var(--soluk);font-size:var(--boyut-kucuk);font-weight:var(--normal)}
-nav .sira{display:block}
-
-/* Bölüm */
-.bolum{padding-block-start:var(--b8)}
-.bolum-bas{margin-block-end:var(--b6)}
-.bolum-bas .sira{font-weight:var(--orta);letter-spacing:var(--aralama)}
-h2{color:var(--murekkep);font-size:var(--boyut-baslik);font-weight:var(--kalin);line-height:var(--satir-sik);letter-spacing:var(--sikistirma)}
-.bolum-bas h2{margin-block:var(--b1) var(--b3)}
-.bolum-bas p + p{margin-block-start:var(--b2)}
-.bolum-bas .tumu{margin-block-start:var(--b2)}
-.ozet{max-width:var(--okuma-eni)}
-
-/* Girişim, oyun ve ürün listeleri: çerçevesiz, boşlukla ayrılır */
-.ogeler{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--oge-eni)),1fr));gap:var(--b5) var(--b6)}
-.ogeler .ad{font-size:var(--boyut-ad);line-height:var(--satir-sik)}
-.ogeler .adres{display:block;margin-block-start:var(--b1)}
-.ogeler .tur{margin-block-start:var(--b1)}
-
-/* Sayfalarım: süzgeç yüzey tonuyla ayrılır */
-.suzgec{padding:var(--kutu-boslugu);border-radius:var(--kose);background:var(--yuzey)}
-.suzgec label,.etiket{display:block;color:var(--murekkep);font-weight:var(--kalin)}
-.etiket{margin-block-start:var(--b5)}
-/* Alan sınırı dört kenardadır ve odakta değişmez. Odak çizgisinin değdiği alt köşeler düzdür. */
-input{display:block;width:100%;min-height:var(--dokunma);margin-block:var(--b2);padding:var(--b2) var(--b3);border:var(--ince) solid var(--alan-cizgi);border-radius:var(--kose) var(--kose) 0 0;background:var(--kagit);color:var(--murekkep);font:inherit;appearance:none;-webkit-appearance:none}
-/* Tarayıcının kendi temizleme simgesi çizilmez. Tek temizleme yolu "Süzmeyi temizleyin" düğmesidir. */
-input::-webkit-search-cancel-button{display:none;-webkit-appearance:none}
-input::-webkit-search-decoration{display:none;-webkit-appearance:none}
-.suzgec .ipucu{margin-block-start:var(--b1)}
-.kumeler{display:flex;flex-wrap:wrap;gap:var(--b2);margin-block-start:var(--b2)}
-.kumeler button{text-align:start}
-.kumeler [aria-pressed="true"]{background:var(--secili-zemin);color:var(--secili-metin)}
-.kumeler [aria-pressed="true"]::before{content:"\2713";margin-inline-end:var(--b1)}
-.kumeler [aria-pressed="true"] .sayi{color:inherit}
-.durum{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--b1) var(--b5);min-height:var(--dokunma)}
-#sonuc{color:var(--murekkep);font-weight:var(--orta)}
-.bos{margin-block-start:var(--b2);color:var(--murekkep);font-weight:var(--kalin)}
-.kume h3{margin-block:var(--b7) var(--b2);color:var(--murekkep);font-size:var(--boyut-ara);font-weight:var(--kalin)}
-.kume h3 .sayi{margin-inline-start:var(--b2)}
-/* Satır çizgisi uzun listede gözün satırı izlemesine yarar. */
-.satirlar li{display:grid;grid-template-columns:minmax(0,1fr);gap:0 var(--b5);padding-block:var(--b2) var(--b3);border-block-start:var(--ince) solid var(--cizgi)}
-.gizli{position:absolute;width:var(--ince);height:var(--ince);overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-
-/* Alt bölüm */
-.alt{margin-block:var(--b8) var(--b6);padding:var(--b5);border-radius:var(--kose);background:var(--yuzey)}
-.alt h2{margin-block-end:var(--b2);font-size:var(--boyut-ad)}
-
+/* --- Yapışkan çubuk: beş bölüm, sayaçlar ve bütün bölümlerde arama --- */
+.cubuk{position:sticky;inset-block-start:0;z-index:var(--k-cubuk);background:var(--zemin);border-block-end:var(--cizgi-kalinlik) solid var(--cizgi)}
+/* Bölüm bağlantıları tek satıra sığmıyorsa çubuk yapışmaz. Durumu portal.js ölçer ve yazar. */
+[data-cubuk-serbest] .cubuk{position:static}
+.cubuk-ic{position:relative;display:flex;flex-wrap:wrap;align-items:stretch;gap:0 var(--b1);width:min(100% - 2 * var(--cubuk-kenar),var(--sayfa-eni));margin-inline:auto}
+.imza{display:none;align-items:center;gap:var(--b3);min-width:var(--hedef);min-height:var(--cubuk-yuk);font-weight:var(--kalin);letter-spacing:var(--sikistirma)}
+.imza-isaret{display:grid;place-items:center;flex:none;width:var(--imza-isareti);height:var(--imza-isareti);background:var(--imza);color:var(--imza-metni);font-size:var(--y-kucuk);font-weight:var(--agir);letter-spacing:0}
+.imza-ad{position:absolute;width:var(--nokta);height:var(--nokta);overflow:hidden;clip-path:var(--kirp);white-space:nowrap;font-size:var(--y-ara)}
+/* Bağlantılar satıra sığmazsa alt satıra sarar. Metin büyüyünce hiçbir bölüm bağlantısı gizli kalmaz. */
+.cubuk nav{flex:1 1 0;min-width:0}
+.cubuk ul{display:flex;flex-wrap:wrap;justify-content:space-between;height:var(--tam)}
+.cubuk nav a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:var(--hedef);min-height:var(--cubuk-yuk);height:var(--tam);padding-inline:var(--b-ic);font-size:var(--y-kucuk);font-weight:var(--yarim);line-height:var(--satir-sik);white-space:nowrap;color:var(--metin-2);transition:color var(--sure-1) var(--egri) var(--gecikme)}
+.cubuk nav a:hover{color:var(--metin)}
+/* Dar ekranda ilk ad içerik kenarından başlar. Dokunma alanı kenar boşluğuna doğru genişler. */
+.cubuk li:first-child a{margin-inline-start:calc(-1 * var(--b-ic))}
+.cubuk .b-tam{display:none}
+.cubuk .sayi{color:var(--metin-3);font-weight:var(--normal)}
+/* Bulunulan bölüm: üst kenarda düz işaret ve koyu metin. Seçim hemen görünür, animasyon beklemez. Odak çizgisinden farklıdır. */
+.cubuk nav a::before{content:"";position:absolute;inset-block-start:0;inset-inline:0;height:var(--isaret-kalinlik);background:var(--ton);transform:scaleX(0)}
+.cubuk nav a[aria-current]{color:var(--metin)}
+.cubuk nav a[aria-current] .sayi{color:var(--metin)}
+.cubuk nav a[aria-current]::before{transform:none}
+/* Aramada sonucu olmayan bölüm soluk yazılır ve sayacı 0 gösterir. Bağlantıya basmak aramayı temizler. */
+.cubuk nav a[data-bos]{color:var(--metin-3)}
+.ara-li{display:flex}
+.ara-li:has([hidden]){display:none}
+.ara-ac{display:grid;place-items:center;flex:none;min-width:var(--hedef);min-height:var(--cubuk-yuk);height:var(--tam);margin-inline-end:calc(-1 * var(--ara-tasma));padding:0;background:none;border:0;cursor:pointer;transition:background-color var(--sure-1) var(--egri) var(--gecikme)}
+.ara-ac:hover,.ara-ac[aria-expanded=true]{background:var(--yuzey-2)}
+/* Arama alanı çubuğun kendi satırını kaplar. Çubuk arama açılınca ve yazı yazılınca uzamaz.
+   Dar ekranda alan bölüm bağlantılarının yerini alır. Soldaki düğme aramayı kapatır ve bağlantıları geri getirir. */
+.ara{position:absolute;inset:0;z-index:var(--k-ust);display:none;align-items:center;gap:var(--b1);background:var(--zemin)}
+.cubuk[data-ara-acik] .ara{display:flex}
+.ara-kapat{display:grid;place-items:center;flex:none;min-width:var(--hedef);min-height:var(--ara-yuk);margin-inline-start:calc(-1 * var(--ara-tasma));padding:0;background:none;border:0;cursor:pointer;transition:background-color var(--sure-1) var(--egri) var(--gecikme)}
+.ara-kapat:hover{background:var(--yuzey-2)}
+.ara-alan{position:relative;display:flex;align-items:center;flex:1 1 auto;min-width:0}
+.ara-alan > .simge{position:absolute;inset-inline-start:var(--ara-bosluk);color:var(--metin-3);pointer-events:none}
+/* Alan sınırı dört kenardadır ve odakta değişmez. Odak göstergesi yalnız alt kenardaki çizgidir. */
+.ara input{width:var(--tam);min-width:0;min-height:var(--ara-yuk);padding-inline:var(--ara-ic) var(--ara-bosluk);background:var(--yuzey);border:var(--cizgi-kalinlik) solid var(--cizgi-guclu);border-radius:var(--kose);appearance:none;-webkit-appearance:none;transition:background-color var(--sure-1) var(--egri) var(--gecikme)}
+.ara input::placeholder{color:var(--metin-3);opacity:1}
+.ara input:hover{background:var(--yuzey-2)}
+/* Yazı varken sağ uçta temizleme düğmesi durur. Yazılan metin düğmenin altına girmez. */
+.ara input:not(:placeholder-shown){padding-inline-end:var(--sil-eni)}
+/* Tarayıcının kendi temizleme simgesi çizilmez. Tek temizleme yolu alanın içindeki düğmedir. */
+.ara input::-webkit-search-cancel-button{display:none;-webkit-appearance:none}
+.ara input::-webkit-search-decoration{display:none;-webkit-appearance:none}
+.ara-sil{position:absolute;inset-block:0;inset-inline-end:0;display:grid;place-items:center;width:var(--sil-eni);padding:0;background:none;border:0;color:var(--metin-2);cursor:pointer;transition:color var(--sure-1) var(--egri) var(--gecikme),background-color var(--sure-1) var(--egri) var(--gecikme)}
+.ara-sil:hover{background:var(--yuzey-3);color:var(--metin)}
+/* Arama açıkken altta kalan bağlantılar klavyeyle de gezilmez. */
+@media (max-width:75.99rem){
+  .cubuk[data-ara-acik] :is(.imza,nav){visibility:hidden}
+}
+@media (min-width:23rem){
+  .imza{display:flex}
+}
 @media (min-width:48rem){
-  .satirlar li{grid-template-columns:minmax(0,1fr) auto;align-items:baseline}
-  .tarih{white-space:nowrap}
-  .alt{padding:var(--b6)}
+  .cubuk-ic{gap:0 var(--b3)}
+  .imza-ad{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
+  .cubuk nav a{flex-direction:row;gap:var(--b2);padding-inline:var(--b2)}
+  .cubuk li:first-child a,.ara-ac{margin-inline:0}
+  .cubuk ul{justify-content:flex-end;gap:0 var(--b1)}
+}
+/* Geniş ekranda bölümün tam adı yazar. */
+@media (min-width:64rem){
+  .cubuk .b-kisa{display:none}
+  .cubuk .b-tam{display:inline}
+}
+@media (min-width:76rem){
+  .ara-li{display:none}
+  /* Geniş ekranda alan hep görünür ve bağlantılarla aynı satırdadır. Alan küçülmez. */
+  .ara{position:static;display:flex;flex:0 0 var(--ara-eni);background:none}
+  .ara-kapat{display:none}
+}
+@media (min-width:84rem){
+  .cubuk nav a{font-size:var(--y-govde)}
+}
+
+/* --- Sahne: kimlik, imza dairesi ve beş kapı --- */
+.sahne{padding-block:var(--b4) var(--b5);overflow:hidden}
+.sahne-ic{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--b4)}
+.sahne-metin{position:relative;isolation:isolate}
+.ustyazi{font-size:var(--y-kucuk);font-weight:var(--yarim);letter-spacing:var(--aralama);text-transform:uppercase;color:var(--metin-2)}
+h1{position:relative;width:fit-content;margin-block:var(--b3);padding-inline-end:var(--imza-tasma);color:var(--isim-imza-ustu);font-size:var(--y-isim-dar);font-weight:var(--agir);line-height:var(--satir-baslik);letter-spacing:var(--sikistirma)}
+/* Dar ekranda isim tek satırdır, geniş ekranda iki satır. İmza jesti ismin sonuna oturan tek dolu dairedir. Çapı yazı boyuyla büyür. */
+h1::before{content:"";position:absolute;z-index:var(--k-alt);inset-block-start:var(--yari);inset-inline-end:0;width:var(--imza-cap-dar);aspect-ratio:var(--kare-oran);border-radius:var(--yari);background:var(--imza);transform:translateY(calc(-1 * var(--yari)))}
+.iddia{max-width:var(--metin-eni);font-size:var(--y-ara);line-height:var(--satir-sik)}
+.yonerge{display:none;margin-block-start:var(--b3);font-size:var(--y-kucuk);color:var(--metin-3)}
+/* Kapı: dar ve kısa ekranda tek satır. Küçük görsel solda, bölüm adı ve üç kayıt adı sağda. Metin büyüyünce yazı görselin altına iner. */
+.kapilar{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--b1)}
+.kapi{position:relative;display:flex;flex-wrap:wrap;align-items:stretch;height:var(--tam);background:var(--yuzey);transition:background-color var(--sure-1) var(--egri) var(--gecikme)}
+.kapi:hover{background:var(--yuzey-2)}
+.kapi-gorsel{--gorsel-olcek:var(--yakin-kapi);position:relative;display:block;flex:0 0 var(--kapi-kucuk);min-height:var(--hedef-buyuk);overflow:hidden;background:var(--yuzey-2);transition:box-shadow var(--sure-1) var(--egri) var(--gecikme)}
+/* Küçük görsel yakın kırpımdır: görselin baktığı köşe büyütülür. */
+.kapi-gorsel img{position:absolute;inset:0;width:var(--tam);height:var(--tam);object-fit:cover;object-position:var(--bakis);filter:brightness(var(--gorsel-isik));transform:scale(var(--gorsel-olcek));transform-origin:var(--bakis);transition:transform var(--sure-2) var(--egri) var(--gecikme)}
+.kapi:hover .kapi-gorsel img{transform:scale(calc(var(--gorsel-olcek) * var(--buyume)))}
+/* Numara ve bölüm adı aynı satırdadır. Altında bölümden üç kaydın adı tek satır yazar. Ad kelime sınırında kırılır. */
+.kapi-yazi{display:flex;flex:1 1 var(--yazi-en-az);flex-wrap:wrap;align-items:baseline;align-content:center;gap:0 var(--b2);min-width:0;padding:var(--b2) var(--b3)}
+.kapi-yazi .no{font-size:var(--y-kucuk);font-weight:var(--agir);color:var(--ton)}
+.kapi-yazi .ad{flex:1 1 min-content;min-width:min-content}
+.kapi-yazi .is{flex:1 0 var(--tam);min-width:0;max-width:var(--tam);overflow:hidden;font-size:var(--y-kucuk);line-height:var(--satir-sik);color:var(--metin-2);white-space:nowrap;text-overflow:ellipsis}
+@media (min-width:48rem),(min-width:40rem) and (max-height:30rem){
+  .sahne-ic{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--b6);align-items:stretch}
+  /* Ünvan üstte durur. İsim ve tanıtım altta tek grup olur. Metin sütunu kapılarla aynı hizada başlar ve biter. */
+  .sahne-metin{display:flex;flex-direction:column}
+  h1{margin-block:auto var(--b4);font-size:var(--y-isim)}
+  h1 span{display:block}
+  h1::before{width:var(--imza-cap)}
+}
+@media (min-width:48rem){
+  .sahne{padding-block:var(--b6) 0}
+  .iddia{font-size:var(--y-ad)}
+  .yonerge{display:block}
+}
+/* Geniş ve yüksek ekranda kapı bir afiştir: görsel üstte, yazı altta. Numara beş kapıda da görselin sol üst köşesindedir. */
+@media (min-width:48rem) and (min-height:30.01rem){
+  .kapilar{grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--b3)}
+  .kapilar li{grid-column:span 2}
+  .kapilar li:nth-child(-n+2){grid-column:span 3}
+  .kapi{flex-direction:column;flex-wrap:nowrap}
+  .kapi-gorsel{--gorsel-olcek:var(--olcek-tam);flex:none;min-height:0;aspect-ratio:var(--kapi-oran)}
+  .kapi-yazi{flex:1 1 auto;align-content:start;padding:var(--b2) var(--b3) var(--b3)}
+  .kapi-yazi .no{position:absolute;inset-block-start:0;inset-inline-start:0;padding:var(--b1) var(--b2);background:var(--ton);color:var(--zemin);line-height:var(--satir-sik)}
+  .kapi-yazi .ad{font-size:var(--y-ara)}
+  .kapi-yazi .is{white-space:normal}
+}
+@media (max-height:30rem){
+  .sahne{padding-block:var(--b5)}
+}
+
+/* Arama sonucu: sayı ilk sonucun üstünde tek satırdır. */
+.ara-ozet{padding-block-start:var(--b3);font-size:var(--y-kucuk);font-weight:var(--yarim)}
+/* Sonuç yokken satır ekrandan kalkar, canlı bölge okunmaya devam eder. Sözü boş durum bloğu söyler. */
+.ara-ozet[data-bos]{position:absolute;width:var(--nokta);height:var(--nokta);padding:0;overflow:hidden;clip-path:var(--kirp);white-space:nowrap}
+/* Arama sonucu yoksa: ortalanmış, bölüm başlığı ölçeğinde bir blok. Aranan kelimeyi, ne deneneceğini ve çıkış yollarını söyler. */
+.bos{display:grid;flex:1 0 auto;align-content:center;min-height:var(--bos-boyu);padding-block:var(--bolum-boslugu);background:var(--yuzey)}
+.bos-ic{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:var(--b3);text-align:center}
+.bos h2,[data-araniyor] .bos h2{max-width:var(--ozet-eni);font-size:var(--y-baslik);text-wrap:balance}
+.bos-sorgu{color:var(--vurgu)}
+.bos-oneri{max-width:var(--metin-eni);font-size:var(--y-ara);line-height:var(--satir-sik);color:var(--metin-2)}
+.bos-eylem{margin-block:var(--b2) var(--b4)}
+.bos-ara{font-size:var(--y-kucuk);font-weight:var(--yarim);color:var(--metin-2)}
+.bos-baglar{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--b2)}
+.bos-bag{display:inline-flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 var(--b2);min-height:var(--hedef);padding:var(--b2) var(--b4);background:var(--zemin);font-weight:var(--kalin);transition:background-color var(--sure-1) var(--egri) var(--gecikme)}
+.bos-bag:hover{background:var(--yuzey-3)}
+.bos-bag .no{font-size:var(--y-kucuk);font-weight:var(--agir);color:var(--ton)}
+.bos-bag-sayi{font-size:var(--y-kucuk);font-weight:var(--normal);color:var(--metin-3)}
+
+/* --- Bölüm iskeleti: dev numara, başlık ve sağda büyük sayaç --- */
+.bolum{padding-block:var(--bolum-boslugu);background:var(--bolum-zemin)}
+.bolum--girisim{--ton:var(--renk-girisim);--bolum-zemin:var(--zemin)}
+.bolum--musteri{--ton:var(--renk-musteri);--bolum-zemin:var(--zemin-musteri)}
+.bolum--sayfa{--ton:var(--renk-sayfa);--bolum-zemin:var(--zemin-sayfa)}
+.bolum--oyun{--ton:var(--renk-oyun);--bolum-zemin:var(--isik-oyun),var(--zemin-oyun);--metin:var(--oyun-metin);--metin-2:var(--oyun-metin-2);--metin-3:var(--oyun-metin-2);--cizgi:var(--oyun-cizgi);--odak:var(--oyun-odak);color:var(--metin)}
+.bolum--urun{--ton:var(--renk-urun);--bolum-zemin:var(--zemin-urun)}
+.bolum-bas{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--b3) var(--b4);align-items:end;margin-block-end:var(--bas-boslugu);padding-block-end:var(--b4);border-block-end:var(--cizgi-kalin) solid var(--metin)}
+.bolum-no{grid-row:1;color:var(--ton);font-size:var(--y-no);font-weight:var(--agir);line-height:var(--satir-rakam);letter-spacing:var(--sikistirma)}
+.sayac{grid-column:2;grid-row:1;display:flex;flex-direction:column;align-items:flex-end;gap:var(--b1)}
+.sayac-sayi{font-size:var(--y-sayac);font-weight:var(--agir);line-height:var(--satir-rakam);letter-spacing:var(--sikistirma)}
+.sayac-birim{font-size:var(--y-kucuk);font-weight:var(--yarim);letter-spacing:var(--aralama);text-transform:uppercase;color:var(--metin-2)}
+.bolum-ad{grid-column:1/-1;grid-row:2}
+h2{font-size:var(--y-baslik);font-weight:var(--agir);line-height:var(--satir-baslik);letter-spacing:var(--sikistirma)}
+.bolum-ozet{max-width:var(--ozet-eni);margin-block-start:var(--b2);font-size:var(--y-ara);line-height:var(--satir-sik);color:var(--metin-2)}
+.bolum-eylem{margin-block-start:var(--b1)}
+/* Arama sırasında bölüm başı küçülür. İlk sonuç çubuğun hemen altında görünür. */
+[data-araniyor] :is(.bolum-no,.bolum-ozet,.bolum-eylem,.sayac-birim){display:none}
+[data-araniyor] .bolum{padding-block:var(--b4)}
+/* Arama sırasında liste notu ve genişletme düğmesi görünmez. Yalnız sonuçlar kalır. */
+[data-araniyor] #sayfalarim .dizin-alt{display:none}
+[data-araniyor] .bolum-bas{grid-template-columns:minmax(0,1fr) auto;align-items:baseline;margin-block-end:var(--b3);padding-block-end:var(--b2)}
+[data-araniyor] .bolum-ad{grid-column:1;grid-row:1}
+[data-araniyor] .sayac{grid-column:2;grid-row:1}
+[data-araniyor] :is(h2,.sayac-sayi){font-size:var(--y-ad-buyuk)}
+@media (min-width:48rem){
+  .bolum-bas{grid-template-columns:auto minmax(0,1fr) auto;column-gap:var(--b5)}
+  .bolum-ad{grid-column:2;grid-row:1}
+  .sayac{grid-column:3}
+}
+.grup + .grup,.bento + .grup,.izgara + div{margin-block-start:var(--b6)}
+.grup-ad{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--b3);margin-block-end:var(--b4);font-size:var(--y-ad);font-weight:var(--kalin);line-height:var(--satir-sik)}
+.grup-sayi{font-size:var(--y-kucuk);font-weight:var(--yarim);color:var(--metin-2);white-space:nowrap}
+.duz-bag{display:inline-flex;align-items:center;gap:var(--b2);min-height:var(--hedef);font-weight:var(--kalin);text-decoration:underline var(--cizgi-kalin) var(--ton);text-underline-offset:var(--odak-aralik);transition:color var(--sure-1) var(--egri) var(--gecikme),box-shadow var(--sure-1) var(--egri) var(--gecikme)}
+.duz-bag:hover{color:var(--ton)}
+.duz-bag:hover .ok{transform:translateX(var(--kayma))}
+.duz-bag:hover .ok--yukari{transform:translateY(calc(-1 * var(--kayma)))}
+.dugme{display:inline-flex;align-items:center;justify-content:center;gap:var(--b2);min-height:var(--hedef-buyuk);padding:var(--b2) var(--b5);background:var(--metin);color:var(--zemin);border:0;border-radius:var(--kose);font-weight:var(--kalin);cursor:pointer;transition:background-color var(--sure-1) var(--egri) var(--gecikme)}
+.dugme:hover{background:var(--metin-2)}
+.dugme:hover .ok{transform:translateY(var(--kayma))}
+.dugme[aria-expanded=true] .ok{transform:rotate(var(--yarim-tur))}
+.dizin-alt{display:flex;flex-wrap:wrap;align-items:center;gap:var(--b3) var(--b5);margin-block-start:var(--b5)}
+
+/* --- Kartlar. Kutu yok, köşeler düz. ---
+   390 pikselden dar ekranda kart bir satırdır: küçük görsel solda, yazı sağda. Metin büyüyünce yazı görselin altına iner.
+   Daha geniş ekranda kart dikeydir: görsel üstte, yazı altta. */
+/* Satır düzenindeki küçük görsel yakın kırpımdır. Dikey kartta görselin tamamı görünür. */
+.kart{--gorsel-olcek:var(--yakin);display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--b2) var(--b3);height:var(--tam)}
+/* Ekran görüntüsü sayfadan hafif gölgeyle ayrılır. */
+.cerceve{position:relative;display:block;flex:0 0 var(--satir-gorsel);overflow:hidden;aspect-ratio:var(--gorsel-oran);background:var(--yuzey-2);box-shadow:var(--golge-gorsel);transition:box-shadow var(--sure-1) var(--egri) var(--gecikme)}
+.cerceve img{width:var(--tam);height:var(--tam);object-fit:cover;object-position:var(--bakis);filter:brightness(var(--gorsel-isik));transform:scale(var(--gorsel-olcek));transform-origin:var(--bakis);transition:transform var(--sure-2) var(--egri) var(--gecikme)}
+.kart:hover .cerceve img{transform:scale(calc(var(--gorsel-olcek) * var(--buyume)))}
+/* Tipografik kapak: kendi sitesi olmayan kaydın tasarlanmış kapağı. Büyük harf işareti, ad ve tür. İmza dairesi köşede kesik durur.
+   Ekran görüntüsü taklidi değildir. Küçük kapakta yalnız harf işareti görünür. */
+.cerceve--tip{container-type:size;display:grid;grid-template-columns:minmax(0,1fr);align-content:space-between;isolation:isolate;background:var(--kapak-zemin);color:var(--kapak-metin)}
+.cerceve--tip::before{content:"";position:absolute;z-index:var(--k-alt);inset-block-end:var(--kapak-daire-y);inset-inline-end:var(--kapak-daire-x);width:var(--kapak-daire-cap);aspect-ratio:var(--kare-oran);border-radius:var(--yari);background:var(--kapak-daire)}
+[data-kapak="2"]{--kapak-zemin:var(--kapak-2-zemin);--kapak-metin:var(--kapak-2-metin);--kapak-daire:var(--kapak-2-daire)}
+[data-kapak="3"]{--kapak-zemin:var(--kapak-3-zemin);--kapak-metin:var(--kapak-3-metin);--kapak-daire:var(--kapak-3-daire)}
+/* Kapağın iç boşluğu kutunun kendisine değil öğelerine yazılır. Kutu ölçüsü (cqw, cqh) içerik kutusundan okunur. */
+.tip-harf{margin:var(--kapak-ic) var(--kapak-ic) 0;font-size:var(--kapak-harf);font-weight:var(--agir);line-height:var(--satir-rakam);letter-spacing:var(--sikistirma)}
+.tip-ad{display:none;margin:0 var(--kapak-ic) var(--kapak-ic);font-size:var(--kapak-ad);font-weight:var(--kalin);line-height:var(--satir-sik)}
+.tip-tur{display:none;grid-row:1;margin:var(--kapak-ic) var(--kapak-ic) 0;font-size:var(--y-kucuk);font-weight:var(--yarim);letter-spacing:var(--aralama);text-transform:uppercase}
+.kart-yazi{display:grid;flex:1 1 var(--yazi-en-az);grid-template-columns:minmax(0,1fr);gap:var(--b1);align-content:start;min-width:0}
+.kart .ad{font-size:var(--y-govde)}
+.kart:hover .ad{text-decoration:underline var(--cizgi-kalinlik);text-underline-offset:var(--odak-aralik)}
+.kart .cumle{font-size:var(--y-kucuk);line-height:var(--satir-sik)}
+/* Künyede ayırıcı nokta yoktur. Tür kalın, alan adı soluk yazılır. Satır kırılınca öksüz işaret kalmaz. */
+.kunye{display:flex;flex-wrap:wrap;gap:0 var(--b2);font-size:var(--y-kucuk);line-height:var(--satir-sik);color:var(--metin-3)}
+.kunye-tur{font-weight:var(--yarim);color:var(--metin-2)}
+/* Tür etiketi bağlantı gibi görünmez: nötr renk, düz yazı. Adla yarışmaz. */
+.tur{font-size:var(--y-kucuk);line-height:var(--satir-sik);color:var(--metin-3)}
+/* Büyük kart her ekranda dikeydir. */
+.kart--buyuk{--gorsel-olcek:var(--olcek-tam);flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:var(--b3)}
+.kart--buyuk .cerceve{flex:none;aspect-ratio:var(--genis-oran)}
+.kart--buyuk .kart-yazi{flex:none}
+.kart.kart--buyuk .ad{font-size:var(--y-ad-buyuk);font-weight:var(--agir);letter-spacing:var(--sikistirma)}
+.kart--buyuk .cumle{font-size:var(--y-ara)}
+.izgara,.bento{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--kart-en-az)),1fr));gap:var(--b4)}
+.kart-li--buyuk,.kart-li--yan{grid-column:1/-1}
+@media (min-width:24.375rem){
+  .izgara{gap:var(--b5) var(--b4)}
+  .izgara .kart{--gorsel-olcek:var(--olcek-tam);flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:var(--b3)}
+  .izgara .tip-ad{display:block}
+  .izgara :is(.cerceve,.kart-yazi){flex:none}
+}
+@media (min-width:40rem){
+  .bento{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--b6) var(--b5)}
+  .izgara{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--b5)}
+  .kart .ad{font-size:var(--y-ara)}
+  .kart-li--yan{grid-column:auto}
+  .kart--yan{--gorsel-olcek:var(--olcek-tam);flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:var(--b3)}
+  .tip-ad,.izgara .tip-tur{display:block}
+  .kart--yan :is(.cerceve,.kart-yazi){flex:none}
 }
 @media (min-width:64rem){
-  .bolum{display:grid;grid-template-columns:var(--bas-eni) minmax(0,1fr);gap:var(--b7);align-items:start}
-  .bolum-bas{position:sticky;inset-block-start:var(--b5);margin-block-end:0}
-  .kume:first-of-type h3{margin-block-start:var(--b6)}
+  /* Bento: büyük marka solda, üç marka sağda. İki sütun aynı çizgide başlar ve biter. */
+  .bento{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(3,1fr);gap:var(--b5)}
+  .kart-li--buyuk{grid-column:1/span 7;grid-row:1/span 3}
+  .kart--buyuk .cerceve{flex:1 1 auto}
+  .kart-li--yan{grid-column:8/span 5}
+  .kart--yan{flex-direction:row;align-items:stretch;gap:var(--b4)}
+  .kart--yan .cerceve{flex:0 0 var(--yan-gorsel);aspect-ratio:auto;min-height:var(--yan-en-az)}
+  .kart--yan .cerceve img{position:absolute;inset:0}
+  .kart--yan .kart-yazi{flex:1 1 0;align-content:center}
+  .kart--yan .ad{font-size:var(--y-ad)}
+  .izgara--dortlu{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .izgara--tekli{grid-template-columns:minmax(0,1fr)}
+  /* Müşteri bölümü: altı kart tek ortak ızgaradadır. İlk grup iki sütunu, ikinci grup bir sütunu kullanır.
+     Grup başlığı ve iki kart satırı ortak satır çizgilerini paylaşır. Sağ sütundaki kart soldaki kartla aynı hizada başlar. */
+  .ikili{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--b5)}
+  .ikili .grup{display:grid;grid-template-rows:subgrid;grid-row:span 3}
+  .ikili .grup:first-child{grid-column:span 2}
+  .ikili .grup + .grup{margin-block-start:0}
+  .ikili .izgara{grid-template-rows:subgrid;grid-row:span 2}
 }
+
+/* --- Sayfalarım: sekmeli küme ve ince çizgili satırlar --- */
+.sekmeler{display:flex;flex-wrap:wrap;gap:var(--b1);margin-block-end:var(--b3)}
+/* Sekme sınırı, seçili olmayan sekmeyi zeminden ayırır. */
+.sekme{display:inline-flex;align-items:center;gap:var(--b2);min-width:var(--hedef);min-height:var(--hedef);padding:0 var(--b3);background:var(--zemin);border:var(--cizgi-kalinlik) solid var(--cizgi-guclu);border-radius:var(--kose);font-size:var(--y-kucuk);font-weight:var(--yarim);white-space:nowrap;cursor:pointer;transition:background-color var(--sure-1) var(--egri) var(--gecikme),color var(--sure-1) var(--egri) var(--gecikme)}
+.sekme:hover{background:var(--yuzey-3)}
+.sekme-sayi{color:var(--metin-3);font-weight:var(--normal)}
+/* Seçili sekme: dolu zemin ve onay işareti. Anlam yalnız renge dayanmaz. Odak çizgisinden farklıdır. */
+.sekme[aria-selected=true]{background:var(--secili-zemin);color:var(--secili-metin)}
+.sekme[aria-selected=true] .sekme-sayi{color:inherit}
+.sekme[aria-selected=true]::before{content:"✓";font-weight:var(--agir)}
+.dizin-durum{min-height:var(--b6);font-size:var(--y-kucuk);color:var(--metin-2)}
+.satirlar{border-block-end:var(--cizgi-kalinlik) solid var(--cizgi-guclu)}
+/* Satır çizgisi uzun listede gözün satırı izlemesine yarar. */
+.satirlar li{border-block-start:var(--cizgi-kalinlik) solid var(--cizgi-guclu)}
+.satir{display:grid;grid-template-columns:minmax(0,1fr);gap:0 var(--b4);align-content:center;min-height:var(--hedef);padding:var(--b2) var(--satir-ic);transition:background-color var(--sure-1) var(--egri) var(--gecikme)}
+.satir:hover{background:var(--zemin)}
+.satir .ad{font-weight:var(--yarim)}
+.satir .cumle{font-size:var(--y-kucuk);line-height:var(--satir-sik)}
+/* Küme ve tarih ikincil bilgidir: soluk ve ince yazılır, başlıkla yarışmaz. */
+.satir-yan{display:flex;flex-wrap:wrap;gap:0 var(--b3);font-size:var(--y-kucuk);line-height:var(--satir-sik);color:var(--metin-3)}
+.kume-adi{font-weight:var(--yarim);color:var(--metin-2)}
+.dizin-not{font-size:var(--y-kucuk);color:var(--metin-2)}
+@media (min-width:40rem){
+  .satir{grid-template-columns:minmax(0,1fr) auto}
+  .satir .ad,.satir .cumle{grid-column:1}
+  /* Tarih başlıkla aynı satırda, küme adı onun altında durur. */
+  .satir-yan{grid-column:2;grid-row:1/span 2;flex-direction:column-reverse;flex-wrap:nowrap;justify-content:flex-end;align-items:flex-end;white-space:nowrap}
+}
+@media (min-width:64rem){
+  /* Geniş ekranda liste tek ortak ızgaradır: ad, açıklama, küme, tarih. Ad sütunu içeriği kadar geniştir, açıklama kalan alanı kullanır.
+     Küme ve tarih sütunu en uzun değere göre açılır, tarih bölünmez. Satır tek satır yüksekliğindedir.
+     Metin çok büyüyünce sütunlar daralır ve tarih kelime sınırında kırılır, sayfa taşmaz. */
+  .satirlar{display:grid;grid-template-columns:fit-content(var(--sutun-ad)) minmax(0,1fr) auto auto;column-gap:var(--b5)}
+  .satirlar li,.satir{display:grid;grid-column:1/-1;grid-template-columns:subgrid}
+  .satir{align-items:baseline;padding-block:var(--b2)}
+  .satir .cumle{grid-column:2}
+  .satir-yan{display:contents}
+  .kume-adi{grid-column:3;grid-row:1;font-size:var(--y-kucuk)}
+  .tarih{grid-column:4;grid-row:1;font-size:var(--y-kucuk);text-align:end}
+}
+
+/* --- Oyunlarım: tek geniş öne çıkan şerit ve kare küçük resimli yoğun satırlar --- */
+.oyunlar{display:grid;grid-template-columns:minmax(0,1fr);column-gap:var(--b6)}
+.oyun-li--one{grid-column:1/-1;margin-block-end:var(--b4)}
+.vizyon{--odak:var(--afis-metin);display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden;background:var(--kapak);color:var(--afis-metin)}
+.vizyon-gorsel{display:block;overflow:hidden;aspect-ratio:var(--vizyon-dar-oran)}
+.vizyon-gorsel img{object-position:var(--vizyon-bakis)}
+.vizyon-gorsel img,.kapak img{width:var(--tam);height:var(--tam);object-fit:cover;transition:transform var(--sure-2) var(--egri) var(--gecikme)}
+:is(.vizyon,.oyun):hover img{transform:scale(var(--buyume))}
+.vizyon-yazi{display:flex;flex-direction:column;align-items:flex-start;gap:var(--b2);padding:var(--afis-ic)}
+.ust-etiket{font-size:var(--y-kucuk);font-weight:var(--kalin);letter-spacing:var(--aralama);text-transform:uppercase}
+.vizyon .ad{font-size:var(--y-vizyon);font-weight:var(--agir);line-height:var(--satir-baslik);letter-spacing:var(--sikistirma)}
+.ic-ad{font-weight:var(--yarim);line-height:var(--satir-sik)}
+.vizyon .cumle{max-width:var(--metin-eni);color:inherit;font-size:var(--y-ara);line-height:var(--satir-sik)}
+/* Oyunun kendi ekranından sayılan üç bilgi. Cümlenin hemen altında tek satırdır. Rakam büyük, birim küçük, ikisi aynı taban çizgisinde. */
+.bilgiler{display:flex;flex-wrap:wrap;gap:var(--b1) var(--b5)}
+.bilgi{display:flex;align-items:baseline;gap:var(--b2);font-weight:var(--yarim);line-height:var(--satir-sik)}
+.bilgi-sayi{font-size:var(--y-ad-buyuk);font-weight:var(--agir);letter-spacing:var(--sikistirma)}
+.rozet{padding:0 var(--b2);border:var(--cizgi-kalin) solid currentColor;border-radius:var(--kose);font-size:var(--y-kucuk);font-weight:var(--kalin);white-space:nowrap}
+.oyna{display:inline-flex;align-items:center;gap:var(--b2);font-size:var(--y-govde);font-weight:var(--kalin);line-height:var(--satir-sik)}
+/* Öne çıkan oyunun çağrısı şeridin en belirgin öğesidir. */
+.vizyon .oyna{min-height:var(--hedef-buyuk);margin-block-start:var(--b2);padding:var(--b2) var(--b5);background:var(--afis-metin);color:var(--kapak);border-radius:var(--kose);font-size:var(--y-ara)}
+.ucgen{transition:transform var(--sure-1) var(--egri) var(--gecikme)}
+:is(.vizyon,.oyun):hover .ucgen{transform:translateX(var(--kayma))}
+/* Küçük oyun: ince çizgili satır. Kare görsel solda, ad, cümle ve oynama çağrısı sağda. Metin büyüyünce yazı görselin altına iner. */
+.oyun-li:not(.oyun-li--one){border-block-start:var(--cizgi-kalinlik) solid var(--cizgi)}
+.oyun{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--b2) var(--b3);height:var(--tam);padding-block:var(--b3)}
+.kapak{display:block;flex:0 0 var(--oyun-kare);overflow:hidden;aspect-ratio:var(--kare-oran);background:var(--cizgi)}
+.oyun-yazi{display:grid;flex:1 1 var(--yazi-en-az);grid-template-columns:minmax(0,1fr) auto;gap:var(--b1) var(--satir-ic);align-items:center;min-width:0}
+.oyun-bas,.oyun .cumle{grid-column:1}
+.oyun-bas{display:flex;flex-wrap:wrap;align-items:center;gap:var(--b1) var(--b2)}
+.oyun .ad{font-size:var(--y-ara)}
+.oyun .cumle{font-size:var(--y-kucuk);line-height:var(--satir-sik)}
+/* Oynama işareti satırın sağındaki dolu karedir. Sözü ekran okuyucuya okunur. Satırın tamamı bağlantıdır. */
+.oyun .oyna{grid-column:2;grid-row:1/span 2;display:grid;place-items:center;width:var(--oyna-kare);height:var(--oyna-kare);background:var(--ton);color:var(--zemin-oyun)}
+.oyun:hover .ad{text-decoration:underline var(--cizgi-kalinlik);text-underline-offset:var(--odak-aralik)}
+@media (min-width:48rem){
+  .oyunlar{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vizyon{grid-template-columns:var(--vizyon-gorsel) minmax(0,1fr)}
+  .vizyon-gorsel{aspect-ratio:var(--kare-oran)}
+  .vizyon-yazi{justify-content:center;padding:var(--b5) var(--b6)}
+}
+@media (min-width:64rem){
+  .oyun{align-items:center}
+}
+/* Geniş ekranda küçük oyunlar üç sütundur. On bir satır altı yerine dört sıraya sığar, sayfa uzamaz.
+   Ölçü rem iledir: metin büyüyünce liste iki sütuna döner. */
+@media (min-width:80rem){
+  .oyunlar{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* --- Diğer ürünlerim: öne çıkanlar görselli, kalanı üç grupta yoğun satır ---
+   Her grup kendi tonunu ve işaretini taşır: üstte tonlu düz çizgi, solda işaretli başlık, sağda satırlar.
+   Satırda ad kalın, açıklama ana metin rengindedir. Grubun olağan türü satırda yinelenmez, yalnız farklı tür etiket olur. */
+.urun-gruplar{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--b5)}
+.izgara + .urun-gruplar{margin-block-start:var(--b6)}
+.urun-grup{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--b3);padding-block-start:var(--b4);border-block-start:var(--isaret-kalinlik) solid var(--grup-ton)}
+.urun-grup + .urun-grup{margin-block-start:0}
+[data-urun-ton=okuma]{--grup-ton:var(--renk-sayfa)}
+[data-urun-ton=kaynak]{--grup-ton:var(--renk-oyun-kapi)}
+.urun-grup-bas{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--b1) var(--b3);align-content:start;align-items:center}
+.urun-isaret{grid-row:span 2;align-self:start;display:grid;place-items:center;width:var(--hedef);height:var(--hedef);background:var(--grup-ton);color:var(--zemin-urun)}
+.urun-grup .grup-ad{margin:0}
+.urun-grup-ozet{grid-column:2;font-size:var(--y-kucuk);line-height:var(--satir-sik);color:var(--metin-2)}
+.urun-satirlar{display:grid;grid-template-columns:minmax(0,1fr)}
+/* Satır çizgisi gözün satırı izlemesine yarar. İlk satırın üstünde çizgi yoktur. */
+.urun-satirlar li + li{border-block-start:var(--cizgi-kalinlik) solid var(--cizgi-guclu)}
+/* Dar ekranda ad ve tür etiketi aynı satırdadır. Sığmazsa etiket alt satıra iner, ad daralmaz. Açıklama altta tam enindedir. */
+.urun{display:flex;flex-wrap:wrap;align-items:baseline;align-content:center;gap:0 var(--b3);height:var(--tam);min-height:var(--hedef);padding:var(--b2) var(--satir-ic);transition:background-color var(--sure-1) var(--egri) var(--gecikme)}
+.urun:hover{background:var(--zemin)}
+.urun .ad{flex:1 1 auto;font-size:var(--y-ara)}
+.urun .cumle{flex:1 0 var(--tam);order:1;color:var(--metin);line-height:var(--satir-sik)}
+/* Görünen tür etiketi yalnız grubun olağan türünden farklı olan türdür. */
+.urun .tur:not(.gizli){flex:none;padding:0 var(--b2);background:var(--zemin);white-space:nowrap}
+.urun-alt{display:none}
+/* Dar ekranda her gruptan ilk ürünler görünür. Kalanı düğmeyle açılır. Betik yoksa hepsi görünür. */
+@media (max-width:63.99rem){
+  [data-urun-kisa] [data-fazla]{display:none}
+  .urun-alt{display:flex}
+}
+@media (min-width:64rem){
+  /* Grup başlığı solda durur ve liste kayarken yerinde kalır. Satır tek sıradır: ad, açıklama, tür. */
+  .urun-grup{grid-template-columns:var(--sutun-grup) minmax(0,1fr);column-gap:var(--b6)}
+  .urun-grup-bas{position:sticky;inset-block-start:calc(var(--cubuk-olculen) + var(--b4));align-self:start}
+  .urun{display:grid;grid-template-columns:var(--sutun-urun-ad) minmax(0,1fr) auto;column-gap:var(--b5)}
+  .urun .cumle{grid-column:2;grid-row:1}
+  .urun .tur:not(.gizli){grid-column:3;grid-row:1}
+}
+
+/* --- Kapanış: imza rengi zemin olur, tek net çağrı. Bütün öğeler aynı sol kenarda, tek sütundadır. --- */
+.kapanis{--metin:var(--kapanis-metin);--metin-2:var(--kapanis-metin);--metin-3:var(--kapanis-metin);--odak:var(--kapanis-metin);--ton:var(--kapanis-metin);position:relative;isolation:isolate;flex:none;overflow:hidden;padding-block:var(--bolum-boslugu) var(--b5);background:var(--zemin-kapanis);color:var(--metin)}
+/* Açılıştaki daire geniş ekranda sağ alt köşede kesik olarak yinelenir. Metnin arkasına girmez. Dar ekranda çizilmez. */
+.kapanis::before{content:"";position:absolute;z-index:var(--k-alt);inset-block-end:calc(-1 * var(--kapanis-tasma));inset-inline-end:calc(-1 * var(--kapanis-tasma));display:none;width:var(--kapanis-cap);aspect-ratio:var(--kare-oran);border-radius:var(--yari);background:var(--kapanis-daire)}
+.kapanis-ic{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:var(--b4)}
+/* Başlık dengeli kırılır. Son satırda tek kelime kalmaz. */
+.kapanis h2{max-width:var(--metin-eni);font-size:var(--y-kapanis);text-wrap:balance}
+.kapanis-eylem{display:flex;flex-wrap:wrap;align-items:center;gap:var(--b3) var(--b5);margin-block-start:var(--b3)}
+.dugme--kapanis{background:var(--kapanis-dugme);color:var(--kapanis-dugme-metni);font-size:var(--y-ad)}
+.dugme--kapanis:hover{background:var(--kapanis-dugme);box-shadow:var(--golge)}
+.dugme--kapanis:hover .ok{transform:translateX(var(--kayma))}
+.eposta{font-weight:var(--yarim)}
+.kapanis-bag{display:flex;flex-wrap:wrap;gap:0 var(--b6)}
+/* Uzun adres satır içinde kırılır. Ok işareti son kelimeden ayrılmaz. */
+.kapanis-bag .duz-bag{display:inline-block;min-height:0;padding-block:var(--b3)}
+.kapanis-not{font-size:var(--y-kucuk)}
+@media (min-width:64rem){
+  .kapanis::before{display:block}
+}
+
+/* --- Hareket azaltma: geçiş, kayma ve büyüme kalkar. --- */
 @media (prefers-reduced-motion: reduce){
-  *,*::before,*::after{transition:none}
+  /* Üzerine gelince büyüme olmaz. Yakın kırpım bir hareket değildir, yerinde kalır. */
+  :root{--buyume:1}
+  *,*::before,*::after{transition:none!important}
+  :is(.kart,.dugme,.duz-bag,.vizyon,.oyun):hover :is(.ok,.ucgen){transform:none}
 }
