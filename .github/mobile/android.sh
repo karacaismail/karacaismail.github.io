@@ -27,6 +27,7 @@ adb shell svc power stayon true
 adb shell settings put system screen_off_timeout 2147483647
 adb shell input keyevent 82
 adb shell settings put system accelerometer_rotation 0
+for key in window_animation_scale transition_animation_scale animator_duration_scale;do adb shell settings put global "$key" 0;done
 adb shell dumpsys webviewupdate >"$out/webview.txt"
 failed=0
 while read -r game app <&3;do
@@ -38,12 +39,12 @@ while read -r game app <&3;do
    sleep 3
    for rot in 0 1;do
     adb shell settings put system user_rotation "$rot"
-    sleep 1
-    adb exec-out screencap -p >"$out/$game-$type-$rot.png"
     if ! node view.mjs "$app" "$rot" | tee -a "$out/measurements.txt"; then
       adb logcat -d -t 350 >"$out/$game-error.log"
       failed=1
     fi
+    sleep 4
+    adb exec-out screencap -p >"$out/$game-$type-$rot.png"
    done
    adb shell am force-stop "$app"
  done
