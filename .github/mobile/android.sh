@@ -1,19 +1,19 @@
 set -euo pipefail
 out="$PWD/../../evidence"
 sudo setfacl -m "u:$(id -un):rw" /dev/kvm
-sdkmanager "emulator" 'platforms;android-37.0' 'build-tools;37.0.0' 'system-images;android-36;aosp_atd;x86_64' > /dev/null
+sdkmanager "emulator" 'platforms;android-37.0' 'build-tools;37.0.0' 'system-images;android-35;google_apis;x86_64' > /dev/null
 emulator -accel-check
 export ANDROID_AVD_HOME="$HOME/.android/avd"
 export ANDROID_USER_HOME="$HOME/.android"
 mkdir -p "$ANDROID_AVD_HOME"
-avdmanager create avd --name test --package 'system-images;android-36;aosp_atd;x86_64' --device pixel_6 <<<no
+avdmanager create avd --name test --package 'system-images;android-35;google_apis;x86_64' --device pixel_6 <<<no
 if [ ! -f "$ANDROID_AVD_HOME/test.ini" ]; then
   ini=$(find "$HOME" "$ANDROID_HOME" -name test.ini -path "*/avd/*" -print -quit)
   test -n "$ini"
   export ANDROID_AVD_HOME=$(dirname "$ini")
 fi
 emulator -list-avds | grep -Fx test
-emulator @test -no-snapshot -no-window -gpu swiftshader -noaudio -no-boot-anim -memory 2048 >"$out/emulator.log" 2>&1 &
+emulator @test -no-snapshot -no-window -gpu swiftshader -noaudio -no-boot-anim -memory 2688 >"$out/emulator.log" 2>&1 &
 emu=$!
 sleep 8
 kill -0 "$emu" || { tail -30 "$out/emulator.log"; exit 1; }
@@ -23,6 +23,8 @@ timeout 150 adb wait-for-device
 timeout 180 bash -c 'until adb shell getprop sys.boot_completed |grep -q 1;do sleep 2;done'
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
+adb shell svc power stayon true
+adb shell settings put system screen_off_timeout 2147483647
 adb shell input keyevent 82
 adb shell settings put system accelerometer_rotation 0
 adb shell dumpsys webviewupdate >"$out/webview.txt"
@@ -47,4 +49,15 @@ while read -r game app <&3;do
  done
  echo "Checked $game"
 done 3<ids.txt
+node --input-type=module <<'JS'
+import sharp from 'sharp'
+import fs from 'node:fs'
+const root='../../evidence/'
+const files=fs.readdirSync(root).filter(v=>v.endsWith('.png'))
+if(files.length!==48)throw Error('Missing device screenshots')
+for(const file of files){
+ const stats=await sharp(root+file).stats()
+ if(stats.channels.slice(0,3).every(c=>c.stdev<5))throw Error('Blank screenshot '+file)
+}
+JS
 exit "$failed"
