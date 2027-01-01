@@ -37,7 +37,6 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle state) {
-        EdgeToEdge.enable(this);
         bridgeBuilder.addWebViewListener(new WebViewListener() {
             @Override
             public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
@@ -47,6 +46,8 @@ public class MainActivity extends BridgeActivity {
 
         });
         super.onCreate(state);
+        // BridgeActivity must apply NoActionBar before EdgeToEdge creates the window decor.
+        EdgeToEdge.enable(this);
         if (bridge == null || !supportedWebView()) {
             recover(
                 "Oyunu açmak için Android System WebView bileşenini etkinleştirin veya güncelleyin.",
