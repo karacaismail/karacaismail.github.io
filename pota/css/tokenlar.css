@@ -1,0 +1,115 @@
+@font-face {
+  font-family: 'Outfit';
+  src: url('../fonts/outfit.ttf') format('truetype');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --yazi-ailesi: 'Outfit', system-ui, -apple-system, sans-serif;
+  --yazi-kucuk: 0.875rem;
+  --yazi-govde: 1rem;
+  --yazi-altbaslik: 1.125rem;
+  --yazi-baslik: 1.3125rem;
+  --satir-yuksekligi: 1.4;
+
+  --agirlik-normal: 500;
+  --agirlik-orta: 600;
+  --agirlik-kalin: 700;
+
+  --zemin-derin: #110e17;
+  --zemin-sahne: #171320;
+  --yuzey-ust: #211b2d;
+  --yuzey-kart: #272036;
+  --yuzey-dugme: #2f2640;
+  --yuzey-dugme-uzeri: #3b3050;
+  --yuzey-dugme-basili: #46395e;
+  --yuzey-secili: #41325c;
+  --yuzey-secili-uzeri: #4f3d70;
+  --yuzey-devredisi: #1d1827;
+
+  --vurgu-altin: #f2aa3c;
+  --vurgu-altin-uzeri: #f7bd63;
+  --vurgu-altin-basili: #e09626;
+  --vurgu-turkuaz: #5ce1d6;
+  --vurgu-zumrut: #6ee7b7;
+  --vurgu-uyari: #ff9c8a;
+
+  --metin-birincil: #f8f3eb;
+  --metin-ikincil: #d4cae3;
+  --metin-secili: #ffd670;
+  --metin-devredisi: #8f82a3;
+  --metin-koyu: #16111e;
+
+  --odak-acik: #ffd670;
+  --odak-koyu: #16111e;
+  --odak-kalinlik: 0.1875rem;
+  --odak-ofset: 0.25rem;
+  --sahne-odak-kalinlik: 0.25rem;
+
+  --ilerleme-yukseklik: 0.5rem;
+  --dugme-min-boy: 2.5rem;
+
+  --iz-arka: #16121f;
+  --golge-panel: 0 12px 30px rgba(4, 2, 10, 0.52);
+  --golge-dugme: 0 4px 14px rgba(4, 2, 10, 0.36);
+
+  /* Canvas Pota ve Element Merkezi Renk Tokenları */
+  --pota-hazne-ust: #29203a;
+  --pota-hazne-orta: #181324;
+  --pota-hazne-alt: #100c18;
+  --pota-pirinc-acik: #dfa44e;
+  --pota-pirinc-kiskac: #e0ab58;
+  --pota-pirinc-orta: #9c7139;
+  --pota-pirinc-koyu: #8b683c;
+  --pota-ayak: #3b2d24;
+  --pota-muhur-zemin: #2b223d;
+  --pota-tas-kontur: #140f1d;
+  --pota-tas-alt: #1d152b;
+  --pota-metin-acik: #ffffff;
+  --pota-golge-tas: rgba(7, 4, 14, 0.42);
+  --pota-golge-muhur: rgba(12, 8, 18, 0.65);
+  --pota-metin-kontur: rgba(14, 10, 22, 0.92);
+  --pota-parlama: rgba(255, 255, 255, 0.45);
+  --pota-kilavuz: rgba(255, 238, 186, 0.72);
+  --pota-ocak-odul: rgba(247, 189, 99, 0.38);
+  --pota-ocak-normal: rgba(255, 120, 71, 0.26);
+  --pota-ocak-orta: rgba(242, 170, 60, 0.09);
+  --pota-ocak-dis: rgba(23, 19, 32, 0);
+  --pota-sivi-ust: rgba(242, 170, 60, 0.22);
+  --pota-sivi-alt: rgba(255, 110, 64, 0.38);
+
+  --el-kor: #ff7847;
+  --el-kor-vurgu: #ffd29d;
+  --el-civa: #38d9c0;
+  --el-civa-vurgu: #c4fff5;
+  --el-demir: #f2b84b;
+  --el-demir-vurgu: #fff1b8;
+  --el-miknatis: #9f7aea;
+  --el-miknatis-vurgu: #e9d8fd;
+  --el-katalizor: #34d399;
+  --el-katalizor-vurgu: #d1fae5;
+
+  --muhur-can: #f2aa3c;
+  --muhur-prizma: #5ce1d6;
+  --muhur-koruk: #ff8b60;
+  --muhur-cekim: #b794f4;
+  --muhur-altin: #fde047;
+
+  --bosluk-1: 0.25rem;
+  --bosluk-2: 0.5rem;
+  --bosluk-3: 0.75rem;
+  --bosluk-4: 1rem;
+  --bosluk-5: 1.25rem;
+
+  --kose-kucuk: 0.5rem;
+  --kose-orta: 0.875rem;
+  --kose-buyuk: 1.125rem;
+  --kose-hap: 999px;
+
+  --egri-varsayilan: cubic-bezier(.65, 0, .35, 1);
+  --sure-hizli: 160ms;
+  --sure-orta: 240ms;
+  --gecikme-sifir: 0ms;
+}
