@@ -11,6 +11,9 @@ import android.view.MotionEvent;
 import android.view.ViewGroup;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebView;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceError;
+import com.getcapacitor.BridgeWebViewClient;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -42,11 +45,6 @@ public class MainActivity extends BridgeActivity {
                 return true;
             }
 
-            @Override
-            public void onReceivedError(WebView view) {
-                // Capacitor also reports failed resources on the current page.
-                recover("Oyun dosyaları yüklenemedi.", "The game files could not be loaded.");
-            }
         });
         super.onCreate(state);
         if (bridge == null || !supportedWebView()) {
@@ -54,7 +52,18 @@ public class MainActivity extends BridgeActivity {
                 "Oyunu açmak için Android System WebView bileşenini etkinleştirin veya güncelleyin.",
                 "Enable or update Android System WebView to open the game."
             );
+            return;
         }
+        // A missing optional subresource must not discard the running game.
+        bridge.setWebViewClient(new BridgeWebViewClient(bridge) {
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                super.onReceivedError(view, request, error);
+                if (request.isForMainFrame()) {
+                    recover("Oyun dosyaları yüklenemedi.", "The game files could not be loaded.");
+                }
+            }
+        });
     }
 
     private boolean supportedWebView() {

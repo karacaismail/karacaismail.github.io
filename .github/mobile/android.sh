@@ -17,6 +17,7 @@ emulator @test -no-snapshot -no-window -gpu swiftshader -noaudio -no-boot-anim -
 emu=$!
 sleep 8
 kill -0 "$emu" || { tail -30 "$out/emulator.log"; exit 1; }
+adb start-server
 node android-build.mjs
 timeout 150 adb wait-for-device
 timeout 180 bash -c 'until adb shell getprop sys.boot_completed |grep -q 1;do sleep 2;done'
@@ -24,6 +25,8 @@ adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
 adb shell input keyevent 82
 adb shell settings put system accelerometer_rotation 0
+adb shell dumpsys webviewupdate >"$out/webview.txt"
+failed=0
 while read -r game app <&3;do
  adb install -r "apps/$game/android/app/build/outputs/apk/debug/$game-debug.apk"
  for type in phone tablet;do
@@ -34,11 +37,14 @@ while read -r game app <&3;do
    for rot in 0 1;do
     adb shell settings put system user_rotation "$rot"
     sleep 1
-    node view.mjs "$app" "$rot" | tee -a "$out/measurements.txt"
     adb exec-out screencap -p >"$out/$game-$type-$rot.png"
-    adb shell pidof "$app"
+    if ! node view.mjs "$app" "$rot" | tee -a "$out/measurements.txt"; then
+      adb logcat -d -t 350 >"$out/$game-error.log"
+      failed=1
+    fi
    done
    adb shell am force-stop "$app"
  done
- echo "PASS $game"
+ echo "Checked $game"
 done 3<ids.txt
+exit "$failed"
