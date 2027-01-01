@@ -1,4 +1,4 @@
-const version="334d0376601476a038fbaecc0b7710947d8d67151c421c57db6af50570195040",files=["assets/index-BRNXDNyg.css","assets/index-CsfroQ3s.js","assets/outfit-latin-ext-wght-normal-SnuOLvxJ.woff2","assets/outfit-latin-wght-normal-DvKvCyLK.woff2","assets/share-Ru-e1BZ2.js","assets/web-81toQgqa.js","assets/web-B1P6cOfh.js","assets/web-BUKrUva_.js","assets/web-BoPU5eq7.js","brand.svg","index.html","licenses.txt"];
+const version="7da674c1d2c721c234847b32c9fa0dcc6953559d678de2c771dbb5a0f57a6af5",files=["assets/index-B3JqaDRW.js","assets/index-vgqJ_w1o.css","assets/outfit-latin-ext-wght-normal-SnuOLvxJ.woff2","assets/outfit-latin-wght-normal-DvKvCyLK.woff2","assets/share-kXE_HWCB.js","assets/web-5_JBtGLK.js","assets/web-DiATfLxa.js","assets/web-K3isMm-x.js","assets/web-cHQr5FH5.js","brand.svg","index.html","licenses.txt"];
 const prefix='karaca:'+self.registration.scope+':'
 const cacheName=prefix+version
 const entry=new URL('index.html',self.registration.scope).href
