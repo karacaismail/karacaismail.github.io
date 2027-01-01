@@ -1,0 +1,368 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100dvh;
+  background-color: var(--zemin-derin);
+  color: var(--metin-birincil);
+  font-family: var(--yazi-ailesi);
+  font-size: var(--yazi-govde);
+  font-weight: var(--agirlik-normal);
+  line-height: var(--satir-yuksekligi);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+button {
+  font-family: var(--yazi-ailesi);
+}
+
+:focus,
+:focus-visible {
+  outline: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.ekran-okuyucu {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Tam ekran sahne. Oyun dünyası .bolge kutusuna sığar. */
+#sahne {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Büyük metinde sayfa dikey kayabilir. O zaman oyun alanı parmakla kaydırmayı engellemez. */
+[data-kayar] #sahne {
+  touch-action: pan-y;
+}
+
+.uygulama {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(var(--bolge-en-az), 1fr) auto;
+  width: 100%;
+  min-height: 100dvh;
+  pointer-events: none;
+}
+
+.ust,
+.alt,
+.sonuc {
+  pointer-events: auto;
+}
+
+.ust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bosluk-2);
+  padding: var(--bosluk-2) var(--bosluk-3);
+  padding-top: max(var(--bosluk-2), env(safe-area-inset-top));
+  background-color: var(--yuzey-ust);
+}
+
+.puan-kutu {
+  margin-right: auto;
+}
+
+.puan,
+.puan-alt {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.puan {
+  font-size: var(--yazi-altbaslik);
+  font-weight: var(--agirlik-kalin);
+}
+
+/* Fermuar şimdi çekilirse puanın neden düştüğünü söyler. Boşken de yer tutar, yerleşim oynamaz. */
+.puan-alt {
+  min-height: calc(var(--yazi-kucuk) * var(--satir-siki));
+  color: var(--metin-uyari);
+  font-size: var(--yazi-kucuk);
+  font-weight: var(--agirlik-orta);
+  line-height: var(--satir-siki);
+}
+
+.bolge {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.sahne-odak-cizgisi {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--sahne-odak-kalinlik);
+  background-color: var(--odak-acik);
+  opacity: 0;
+  transition: opacity var(--sure-hizli) var(--egri-varsayilan) var(--gecikme-sifir);
+}
+
+[data-klavye] #sahne:focus-visible ~ .uygulama .sahne-odak-cizgisi {
+  opacity: 1;
+}
+
+.sahne-mesaj {
+  position: absolute;
+  left: var(--bosluk-3);
+  right: var(--bosluk-3);
+  top: var(--bosluk-3);
+  margin: 0 auto;
+  max-width: var(--panel-en-cok);
+  padding: var(--bosluk-3) var(--bosluk-4);
+  background-color: var(--yuzey-panel);
+  border-radius: var(--kose-orta);
+  box-shadow: var(--golge-panel);
+  font-size: var(--yazi-altbaslik);
+  font-weight: var(--agirlik-kalin);
+  text-align: center;
+}
+
+/* Sonuç paneli bavulun üstündeki boş bırakma alanında durur. Bavulu örtmez.
+   "Yeni tur" düğmesi alt şerittedir, panel yalnız metin taşır. */
+.sonuc {
+  position: absolute;
+  left: var(--bosluk-2);
+  right: var(--bosluk-2);
+  top: var(--bosluk-2);
+  margin: 0 auto;
+  max-width: var(--panel-en-cok);
+  display: flex;
+  flex-direction: column;
+  gap: var(--bosluk-1);
+  padding: var(--bosluk-2) var(--bosluk-4);
+  background-color: var(--yuzey-panel);
+  border-radius: var(--kose-orta);
+  box-shadow: var(--golge-panel);
+}
+
+.sonuc-ust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--bosluk-4);
+}
+
+.sonuc h2 {
+  margin: 0;
+  font-size: var(--yazi-baslik);
+  font-weight: var(--agirlik-kalin);
+  line-height: var(--satir-siki);
+}
+
+.sonuc p,
+.sonuc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sonuc-puan {
+  font-size: var(--yazi-baslik);
+  font-weight: var(--agirlik-kalin);
+  line-height: var(--satir-siki);
+  font-variant-numeric: tabular-nums;
+}
+
+.sonuc .sonuc-catlak {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--bosluk-4);
+}
+
+.sonuc-olcum {
+  font-weight: var(--agirlik-orta);
+  font-variant-numeric: tabular-nums;
+}
+
+.sonuc-catlak li {
+  color: var(--metin-uyari);
+  font-weight: var(--agirlik-orta);
+}
+
+.sonuc-catlak li::before {
+  content: '◇ ';
+}
+
+.sonuc-eniyi {
+  color: var(--metin-ikincil);
+}
+
+.alt {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--dugme-en-az)), 1fr));
+  gap: var(--bosluk-2);
+  width: 100%;
+  max-width: var(--alt-en-cok);
+  margin: 0 auto;
+  padding: var(--bosluk-2) var(--bosluk-3);
+  padding-bottom: max(var(--bosluk-2), env(safe-area-inset-bottom));
+}
+
+.dugme {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--dugme-min-boy);
+  min-height: var(--dugme-min-boy);
+  margin: 0;
+  padding: var(--bosluk-1) var(--bosluk-3);
+  border: 0;
+  border-radius: var(--kose-kucuk);
+  background-color: var(--yuzey-dugme);
+  color: var(--metin-birincil);
+  box-shadow: var(--golge-dugme);
+  font-size: var(--yazi-govde);
+  font-weight: var(--agirlik-orta);
+  line-height: var(--satir-siki);
+  text-align: center;
+  overflow-wrap: break-word;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color var(--sure-hizli) var(--egri-varsayilan) var(--gecikme-sifir),
+    color var(--sure-hizli) var(--egri-varsayilan) var(--gecikme-sifir);
+}
+
+.dugme:hover {
+  background-color: var(--yuzey-dugme-uzeri);
+}
+
+.dugme:active {
+  background-color: var(--yuzey-dugme-basili);
+}
+
+.dugme-birincil {
+  background-color: var(--yuzey-birincil);
+  color: var(--metin-koyu);
+  font-weight: var(--agirlik-kalin);
+}
+
+.dugme-birincil:hover {
+  background-color: var(--yuzey-birincil-uzeri);
+}
+
+.dugme-birincil:active {
+  background-color: var(--yuzey-birincil-basili);
+}
+
+.dugme[aria-disabled='true'],
+.dugme[aria-disabled='true']:hover,
+.dugme[aria-disabled='true']:active {
+  background-color: var(--yuzey-devredisi);
+  color: var(--metin-devredisi);
+  box-shadow: none;
+  cursor: default;
+}
+
+.dugme-alt-metin {
+  font-size: var(--yazi-kucuk);
+  font-weight: var(--agirlik-normal);
+}
+
+/* Odak: çevreyi sarmayan kalın alt çizgi. Yalnız klavye modunda görünür. */
+[data-klavye] .dugme:focus-visible .dugme-metin {
+  text-decoration: underline var(--odak-kalinlik) var(--odak-acik);
+  text-underline-offset: var(--odak-ofset);
+}
+
+[data-klavye] .dugme-birincil:focus-visible .dugme-metin {
+  text-decoration-color: var(--odak-koyu);
+}
+
+/* Devre dışı düğme koyu zemindedir. Odak çizgisi orada da açık renkle görünür. */
+[data-klavye] .dugme[aria-disabled='true']:focus-visible .dugme-metin {
+  text-decoration-color: var(--odak-devredisi);
+}
+
+/* Kısa ve yatay ekran: düğmeler sağ sütuna geçer, oyun alanı tam boy kalır.
+   İstisna: medya sorgusu var() okuyamaz. 32rem eşiği bu yüzden burada yazılıdır. */
+@media (orientation: landscape) and (max-height: 32rem) {
+  .uygulama {
+    grid-template-columns: minmax(0, 1fr) var(--yan-sutun);
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100dvh;
+  }
+
+  .bolge {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .ust {
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: stretch;
+    padding-right: max(var(--bosluk-3), env(safe-area-inset-right));
+  }
+
+  .puan-kutu {
+    margin-right: 0;
+  }
+
+  .sonuc {
+    max-width: var(--panel-genis);
+  }
+
+  .alt {
+    grid-column: 2;
+    grid-row: 2;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: end;
+    background-color: var(--yuzey-ust);
+    padding-right: max(var(--bosluk-3), env(safe-area-inset-right));
+  }
+}
+
+@media (forced-colors: active) {
+  [data-klavye] .dugme:focus-visible,
+  [data-klavye] #sahne:focus-visible {
+    outline: var(--odak-zorunlu-kalinlik) solid CanvasText;
+  }
+
+  [data-klavye] #sahne:focus-visible {
+    outline-offset: calc(var(--odak-zorunlu-kalinlik) * -1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dugme,
+  .sahne-odak-cizgisi {
+    transition-duration: var(--sure-azaltilmis);
+  }
+}

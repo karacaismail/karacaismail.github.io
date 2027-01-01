@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Pota · Fiziksel Simya ve Sinerji Oyunu</title>
+    <meta name="description" content="Öz taşlarını potaya bırakın, duvar mühürlerinden sektirin ve zincirleme element komboları kurun." />
+    <link rel="stylesheet" href="./css/tokenlar.css" />
+    <link rel="stylesheet" href="./css/sahne.css" />
+  </head>
+  <body>
+    <main class="uygulama">
+      <header class="ust-serit" aria-label="Pota durumu">
+        <div class="dalga-kutu">
+          <span id="dalga-etiket" class="dalga-etiket" data-metin>Dalga 1</span>
+          <span id="dalga-kip" class="dalga-kip" data-metin>Simya Ocağı</span>
+        </div>
+        <div class="oz-sayac-grup">
+          <div class="oz-satir">
+            <span id="oz-deger" class="oz-deger" data-metin>0 / 190 Öz</span>
+            <span class="ust-sag-bilgi">
+              <span id="zincir-rozet" class="zincir-rozet" data-metin hidden>×1,0 Zincir</span>
+              <span id="atis-sayac" class="atis-sayac" data-metin>Atış: 10</span>
+            </span>
+          </div>
+          <div class="ilerleme-iz" aria-hidden="true">
+            <div id="ilerleme-dolu" class="ilerleme-dolu"></div>
+          </div>
+        </div>
+      </header>
+
+      <section class="sahne-kapsayici" aria-label="Simya potası oyun alanı">
+        <canvas
+          id="pota-sahne"
+          tabindex="0"
+          role="group"
+          aria-label="Simya potası. Sol ve sağ oklarla nişan alın. Boşluk tuşuyla taşı bırakın. S tuşuyla potayı sarsın."
+        ></canvas>
+        <div class="sahne-odak-cizgisi" aria-hidden="true"></div>
+        <p class="klavye-ipucu" data-metin>Klavye: Sol ve Sağ ok nişan alır · Boşluk bırakır · S sarsar</p>
+      </section>
+
+      <footer class="alt-bolge">
+        <section id="sinerji-panel" class="sinerji-panel" aria-labelledby="sinerji-baslik" hidden>
+          <h2 id="sinerji-baslik" class="panel-baslik" data-metin>Yeni dalga için bir sinerji seçin</h2>
+          <div id="sinerji-izgara" class="sinerji-izgara"></div>
+        </section>
+
+        <section id="kayip-serit" class="kayip-serit" aria-labelledby="kayip-baslik" hidden>
+          <div class="kayip-bilgi">
+            <h2 id="kayip-baslik" class="kayip-baslik" data-metin>Hedefe az kalmıştı.</h2>
+            <p id="kayip-alt" class="kayip-alt" data-metin>Ocak kıvılcımı birikti.</p>
+          </div>
+          <button id="btn-yeni-kosu" type="button" class="dugme dugme-birincil">
+            <span class="dugme-metin">Yeni Koşu Başlat</span>
+          </button>
+        </section>
+
+        <p id="eldeki-ipucu" class="eldeki-ipucu" data-metin></p>
+
+        <div class="alt-cubuk">
+          <div class="birincil-aksiyonlar">
+            <button id="btn-birak" type="button" class="dugme dugme-birincil">
+              <span class="dugme-metin">Bırak: Kor ▲</span>
+            </button>
+            <button id="btn-sars" type="button" class="dugme">
+              <span class="dugme-metin">Potayı Sars (1)</span>
+            </button>
+          </div>
+          <div class="ayar-aksiyonlar">
+            <button id="btn-ses" type="button" class="dugme" aria-pressed="true">
+              <span class="dugme-metin">Ses: Açık</span>
+            </button>
+            <button id="btn-titresim" type="button" class="dugme" aria-pressed="true">
+              <span class="dugme-metin">Titreşim: Açık</span>
+            </button>
+            <button id="btn-torba" type="button" class="dugme" aria-expanded="false" aria-controls="torba-cekmece">
+              <span class="dugme-metin">Torba ve Rehber (10)</span>
+            </button>
+          </div>
+        </div>
+
+        <section id="torba-cekmece" class="cekmeceler" tabindex="0" aria-labelledby="torba-baslik" hidden>
+          <div class="cekmece-ust">
+            <h2 id="torba-baslik" class="cekmece-baslik" data-metin>Torba, Mühürler ve Simya Rehberi</h2>
+            <button id="btn-torba-kapat" type="button" class="dugme">
+              <span class="dugme-metin">Rehberi Kapat</span>
+            </button>
+          </div>
+          <p id="torba-ozet" class="cekmece-ozet" data-metin></p>
+          <ul id="torba-listesi" class="tas-dizisi"></ul>
+          <h3 class="rehber-altbaslik" data-metin>Kalıcı Torba Havuzu ve Etkin Kurallar</h3>
+          <ul id="kalici-havuz-listesi" class="muhur-aciklama-listesi"></ul>
+          <h3 class="rehber-altbaslik" data-metin>Takılı Duvar Mühürleri</h3>
+          <ul id="muhur-listesi" class="muhur-aciklama-listesi"></ul>
+          <h3 class="rehber-altbaslik" data-metin>Element Özellikleri ve Kontroller</h3>
+          <ul id="element-rehberi" class="muhur-aciklama-listesi"></ul>
+        </section>
+      </footer>
+
+      <div id="canli-bildirim" class="ekran-okuyucu" role="status" aria-live="polite"></div>
+    </main>
+
+    <script type="module" src="./js/ana.js"></script>
+  </body>
+</html>

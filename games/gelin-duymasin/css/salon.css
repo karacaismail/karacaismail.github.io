@@ -1,0 +1,468 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: var(--yazi-ayar);
+  text-size-adjust: var(--yazi-ayar);
+}
+
+body {
+  margin: 0;
+  background: var(--zemin-sayfa);
+  color: var(--metin);
+  font-family: var(--yazi-ailesi);
+  font-size: var(--yazi-govde);
+  font-weight: var(--agirlik-normal);
+  line-height: var(--satir-yuksekligi);
+}
+
+/* Çevreyi saran odak halkası yok. Görünür gösterge aşağıda tanımlı. */
+:focus,
+:focus-visible {
+  outline: none;
+}
+
+.ekran-okuyucu {
+  position: absolute;
+  width: var(--gizli-boyut);
+  height: var(--gizli-boyut);
+  margin: calc(var(--gizli-boyut) * var(--ters));
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(var(--gizli-kirpma));
+  white-space: nowrap;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Yerleşim: oyun alanı ekranın en az yüzde 70'ini alır. */
+.uygulama {
+  display: grid;
+  grid-template-columns: minmax(0, var(--pay-esit));
+  grid-template-rows: auto minmax(var(--oyun-alani-en-az), var(--pay-esit)) auto;
+  grid-template-areas: 'ust' 'salon' 'alt';
+  min-height: var(--ekran-boy);
+}
+
+.ust {
+  grid-area: ust;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bosluk-1) var(--bosluk-3);
+  padding: var(--bosluk-1) var(--bosluk-2);
+  padding-left: max(var(--bosluk-2), env(safe-area-inset-left));
+  padding-right: max(var(--bosluk-2), env(safe-area-inset-right));
+}
+
+.salon-adi {
+  margin: 0;
+  font-size: var(--yazi-baslik);
+  font-weight: var(--agirlik-kalin);
+}
+
+.haklar {
+  display: flex;
+  gap: var(--bosluk-1);
+  align-items: center;
+}
+
+.zarf {
+  display: block;
+  width: var(--zarf-en);
+  height: var(--zarf-boy);
+  overflow: visible;
+}
+
+.zarf-govde {
+  fill: var(--isaret);
+  stroke: var(--isaret-cizgi);
+  stroke-width: var(--cizgi-zarf);
+}
+
+.zarf-kapak {
+  fill: none;
+  stroke: var(--isaret-cizgi);
+  stroke-width: var(--cizgi-zarf);
+}
+
+/* Harcanan davetiye: içi boş, kesik çizgili ve kapaksız. */
+.zarf.harcandi .zarf-govde {
+  fill: none;
+  stroke: var(--metin-ikincil);
+  stroke-dasharray: var(--kesik-zarf);
+}
+
+.zarf.harcandi .zarf-kapak {
+  display: none;
+}
+
+.salon-alan {
+  grid-area: salon;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  background: var(--zemin-duvar);
+}
+
+.salon {
+  display: grid;
+  grid-template-columns: var(--olcek-seridi) repeat(var(--salon-sutun), minmax(0, var(--pay-esit)));
+  grid-template-rows: var(--olcek-seridi) repeat(var(--salon-satir), minmax(0, var(--pay-esit)));
+  gap: var(--bosluk-ince);
+  width: min(var(--kap-en) - var(--bosluk-2), var(--salon-en-sinir));
+  height: min(var(--kap-boy) - var(--bosluk-2), var(--salon-boy-sinir));
+  padding-right: var(--bosluk-1);
+  isolation: isolate;
+}
+
+.olcek {
+  display: grid;
+  place-items: center;
+  color: var(--metin);
+  font-size: var(--yazi-kucuk);
+  font-weight: var(--agirlik-orta);
+  line-height: var(--satir-siki);
+}
+
+.hucre {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+/* Karo ayrı katmandadır. Böylece anlatma oku komşu karonun altında kalmaz. */
+.hucre::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: var(--katman-karo);
+  background: var(--zemin-karo);
+  transition:
+    background-color var(--sure-hizli) var(--egri-varsayilan) var(--gecikme-sifir),
+    box-shadow var(--sure-hizli) var(--egri-varsayilan) var(--gecikme-sifir);
+}
+
+.hucre.bos::before {
+  content: none;
+}
+
+.davetli {
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Sayfa ekrana sığmıyorsa parmağın dikey hareketi sayfayı kaydırır. Çevirme yatay sürüklemeyle başlar. */
+[data-kayar] .davetli {
+  touch-action: pan-y;
+}
+
+/* Seçili: beyaz karo ve gölge. Odak göstergesinden farklıdır. */
+.davetli.secili::before {
+  z-index: var(--katman-karo-secili);
+  background: var(--zemin-karo-secili);
+  box-shadow: var(--golge-secili);
+}
+
+/* Klavye odağı: karonun alt kenarında düz çizgi. */
+[data-klavye] .davetli:focus-visible::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--odak-kalinlik);
+  background: var(--odak);
+}
+
+.kisi {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: var(--olcu-tam);
+  height: var(--olcu-tam);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.yon-grup {
+  transform-origin: var(--kisi-merkez);
+  transform: rotate(var(--aci));
+  transition: transform var(--sure-hizli) var(--egri-varsayilan) var(--gecikme-sifir);
+}
+
+.surukleniyor .yon-grup {
+  transition-duration: var(--sure-aninda);
+}
+
+.govde {
+  fill: var(--davetli);
+  transition: fill var(--sure-hizli) var(--egri-varsayilan) var(--gecikme-sifir);
+}
+
+.duydu .govde {
+  fill: var(--davetli-duydu);
+}
+
+.iz {
+  fill: var(--davetli-iz);
+}
+
+.cizgi {
+  fill: none;
+  stroke: var(--davetli-iz);
+  stroke-width: var(--cizgi-kalin);
+  stroke-linecap: round;
+}
+
+.goz-bebek {
+  fill: var(--davetli-duydu);
+}
+
+.goz-acik,
+.duydu .goz-kapali,
+.agiz-sok,
+.duydu .agiz-sakin,
+.ok,
+.zarf-isaret,
+.suclu-isaret {
+  display: none;
+}
+
+.duydu .goz-acik,
+.duydu .agiz-sok,
+.anlat-on .ok-on,
+.anlat-sag .ok-sag,
+.anlat-sol .ok-sol,
+.cevrildi .zarf-isaret,
+.suclu .suclu-isaret {
+  display: block;
+}
+
+.ok,
+.isaret-dolgu {
+  fill: var(--isaret);
+  stroke: var(--isaret-cizgi);
+  stroke-width: var(--cizgi-ince);
+  stroke-linejoin: round;
+}
+
+.isaret-cizgi {
+  fill: none;
+  stroke: var(--isaret-cizgi);
+  stroke-width: var(--cizgi-ince);
+}
+
+.isaret-koyu {
+  fill: var(--isaret-cizgi);
+}
+
+/* Gelin: beyaz, taçlı ve duvaklı. */
+.gelin-kafa,
+.tac {
+  fill: var(--gelin);
+  stroke: var(--gelin-cizgi);
+  stroke-width: var(--cizgi-ince);
+  stroke-linejoin: round;
+}
+
+.duvak {
+  fill: var(--gelin);
+  stroke: var(--gelin-cizgi);
+  stroke-width: var(--cizgi-duvak);
+  stroke-dasharray: var(--kesik-duvak);
+}
+
+.gelin-iz {
+  fill: var(--gelin-cizgi);
+}
+
+.gelin-cizgi {
+  fill: none;
+  stroke: var(--gelin-cizgi);
+  stroke-width: var(--cizgi-ince);
+  stroke-linecap: round;
+}
+
+/* Hareket. Kutunun boyutu değişmez, yalnız çizim oynar. */
+@keyframes duyma {
+  50% { transform: scale(var(--olcek-duyma)); }
+}
+
+@keyframes nefes {
+  50% { transform: scale(var(--olcek-ipucu)); }
+}
+
+@keyframes sarsma {
+  25% { transform: translateX(calc(var(--sarsma-mesafe) * var(--ters))); }
+  75% { transform: translateX(var(--sarsma-mesafe)); }
+}
+
+.duydu .kisi {
+  animation: duyma var(--sure-orta) var(--egri-varsayilan) var(--gecikme-sifir) var(--tekrar-duyma);
+}
+
+.suclu .kisi {
+  animation: duyma var(--sure-vurgu) var(--egri-varsayilan) var(--gecikme-sifir) var(--tekrar-suclu);
+}
+
+.sarsil .kisi,
+.haklar.sarsil {
+  animation: sarsma var(--sure-hizli) var(--egri-varsayilan) var(--gecikme-sifir) var(--tekrar-sarsma);
+}
+
+/* İlk açılış ipucu: hiç davetli seçilmediyse davetliler nefes alır.
+   Hareket azaltma açıksa js/ana.js aynı ipucunu durum satırına yazar. */
+[data-ipucu] .davetli .kisi {
+  animation: nefes var(--sure-nefes) var(--egri-varsayilan) var(--gecikme-sifir) infinite;
+}
+
+.alt {
+  grid-area: alt;
+  display: grid;
+  gap: var(--bosluk-1);
+  padding: var(--bosluk-1) var(--bosluk-2) var(--bosluk-2);
+  padding-left: max(var(--bosluk-2), env(safe-area-inset-left));
+  padding-right: max(var(--bosluk-2), env(safe-area-inset-right));
+  padding-bottom: max(var(--bosluk-2), env(safe-area-inset-bottom));
+}
+
+.durum-satir {
+  margin: 0;
+  min-height: calc(var(--yazi-govde) * var(--satir-yuksekligi));
+  font-size: var(--yazi-govde);
+  font-weight: var(--agirlik-orta);
+  text-align: center;
+}
+
+/* Eşit yuvalar. Her kipte üç düğme görünür, bu yüzden yuvalar yer değiştirmez. */
+.dugmeler {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--olcu-tam), var(--dugme-en-az-en)), var(--pay-esit)));
+  gap: var(--bosluk-2);
+}
+
+.dugme {
+  min-width: var(--dokunma-en-az);
+  min-height: var(--dokunma-en-az);
+  margin: 0;
+  padding: var(--bosluk-1) var(--bosluk-3);
+  border: 0;
+  border-radius: var(--kose-kucuk);
+  background: var(--yuzey-dugme);
+  color: var(--metin);
+  font-family: inherit;
+  font-size: var(--yazi-govde);
+  font-weight: var(--agirlik-orta);
+  line-height: var(--satir-yuksekligi);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--sure-hizli) var(--egri-varsayilan) var(--gecikme-sifir),
+    color var(--sure-hizli) var(--egri-varsayilan) var(--gecikme-sifir);
+}
+
+.ust .dugme {
+  flex: var(--esne-sabit);
+}
+
+.dugme:hover {
+  background: var(--yuzey-dugme-uzeri);
+}
+
+.dugme:active {
+  background: var(--yuzey-dugme-basili);
+}
+
+.dugme-birincil {
+  background: var(--yuzey-birincil);
+  color: var(--metin-ters);
+}
+
+.dugme-birincil:hover {
+  background: var(--yuzey-birincil-uzeri);
+}
+
+.dugme-birincil:active {
+  background: var(--yuzey-birincil-basili);
+}
+
+.dugme[aria-disabled='true'],
+.dugme[aria-disabled='true']:hover,
+.dugme[aria-disabled='true']:active {
+  background: var(--yuzey-devredisi);
+  color: var(--metin-devredisi);
+  cursor: default;
+}
+
+/* Klavye odağı: düğme metninin altında kalın çizgi. */
+[data-klavye] .dugme:focus-visible .dugme-metin {
+  text-decoration: underline;
+  text-decoration-thickness: var(--odak-alt-cizgi);
+  text-underline-offset: var(--odak-ofset);
+}
+
+/* Yatay telefon: salon solda, düğmeler sağda durur. Eşik --esik-yatay-boy tokenıyla aynıdır. */
+@media (orientation: landscape) and (max-height: 32rem) {
+  .uygulama {
+    grid-template-columns: minmax(0, var(--pay-salon)) minmax(0, var(--pay-yan));
+    grid-template-rows: auto minmax(0, var(--pay-esit));
+    grid-template-areas: 'salon ust' 'salon alt';
+  }
+
+  .salon-alan {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: var(--ekran-boy);
+  }
+
+  .alt {
+    align-content: end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hucre::before,
+  .yon-grup,
+  .govde,
+  .dugme {
+    transition-duration: var(--sure-aninda);
+  }
+
+  [data-ipucu] .davetli .kisi,
+  .duydu .kisi,
+  .suclu .kisi,
+  .sarsil .kisi,
+  .haklar.sarsil {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-klavye] :focus-visible {
+    outline: var(--odak-zorunlu) solid var(--odak);
+  }
+
+  .dugme {
+    border: var(--kenar-ince) solid var(--kenar-zorunlu);
+  }
+}

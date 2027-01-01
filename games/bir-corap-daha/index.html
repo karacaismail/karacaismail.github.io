@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Bir Çorap Daha</title>
+    <meta name="description" content="Bavula bir eşya daha koyun ya da fermuarı çekin. Bavul patlarsa tur yanar." />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./css/tokenlar.css" />
+    <link rel="stylesheet" href="./css/sahne.css" />
+  </head>
+  <body>
+    <canvas
+      id="sahne"
+      tabindex="0"
+      role="group"
+      aria-label="Bavul. Ok tuşları nişan alır. Boşluk eşyayı bırakır. Bu alan odaktayken F fermuarı çeker, R yeni tur açar."
+    ></canvas>
+
+    <main class="uygulama">
+      <h1 class="ekran-okuyucu">Bir Çorap Daha</h1>
+
+      <header class="ust">
+        <div class="puan-kutu">
+          <p id="puan" class="puan" data-metin>Puan 0</p>
+          <p id="puan-alt" class="puan-alt" data-metin></p>
+        </div>
+        <div
+          id="gerilim-olcer"
+          class="ekran-okuyucu"
+          role="meter"
+          aria-label="Gerilim"
+          aria-valuemin="0"
+          aria-valuemax="125"
+          aria-valuenow="0"
+          aria-valuetext="Yüzde 0. Rahat."
+        ></div>
+        <button id="btn-ses" type="button" class="dugme" aria-pressed="true">
+          <span class="dugme-metin">Ses: Açık</span>
+        </button>
+        <button id="btn-yeni" type="button" class="dugme">
+          <span class="dugme-metin">Yeni tur</span>
+        </button>
+      </header>
+
+      <div id="bolge" class="bolge">
+        <p id="sahne-mesaj" class="sahne-mesaj" data-metin hidden></p>
+        <section id="sonuc" class="sonuc" aria-labelledby="sonuc-baslik" hidden>
+          <div class="sonuc-ust">
+            <h2 id="sonuc-baslik" data-metin></h2>
+            <p id="sonuc-puan" class="sonuc-puan" data-metin></p>
+          </div>
+          <p id="sonuc-neden" data-metin hidden></p>
+          <p id="sonuc-olcum" class="sonuc-olcum" data-metin hidden></p>
+          <ul id="sonuc-catlak" class="sonuc-catlak" hidden></ul>
+          <p id="sonuc-eniyi" class="sonuc-eniyi" data-metin></p>
+        </section>
+        <div class="sahne-odak-cizgisi" aria-hidden="true"></div>
+      </div>
+
+      <footer class="alt">
+        <button id="btn-daha" type="button" class="dugme dugme-birincil">
+          <span class="dugme-metin">Bir tane daha</span>
+          <span id="daha-alt" class="dugme-alt-metin" data-metin></span>
+        </button>
+        <button id="btn-fermuar" type="button" class="dugme dugme-birincil" aria-disabled="true">
+          <span class="dugme-metin">Fermuarı çek</span>
+        </button>
+        <button id="btn-geri" type="button" class="dugme" hidden>
+          <span class="dugme-metin">Geri al</span>
+          <span id="geri-alt" class="dugme-alt-metin" data-metin></span>
+        </button>
+        <button id="btn-sonuc-yeni" type="button" class="dugme dugme-birincil" aria-describedby="sonuc-baslik sonuc-puan" hidden>
+          <span class="dugme-metin">Yeni tur</span>
+        </button>
+      </footer>
+
+      <div id="canli" class="ekran-okuyucu" role="status" aria-live="polite"></div>
+    </main>
+
+    <script type="module" src="./js/ana.js"></script>
+  </body>
+</html>

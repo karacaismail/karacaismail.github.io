@@ -1,0 +1,14 @@
+# Karaca Games
+
+Choose from 8 games and play right in your browser.
+
+- [Tiny Hotel](https://karacaismail.github.io/games/en/tiny-hotel/) Match each guest’s outfit and put their item nearby.
+- [Two Little Friends](https://karacaismail.github.io/games/en/two-little-friends/) Take turns holding the switches. Collect both stars and reach the door.
+- [Tiny Island](https://karacaismail.github.io/games/en/tiny-island/) Place a field or sheep beside each home.
+- [Pota](https://karacaismail.github.io/games/pota/) Drop essence stones into the crucible, bounce them off the wall seals and build element chain combos. (In Turkish)
+- [Pipsworth](https://karacaismail.github.io/pipsworth/) See your opponent’s die, then build a better one with 21 points. A game that teaches kids to compare chances.
+- [Gelin Duymasın](https://karacaismail.github.io/games/gelin-duymasin/) Turn the wedding guests and pass a whisper around the hall. If the news reaches the bride, the try is lost. (Early version · In Turkish)
+- [Bir Çorap Daha](https://karacaismail.github.io/games/bir-corap-daha/) Put one more thing in the suitcase or pull the zip. If the suitcase bursts, the round is lost. (Early version · In Turkish)
+- [Poz Kaçtı!](https://karacaismail.github.io/games/poz-kacti/) Hold to move the scan line across the scene. Catch three separate moments in a single photo. (Early version · In Turkish)
+
+karacahanismail@gmail.com

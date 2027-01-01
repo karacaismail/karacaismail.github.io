@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Gelin Duymasın</title>
+    <meta name="description" content="Fısıltıyı salonda yayın. Gelin duymasın." />
+    <link rel="stylesheet" href="./css/tokenlar.css" />
+    <link rel="stylesheet" href="./css/salon.css" />
+  </head>
+  <body>
+    <main class="uygulama" id="uygulama" data-durum="plan">
+      <header class="ust">
+        <h1 id="salon-adi" class="salon-adi"></h1>
+        <div id="haklar" class="haklar" role="img" aria-label="Kalan çevirme hakkı: 3"></div>
+        <button id="btn-ses" type="button" class="dugme" role="switch" aria-checked="true">
+          <span class="dugme-metin">Ses: açık</span>
+        </button>
+      </header>
+
+      <section class="salon-alan" id="salon-alan" aria-label="Oyun alanı">
+        <div
+          id="salon"
+          class="salon"
+          role="group"
+          aria-label="Salon. Ok tuşlarıyla davetli seçin. Boşluk tuşu çevirir. Enter tuşu fısıldar."
+        ></div>
+      </section>
+
+      <footer class="alt">
+        <p id="durum" class="durum-satir"></p>
+        <div class="dugmeler" id="dugmeler">
+          <button id="btn-fisilda" type="button" class="dugme dugme-birincil" data-kip="plan">
+            <span class="dugme-metin">Fısılda</span>
+          </button>
+          <button id="btn-cevir" type="button" class="dugme" data-kip="plan">
+            <span class="dugme-metin">Çevir</span>
+          </button>
+          <button id="btn-yeniden" type="button" class="dugme" data-kip="sonuc" aria-label="Yeniden dene" hidden>
+            <span class="dugme-metin">Yeniden</span>
+          </button>
+          <button id="btn-sonraki" type="button" class="dugme dugme-birincil" data-kip="sonuc" aria-label="Sonraki salon" hidden>
+            <span class="dugme-metin">Sonraki</span>
+          </button>
+          <button id="btn-geri" type="button" class="dugme">
+            <span class="dugme-metin">Geri al</span>
+          </button>
+        </div>
+        <ol id="zincir-listesi" class="ekran-okuyucu" aria-label="Duyanlar, sırayla"></ol>
+      </footer>
+
+      <div id="canli" class="ekran-okuyucu" role="status" aria-live="polite"></div>
+    </main>
+
+    <script type="module" src="./js/ana.js"></script>
+  </body>
+</html>

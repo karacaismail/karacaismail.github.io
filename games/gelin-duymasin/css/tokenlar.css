@@ -1,0 +1,164 @@
+@font-face {
+  font-family: 'Outfit';
+  src: url('../fonts/outfit.ttf') format('truetype');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Gri oyuncak: bütün renkler gridir. Anlamı şekil taşır. */
+:root {
+  --yazi-ailesi: 'Outfit', system-ui, -apple-system, sans-serif;
+  --yazi-kucuk: 0.875rem;
+  --yazi-govde: 1rem;
+  --yazi-baslik: 1.125rem;
+  --satir-yuksekligi: 1.4;
+  --satir-siki: 1;
+  --yazi-ayar: 100%;
+  --agirlik-normal: 500;
+  --agirlik-orta: 600;
+  --agirlik-kalin: 700;
+
+  --zemin-sayfa: #ececec;
+  --zemin-duvar: #b9b9b9;
+  --zemin-karo: #dedede;
+  --zemin-karo-secili: #ffffff;
+
+  --yuzey-dugme: #cfcfcf;
+  --yuzey-dugme-uzeri: #c2c2c2;
+  --yuzey-dugme-basili: #b3b3b3;
+  --yuzey-birincil: #1c1c1c;
+  --yuzey-birincil-uzeri: #333333;
+  --yuzey-birincil-basili: #000000;
+  --yuzey-devredisi: #dddddd;
+
+  --metin: #161616;
+  --metin-ikincil: #454545;
+  --metin-ters: #ffffff;
+  --metin-devredisi: #5e5e5e;
+
+  /* Salon çizimi */
+  --davetli: #6a6a6a;
+  --davetli-duydu: #141414;
+  --davetli-iz: #f6f6f6;
+  --gelin: #ffffff;
+  --gelin-cizgi: #141414;
+  --isaret: #ffffff;
+  --isaret-cizgi: #141414;
+  --cizgi-ince: 3;
+  --cizgi-kalin: 4;
+  --cizgi-zarf: 2;
+  --kesik-zarf: 3 3;
+  --cizgi-duvak: 2;
+  --kesik-duvak: 4 3;
+  --kisi-merkez: 50px 50px;
+  --zarf-en: 1.75rem;
+  --zarf-boy: 1.25rem;
+
+  --odak: #141414;
+  --odak-kalinlik: 0.3125rem;
+  --odak-alt-cizgi: 0.1875rem;
+  --odak-ofset: 0.25rem;
+  --odak-zorunlu: 2px;
+  --kenar-zorunlu: ButtonText;
+
+  /* Yerleşim */
+  --olcu-tam: 100%;
+  --pay-esit: 1fr;
+  --pay-salon: 72fr;
+  --pay-yan: 28fr;
+  --ekran-boy: 100vh;
+  --oyun-alani-en-az: 71vh;
+  --salon-sutun: 5;
+  --salon-satir: 6;
+  --kap-en: 100cqw;
+  --kap-boy: 100cqh;
+  --salon-en-sinir: 105cqh;
+  --salon-boy-sinir: 145cqw;
+  --katman-karo: -2;
+  --katman-karo-secili: -1;
+  --esne-sabit: 0 0 auto;
+  --ters: -1;
+  --gizli-kirpma: 50%;
+  --dugme-en-az-en: 5.5rem;
+  /* Ortam sorgusu var() kabul etmez. css/salon.css bu değeri aynen yazar, test eşleşmeyi denetler. */
+  --esik-yatay-boy: 32rem;
+
+  --dokunma-en-az: 2.75rem;
+  --olcek-seridi: 1.25rem;
+  --surukleme-esigi: 10px;
+  --gizli-boyut: 1px;
+  --kenar-ince: 0.0625rem;
+
+  --bosluk-ince: 0.125rem;
+  --bosluk-1: 0.25rem;
+  --bosluk-2: 0.5rem;
+  --bosluk-3: 0.75rem;
+
+  --kose-kucuk: 0.375rem;
+  --golge-secili: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.4);
+
+  --egri-varsayilan: cubic-bezier(.65, 0, .35, 1);
+  --sure-hizli: 160ms;
+  --sure-orta: 240ms;
+  --sure-vurgu: 480ms;
+  --sure-nefes: 1200ms;
+  --sure-aninda: 0.001ms;
+  --gecikme-sifir: 0ms;
+  /* Bu süreleri js/ana.js, js/tokenlar.js üzerinden buradan okur. */
+  --sure-zincir-adim: 180ms;
+  --sure-donma: 450ms;
+  --sure-cift-dokunma: 400ms;
+  --sure-kip-koruma: 400ms;
+  --tekrar-duyma: 1;
+  --tekrar-suclu: 3;
+  --tekrar-sarsma: 2;
+  --olcek-duyma: 1.16;
+  --olcek-ipucu: 1.08;
+  --sarsma-mesafe: 0.25rem;
+
+  /* Ses: başlangıç frekansı, bitiş frekansı, süre, kazanç, dalga. js/ses.js buradan okur. */
+  --ses-tik: 520Hz 520Hz 50ms 0.04 square;
+  --ses-cevir: 300Hz 220Hz 70ms 0.09 triangle;
+  --ses-ret: 150Hz 110Hz 120ms 0.05 square;
+  --ses-nota: 261.63Hz 261.63Hz 160ms 0.13 sine;
+  --ses-gelin: 196Hz 55Hz 450ms 0.12 sawtooth;
+  --ses-bitti: 783.99Hz 783.99Hz 220ms 0.1 sine;
+  --ses-nota-basamak: 0 2 4 7 9;
+  --ses-nota-en-cok: 17;
+  --ses-atak: 12ms;
+  --ses-kuyruk: 20ms;
+  --ses-sessiz: 0.001;
+  --ses-frekans-en-az: 30Hz;
+  /* Titreşim deseni: titre, dur, titre. */
+  --titresim-cevir: 8ms;
+  --titresim-ret: 12ms 40ms 12ms;
+  --titresim-gelin: 30ms 50ms 80ms;
+  --titresim-bitti: 14ms;
+}
+
+@supports (height: 100dvh) {
+  :root {
+    --ekran-boy: 100dvh;
+    --oyun-alani-en-az: 71dvh;
+  }
+}
+
+@media (forced-colors: active) {
+  :root {
+    --zemin-sayfa: Canvas;
+    --zemin-duvar: Canvas;
+    --zemin-karo: Canvas;
+    --zemin-karo-secili: Highlight;
+    --davetli: GrayText;
+    --davetli-duydu: CanvasText;
+    --davetli-iz: Canvas;
+    --gelin: Canvas;
+    --gelin-cizgi: CanvasText;
+    --isaret: Canvas;
+    --isaret-cizgi: CanvasText;
+    --odak: CanvasText;
+    --metin: CanvasText;
+    --metin-ikincil: CanvasText;
+  }
+}

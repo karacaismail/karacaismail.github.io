@@ -1,0 +1,165 @@
+// Bütün ekran metinleri. Yalın Türkçe, "siz" hitabı. Noktalı virgül ve uzun çizgi kullanılmaz.
+const sn = (ms, hane = 2) => (ms / 1000).toFixed(hane).replace('.', ',')
+// Sayı ile birimi satır sonunda ayrılmaz.
+const NBSP = '\u00a0'
+
+export const M = {
+  oyun: 'Poz Kaçtı!',
+  sehir: 'İstanbul',
+  adlar: ['Kedi', 'Tavşan', 'Kurbağa', 'Martı'],
+  meslekler: ['Simitçi', 'Kaptan', 'Balıkçı'],
+  sn,
+
+  // Sahne açılırken görünen kısa başlık
+  hazir: {
+    'ilk-cekim': 'Üçünü de havada yakalayın',
+    'gec-kalan': 'Tavşan geç mi kaldı?',
+    'ters-sira': 'Sıra değişti',
+    tekir: 'Bir kedi, üç meslek',
+    'aksak-ritim': 'Herkesin ritmi ayrı',
+    'son-vapur': 'Vapur bir kez geçer',
+    'yanlis-sapka': 'Sivri şapka sayılmaz',
+    'kalabalik-iskele': 'İskele kalabalık',
+  },
+  sahneTarif: {
+    hayvan: 'Boğaz kıyısında kedi, tavşan ve kurbağa zıplıyor. Işıklı çizgi birinin ortasından geçince o poz donar.',
+    tekir: 'Kıyıda üç sepet var. Tekir sırayla simitçi, kaptan ve balıkçı olarak sepetlerden çıkıyor.',
+  },
+
+  durum: {
+    ilerliyor: 'Çizgi ilerliyor',
+    durdu: 'Çizgi durdu. Zaman akıyor.',
+    adim: 'Her adım 0,1 saniye',
+    arkaPlan: 'Saat durdu',
+    uclu: 'Üçü de havada!',
+    ucluTekir: 'Bir Tekir, üç meslek!',
+    martiHazir: 'Martı soldan geliyor',
+    martiTam: 'Martı da yetişti!',
+    tam: 'Tam kadro!',
+    inceleme: (t) => `Gerçek an: ${sn(t)}${NBSP}sn`,
+    sureDoldu: 'Süre doldu. Çizgi yarıda.',
+    erken: (ad, ms) => `${ad} ${sn(ms)}${NBSP}sn erken`,
+    gec: (ad, ms) => `${ad} ${sn(ms)}${NBSP}sn geç`,
+    sahte: (ad) => `${ad} sivri şapkalıydı`,
+    martiErken: (ms) => `Martı kaçtı. ${sn(ms)}${NBSP}sn erken`,
+    martiGec: (ms) => `Martı kaçtı. ${sn(ms)}${NBSP}sn geç`,
+    martiSure: 'Martı kaçtı. Süre doldu.',
+  },
+
+  dugme: {
+    tut: 'Basılı tutun',
+    tutSuruyor: 'Taranıyor',
+    tutDevam: 'Devam için basılı tutun',
+    tutKilit: 'Durdurmak için basın',
+    ilerlet: 'İlerlet',
+    bekle: 'Bekle',
+    adimSure: '0,1 sn',
+    al: 'Üç puanı alın',
+    alEk: 'Fotoğraf sizde kalır',
+    marti: 'Martıyı deneyin',
+    martiEk: '5 ya da 1 puan',
+    yenidenUzun: 'Yeniden çekin',
+    yeniden: 'Yeniden',
+    incele: 'Anı incele',
+    sonraki: 'Sıradaki sahne',
+    ilkSahne: 'İlk sahne',
+    gonder: 'Gönder',
+    bastan: 'Baştan',
+    bastanEk: 'Bu çekim 0 puan',
+    sonFotoGonder: 'Son fotoğrafı gönderin',
+    ayarlar: 'Ayarlar',
+    album: 'Albüm',
+    kapat: 'Kapat',
+  },
+
+  etiket: {
+    havada: 'Havada',
+    yerde: 'Yerde',
+    bos: 'Boş',
+    kacti: 'Kaçtı',
+    yanlis: 'Yanlış',
+    pozAlani: 'Poz alanı',
+    cizgiYolu: '1,2 sn',
+  },
+
+  canli: {
+    yakalandi: (ad, kac, tam) => `${ad} havada. ${kac} / ${tam}.`,
+    kacti: (ad) => `${ad} yerde. Poz kaçtı.`,
+    sahte: (ad) => `${ad} sivri şapkalı. Poz kaçtı.`,
+    meslek: (ad, kac, tam) => `${ad} sepetten çıktı. ${kac} / ${tam}.`,
+    bos: (ad) => `${ad} sepeti boş. Poz kaçtı.`,
+    karar: 'Üçü de havada! 3 / 3. Üç puanı alın ya da martıyı deneyin. Martı 5 ya da 1 puan verir.',
+    sonuc: (durum, puan) => `${String(durum).replace(/[.!]$/, '')}. ${puan} puan.`,
+    birakildi: 'Yarıda kalan çekim albüme 0 puanla girdi.',
+    martiYolu: 'Martı soldan geliyor. 1,7 saniyede poz alanına girer. Çizgi ortaya 1,2 saniyede varır.',
+    an: (t) => `${sn(t, 1)} sn.`,
+    havada: (ad) => `${ad} havada.`,
+    yerde: (ad) => `${ad} yerde.`,
+    sivri: (ad) => `${ad} sivri şapkayla havada.`,
+    kalanAdim: (n) => `Çekime ${n} ilerletme var.`,
+  },
+
+  album: {
+    baslik: 'Albüm',
+    aciklama: 'Başladığınız her çekim albüme bir kez girer. Yarıda bıraktığınız çekim 0 puandır. Üç fotoğraf dolunca toplam rekorunuzla karşılaştırılır. Yeni albüm kendiliğinden başlar.',
+    sonFoto: (sahne) => `Son fotoğrafınız: ${sahne}`,
+    sonFotoAlt: (sahne, marti) => `Son fotoğraf. ${sahne} sahnesi. ${marti ? 'Dört' : 'Üç'} poz.`,
+    bosYuva: (no) => `${no}. fotoğraf bekliyor`,
+    yuva: (no, puan) => `${no}. fotoğraf: ${puan} puan`,
+    toplam: (p) => `Toplam ${p} puan`,
+    rekor: (p) => `Rekor ${p} puan`,
+    rekorYok: 'Henüz rekor yok',
+    dugmeAd: (dolu, toplam) => `Albüm. ${dolu} / 3 fotoğraf. ${toplam} puan.`,
+    doldu: (p, rekor) => `Albüm doldu: ${p} puan. Rekorunuz ${rekor} puan.`,
+    dolduRekor: (p) => `Albüm doldu: ${p} puan. Yeni rekor!`,
+  },
+
+  ayar: {
+    baslik: 'Ayarlar',
+    ses: 'Ses',
+    sesAciklama: 'Deklanşör ve nota sesleri.',
+    titresim: 'Titreşim',
+    titresimAciklama: 'Çekim anında kısa titreşim.',
+    titresimYok: 'Bu cihaz titreşimi desteklemiyor.',
+    adim: 'Adım adım',
+    adimAciklama: 'Basılı tutmazsınız. Her dokunuş 0,1 saniye ilerler.',
+    acik: 'Açık',
+    kapali: 'Kapalı',
+  },
+
+  kart: {
+    altYazi: (sahne) => `İstanbul · ${sahne}`,
+    uc: 'Üç ayrı an, tek fotoğraf',
+    dort: 'Dört ayrı an, tek fotoğraf',
+    alt: (sahne, marti) => `Kartpostal. ${sahne} sahnesi. ${marti ? 'Dört' : 'Üç'} poz tek fotoğrafta.`,
+  },
+
+  gonder: {
+    baslik: 'Poz Kaçtı!',
+    metin: (sahne) => `${sahne} sahnesinde üç ayrı anı tek fotoğrafa sığdırdım. Siz de deneyin.`,
+    paylasildi: 'Fotoğraf gönderildi.',
+    iptal: 'Gönderme iptal edildi. Fotoğraf sizde duruyor.',
+    indiKopya: 'Fotoğraf indi. Bağlantı kopyalandı.',
+    indiBaglanti: (url) => `Fotoğraf indi. Bağlantı: ${url}`,
+    hata: 'Fotoğraf hazırlanamadı. Yeniden deneyin.',
+  },
+
+  bildirim: {
+    sahneYok: 'Bu sahne bulunamadı. İlk sahne açıldı.',
+    eskiSurum: 'Bu bağlantı eski bir kuralla hazırlandı. Sahne bugünkü kuralla açıldı.',
+    kayitYok: 'Bu tarayıcı kayıt tutmuyor. İlerlemeniz yalnız bu sekmede kalır.',
+  },
+
+  serit: {
+    ad: 'Zaman şeridi',
+    kaydirici: 'Anı ileri geri sarın',
+  },
+  film: {
+    ad: 'Sahneler',
+    cozuldu: 'çözüldü',
+    kareAd: (no, ad, cozuldu) => `${no}. ${ad}${cozuldu ? ', çözüldü' : ''}`,
+  },
+  sayac: (kac, tam) => `${kac} / ${tam}`,
+  kalan: (ms) => `${sn(Math.ceil(ms / 100) * 100, 1)} sn`,
+  puan: (p) => `${p} puan`,
+}

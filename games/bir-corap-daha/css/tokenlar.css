@@ -1,0 +1,145 @@
+@font-face {
+  font-family: 'Outfit';
+  src: url('../fonts/outfit.ttf') format('truetype');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --yazi-ailesi: 'Outfit', system-ui, -apple-system, sans-serif;
+  --yazi-kucuk: 0.875rem;
+  --yazi-govde: 1rem;
+  --yazi-altbaslik: 1.125rem;
+  --yazi-baslik: 1.375rem;
+  --yazi-en-az: 14px; /* canvas yazısı bunun altına inmez */
+  --satir-yuksekligi: 1.35;
+  --satir-siki: 1.2;
+
+  --agirlik-normal: 500;
+  --agirlik-orta: 600;
+  --agirlik-kalin: 700;
+
+  /* Arayüz yüzeyleri: röntgen odası grisi */
+  --zemin-derin: #0a0f12;
+  --yuzey-ust: #172027;
+  --yuzey-panel: #1b262e;
+  --yuzey-dugme: #24313a;
+  --yuzey-dugme-uzeri: #2e3d48;
+  --yuzey-dugme-basili: #394a56;
+  --yuzey-birincil: #cfd8dd;
+  --yuzey-birincil-uzeri: #e3e9ec;
+  --yuzey-birincil-basili: #b6c2c8;
+  --yuzey-devredisi: #141b21;
+
+  --metin-birincil: #eef3f5;
+  --metin-ikincil: #b7c3c9;
+  --metin-koyu: #0e151a;
+  --metin-devredisi: #8896a0;
+  --metin-uyari: #f0b54a;
+
+  --odak-acik: #ffd670;
+  --odak-koyu: #0e151a;
+  --odak-devredisi: #ffd670; /* devre dışı koyu zeminde en az 3:1 */
+  --odak-kalinlik: 0.1875rem;
+  --odak-ofset: 0.25rem;
+  --sahne-odak-kalinlik: 0.25rem;
+  --odak-zorunlu-kalinlik: 2px; /* yalnız forced-colors */
+
+  --golge-panel: 0 12px 30px rgba(2, 5, 7, 0.6);
+  --golge-dugme: 0 3px 10px rgba(2, 5, 7, 0.4);
+
+  /* Canvas renkleri. cizim.js yalnız bu tokenları okur. */
+  --x-zemin: #0a0f12;
+  --x-izgara: rgba(143, 168, 180, 0.07);
+  --x-govde-ic: rgba(143, 168, 180, 0.07);
+  --x-kabuk: #9fb0b9;
+  --x-siluet: #d5dde1;
+  --x-cizgi: #7fd6e0;
+  --x-dolgu-yumusak: rgba(127, 214, 224, 0.13);
+  --x-dolgu-orta: rgba(170, 190, 200, 0.27);
+  --x-dolgu-sert: rgba(213, 221, 225, 0.46);
+  --x-uyari: #f0b54a;
+  --x-tehlike: #ff8a6b;
+  --x-metin: #eef3f5;
+  --x-metin-ikincil: #b7c3c9;
+  --x-fermuar: #d5dde1;
+  --x-fermuar-kol: #eef3f5;
+  --x-kilavuz: rgba(127, 214, 224, 0.5);
+  --x-olcer-iz: #24313a;
+  --x-olcer-dolu: #8fb9c2;
+  --x-olcer-hayalet: rgba(238, 243, 245, 0.75);
+
+  /* Canvas ölçüleri */
+  --x-cizgi-kil: 1;
+  --x-cizgi-ince: 1.5;
+  --x-cizgi-kalin: 3;
+  --x-serit-ust: 3.75rem;
+  --x-serit-alt: 3.25rem;
+  --x-olcer-boy: 0.75rem;
+  --x-yazi-olcer: 0.9375rem;
+
+  /* Canvas saydamlıkları */
+  --x-saydam-soluk: 0.4; /* etkin olmayan fermuar */
+  --x-saydam-bekleyen: 0.55; /* önceki eşya düşerken eldeki eşya */
+  --x-saydam-ikinci: 0.75; /* önizlemedeki ikinci eşya */
+  --x-saydam-arka: 0.8; /* patlamada taşırmayan eşyalar */
+  --x-saydam-etkin: 0.9;
+
+  /* Canvas kesik çizgi desenleri, CSS px */
+  --x-kesik-yumusak: 6 4.2; /* yumuşak eşya kenarı */
+  --x-kesik-gergin: 12 6; /* gergin bavul kabuğu */
+  --x-kesik-dis: 2.25 4.5; /* fermuar dişleri */
+  --x-kesik-hayalet: 3 3; /* sıradaki eşyanın ölçerdeki payı */
+  --x-kesik-kilavuz: 4 5; /* nişan kılavuzu */
+
+  /* Canvas işaret ölçüleri, CSS px */
+  --x-tarama-adim: 6;
+  --x-centik-kisa: 3;
+  --x-centik-uzun: 6;
+  --x-ok-boy: 7;
+  --x-isaret-boy: 12;
+  --x-kol-en-az: 20;
+  --x-kirilgan-en-az: 6;
+  --x-kose-sert: 2;
+  --x-sarsinti: 0.8; /* fermuar zorlanırken duvar titremesi, dünya birimi */
+  --x-esneme-oran: 0.22; /* çarpan eşyanın en çok ezilip yayılma oranı */
+  --x-kabuk-aci-bas: 0.1; /* patlak kabuğun ilk açısı, radyan */
+  --x-kabuk-aci-son: 0.42; /* patlak kabuğun son açısı, radyan */
+
+  /* Fermuar kolu dokunma alanı. Ölü bölgede dokunuş eşya bırakmaz. */
+  --x-kol-yaricap: 26px;
+  --x-kol-olu-bolge: 60px;
+
+  --bosluk-1: 0.25rem;
+  --bosluk-2: 0.5rem;
+  --bosluk-3: 0.75rem;
+  --bosluk-4: 1rem;
+  --bosluk-5: 1.25rem;
+
+  --dugme-min-boy: 44px; /* dokunma alanı metin boyundan bağımsız en az 44 CSS px */
+  --dugme-en-az: 8.75rem;
+  --yan-sutun: 13rem;
+  --panel-en-cok: 24rem;
+  --panel-genis: 36rem; /* yatay telefonda sonuç paneli */
+  --alt-en-cok: 34rem;
+  --bolge-en-az: min(17rem, 72dvh); /* büyük metinde oyun alanı ekranı aşmaz */
+
+  --kose-kucuk: 0.5rem;
+  --kose-orta: 0.875rem;
+
+  --egri-varsayilan: cubic-bezier(.65, 0, .35, 1);
+  --sure-hizli: 160ms;
+  --sure-orta: 240ms;
+  --sure-azaltilmis: 1ms;
+  --sure-kapanis: 420ms; /* fermuar düğmeyle çekilince */
+  --sure-geri: 180ms; /* yarıda bırakılan fermuar geri açılır */
+  --sure-zorlanma: 160ms; /* patlamadan önce fermuar zorlanır */
+  --sure-patlama: 1200ms; /* kayıpta sonuç bu kadar sonra gelir */
+  --sure-kabuk: 500ms; /* patlak kabuk açılır, kopan dişler uzaklaşır */
+  --sure-esneme: 220ms; /* çarpan eşya ezilir ve toparlanır */
+  --sure-sarsinti: 176ms; /* zorlanan duvarın bir titreme dönemi */
+  --sure-sade-sacilma: 333ms; /* hareket azaltmada saçılmanın gösterilen anı */
+  --sure-cift-koruma: 400ms; /* bu süre içindeki ikinci bırakma sayılmaz */
+  --gecikme-sifir: 0ms;
+}

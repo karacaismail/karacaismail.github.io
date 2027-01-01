@@ -1,18 +1,156 @@
-# Karaca Games
+# İsmail Karaca
 
-Choose from 12 games and play right in your browser.
+> İsmail Karaca'nın girişimleri, GitHub Pages sayfaları, tarayıcı oyunları ve diğer ürünleri tek sayfada. Her kaydın bağlantısı ve kısa açıklaması var.
 
-- [Little Shop](https://karacaismail.github.io/en/little-shop/) Pick either of the first two items. Take the shortest route.
-- [Pack and Go](https://karacaismail.github.io/en/pack-and-go/) Rotate and pack the pieces without gaps.
-- [Color Factory](https://karacaismail.github.io/en/color-factory/) Use the clues to count drops. Bottle the target color.
-- [Clean My World](https://karacaismail.github.io/en/clean-my-world/) Follow the tool order. Clean several items per tool.
-- [Pocket Garden](https://karacaismail.github.io/en/pocket-garden/) Plant the basket crops side by side, water together and harvest.
-- [Lost and Found](https://karacaismail.github.io/en/lost-and-found/) Find the item by place, owner and time.
-- [Tiny Hotel](https://karacaismail.github.io/en/tiny-hotel/) Match each guest’s outfit and put their item nearby.
-- [Toy Hospital](https://karacaismail.github.io/en/toy-hospital/) Inspect with the lens and choose a tool for each mark.
-- [Two Little Friends](https://karacaismail.github.io/en/two-little-friends/) Take turns holding the switches. Collect both stars and reach the door.
-- [One More Floor](https://karacaismail.github.io/en/one-more-floor/) Pair compatible businesses to open 10 floors.
-- [Tiny Island](https://karacaismail.github.io/en/tiny-island/) Place a field or sheep beside each home.
-- [Mini Metro Town](https://karacaismail.github.io/en/mini-metro-town/) Get passengers to their stop within budget.
+## Girişimlerim
 
-karacahanismail@gmail.com
+- [Titanlar](https://titanlar.com): Eğitim ve danışmanlık markası. Deneyimi gençlere ve işletmelere aktarır.
+- [AtonotA](https://atonota.com/tr): İstanbul merkezli AtonotA, teknoloji girişimlerine sermaye ortağı olur.
+- [idpass](https://idpass.dev/tr): Bütün uygulamalarınız için tek giriş.
+- [corecore](https://corecore.app/tr): Şirket uygulamalarınız tek panelde.
+- [corecore geliştirici sitesi](https://corecore.dev/tr): Çok kiracılı SaaS uygulamaları için açık kaynaklı ortak temel.
+- [karacaismail.com](https://karacaismail.com): İsmail Karaca'nın yönetim görevleri, danışmanlığı ve ürünleri bu sitededir.
+- [Karaca Consultant A.Ş.](https://karacaismail.com/profil/karaca-consultant): İstanbul merkezli yönetim danışmanlığı şirketi.
+- [Özgeçmiş](https://karacaismail.github.io/mycv/): İsmail Karaca'nın Türkçe ve İngilizce özgeçmişi.
+
+## Sayfalarım
+
+GitHub Pages ile yayınlanan sayfalar. Listede taslaklar ve denemeler de var.
+
+### Plan ve strateji
+
+- [Girişimci Aksiyon Planı](https://karacaismail.github.io/decisionactplanclaude/): Girişimci Aksiyon Planı: sekiz karar, otuz beş adım, kanıta dayalı kapılar
+- [Karar Atlası · Karar panosu](https://karacaismail.github.io/decisionactplancodex/): Girişimci kararları için yerel çalışma alanı
+- [Karar Kitabı: 50 Stratejik Düşünme Modeli](https://karacaismail.github.io/karar/): Karar Kitabı, 50 stratejik düşünme modeli, uygulama adımları ve gerçek iş vakalarıyla.
+- [Yazılım geliştirme stratejisi · İş Fikirlerim](https://karacaismail.github.io/isfikirlerimchatgpt/): Kanıta dayalı kişisel iş fikri değerlendirmeleri, kapsamı açık geçici portföy.
+- [Proje Seçim Şablonu](https://karacaismail.github.io/bpclaude/): Altı ayda nakit hedefi için proje seçim ve puanlama defteri.
+- [Girişim atlası · BPGPT](https://karacaismail.github.io/bpgpt/): Girişimlerini yeniden keşfet: yazılım türü, amacı, somut kullanım örneği ve gelir stratejisi.
+- [Icebox Görev Formu (plane-icebox-form)](https://karacaismail.github.io/plane-icebox-form/)
+- [Icebox Görev Formu (plane-icebox-form-claude)](https://karacaismail.github.io/plane-icebox-form-claude/): Plane Icebox görev formu, mobile-first (320px→8K), WCAG 2.2 AA, React + Mantine + Radix + ECharts + Phosphor
+- [Strateji Simülatörü](https://karacaismail.github.io/strategy-simulator/): Strateji Simülatörü, planlama öncesi yapılandırılmış bir değerlendirme aracı. Tek dosya, çevrimdışı, veriler yalnızca tarayıcıda.
+- [meta-framer](https://karacaismail.github.io/actionplan/): Stratejik iş kırılımı ve görev yönetimi aracı.
+- [Great Doers v4](https://karacaismail.github.io/great-doers-v4/)
+- [Agile 12 Prensip: Kesintisiz Sunum](https://karacaismail.github.io/agile12/)
+- [Stratejik Kâr Pusulası](https://karacaismail.github.io/Stratejik-Kar-Pusulasi/): E-ticaret satıcıları için maliyet ve kârlılık hesaplayıcı.
+
+### arsam.net
+
+- [DestekTeşvik: Başvuru İşletim Sistemi](https://karacaismail.github.io/destektesvik/): ARSAM için destek, hibe ve teşvik başvuru işletim sistemi. Uygunluk, sıralama, çift finansman kontrolü ve başvuru sırası.
+- [ARSAM.NET · Yönetim ve Karar Admin Paneli (arsamstr)](https://karacaismail.github.io/arsamstr/)
+- [arsam.net tasarım akımları](https://karacaismail.github.io/arsam-tasarim-akimlari/): arsam.net için 14 tasarım akımı, tek ürün mimarisi. Mobil öncelikli emlak SaaS sayfa galerisi.
+- [arsam.net tasarım akımları (ikinci kopya)](https://karacaismail.github.io/emlak123/): Tasarım akımları galerisinin ikinci kopyası.
+- [ARSAM.NET · Yönetim ve Karar Admin Paneli (arsamrefleks)](https://karacaismail.github.io/arsamrefleks/)
+- [arsamprototypev19 · Experiment Board](https://karacaismail.github.io/arsamprototypev19/): 17 tasarım akımı, aynı arsa ilanı. Deney anahtarlı prototip vitrini.
+- [LandX: AI-First Arsa Pazaryeri](https://karacaismail.github.io/landxpanelpages/): LandX, AI-first arsa pazaryeri. Alıcı, satıcı/emlakçı ve yönetici panelleri.
+- [arsam.net](https://karacaismail.github.io/arsafoinal/)
+- [arsam/labs · konsol](https://karacaismail.github.io/aifirst/)
+
+### Yapay zekâ
+
+- [GenUI Atlas](https://karacaismail.github.io/agenticodex/): Üretken arayüz araçları, kümeleri ve iş akışları atlası.
+- [Fabrika Karar Merkezi](https://karacaismail.github.io/agenticlaude/): Fabrika Karar Merkezi: kararlar ve dayandıkları kaynaklı bulgular
+- [futuristic](https://karacaismail.github.io/futuristic/): Yapay zekâ ile video ve yazılım üretimi üzerine araştırma atlası.
+- [AiCommandCard: Cihaz Önizleme](https://karacaismail.github.io/codexpanelaicard/)
+- [claudepanelaicard Storybook sayfası](https://karacaismail.github.io/claudepanelaicard/)
+- [AURA: AI-First Workspace](https://karacaismail.github.io/teamslike/)
+
+### Tasarım
+
+- [UI Kit](https://karacaismail.github.io/ui-kit-platform/): Arayüz bileşenlerini canlı önizleme ve düzenlenebilir kodla gösteren çalışma alanı.
+- [GenUX Typography Studio](https://karacaismail.github.io/genux-typography-studio/): HTML5 elementleri ve ürün türleri için tipografi kararları: test et, karşılaştır, standartlaştır.
+- [arasta · Cihaz laboratuvarı (arasta-open-pencil)](https://karacaismail.github.io/arasta-open-pencil/): Arasta B2B marketplace: native open-pencil design, 484 adaptive screens, static viewer and measured tool evaluation
+- [arasta · Cihaz laboratuvarı (arasta-openpencil-zseven)](https://karacaismail.github.io/arasta-openpencil-zseven/): arasta: 484 adaptive B2B marketplace screens designed natively in ZSeven OpenPencil
+- [Arasta · Ekran görüntüleyici](https://karacaismail.github.io/arasta-penpot-mcp/): Penpot 2.18 yalnızca MCP ile: adaptive B2B pazar yeri tasarımları, uyum/direnç raporu ve MCP iyileştirmeleri
+- [Ürün Detay Sayfası Laboratuvarı](https://karacaismail.github.io/b2bproductpage/): Tek ürün için 12 farklı ürün detay sayfası tasarımı.
+- [Lottie GSAP Components](https://karacaismail.github.io/lottiegsapcomponents/)
+
+### Frappe
+
+- [frappesetup](https://karacaismail.github.io/frappesetup/): corecore ve idpass için Frappe ile SaaS geliştirme görevleri.
+- [Satış Ortaklığı](https://karacaismail.github.io/sales-partner-web/): Sales Partner panel ön yüzü. Örnek veriyle tarayıcıda çalışır.
+- [SaaS özellik atlası](https://karacaismail.github.io/saas/): SaaS geliştirme planı ve özellik listesi.
+- [Press talimatları](https://karacaismail.github.io/pressguide/): Frappe Press için uygulamalı kurulum notları.
+- [Frappe App Atlası](https://karacaismail.github.io/frappe-app-atlasi/): Frappe ve ERPNext uygulamalarını teknik güven ve özellik puanıyla karşılaştırır.
+- [GenUI Frontend Gereksinimleri](https://karacaismail.github.io/genui/): Ant Design + Frappe Framework merkezli, Keycloak kimlikli, yapay zekâ öncelikli GenUI frontend için gereksinim ve mimari sözleşmesi.
+
+### Meta-framework
+
+- [Domain Checklist](https://karacaismail.github.io/metaframework/): Boştaki 950 .com alan adı adayı için kontrol listesi.
+- [Docs Viewer](https://karacaismail.github.io/docs-viewer/): Statik JSON ile çalışan mimari belge görüntüleyici.
+- [Framework Master: JSON-driven DDD Modüler Monolith (framework-renderer)](https://karacaismail.github.io/framework-renderer/): JSON-driven, AI-first eğitim ve mimari referans rehberi. DDD modüler monolith framework için interaktif dokümantasyon.
+- [Framework Master: JSON-driven DDD Modüler Monolith (ddd_moduler_monolith)](https://karacaismail.github.io/ddd_moduler_monolith/): JSON-driven, AI-first eğitim ve mimari referans rehberi. DDD modüler monolith framework için interaktif dokümantasyon.
+- [Karar Sihirbazı](https://karacaismail.github.io/condtechstackform/): Koşullu formu Kanban önerisine çeviren karar aracı.
+- [LandX: Agent-Native Meta-Framework](https://karacaismail.github.io/landxpanel/): AI-first meta-framework modül kataloğu. 6 katman, 33 modül, agent-native runtime.
+
+### AtonotA
+
+- [Workbench](https://karacaismail.github.io/atonota-workbench/): Atonota static Workbench application launcher
+- [Atonota: Eylem planı](https://karacaismail.github.io/atonota-action-plan/): Atonota için ilişkili genel ve kişisel eylem planı
+- [Atonota: Developer Console](https://karacaismail.github.io/devpanel/): AI-first, DX odaklı developer panel, tanım-öncelikli, test-önce (devpanel.md)
+
+### Oyun
+
+- [Pipsworth](https://karacaismail.github.io/pipsworth/): Rakibin zarını görün, 21 puanla onu geçen zarı kurun. Çocuklara olasılık karşılaştırmayı öğretir.
+- [MONSTER MAZE 3D](https://karacaismail.github.io/incigame/)
+
+### Kişisel
+
+- [Özgeçmiş](https://karacaismail.github.io/mycv/): İsmail Karaca'nın Türkçe ve İngilizce özgeçmişi.
+
+### Diğer
+
+- [Rol formu](https://karacaismail.github.io/clddlg/)
+- [Rol keşfi](https://karacaismail.github.io/cdxdlg/): Yetişkinler için bağlamsal rol keşfi ve çevrimdışı TypeScript formu
+- [İlk İlkeler](https://karacaismail.github.io/first/): Herbert Spencer'ın First Principles kitabının Türkçe çevirisi ve okuma sitesi.
+- [Espresso Atlası](https://karacaismail.github.io/kahveci/): Kaynaklı espresso makinesi ve ekipman karşılaştırması.
+- [Kitap Atlası](https://karacaismail.github.io/kitapsxsil/): İşletme, strateji ve yönetim kitapları için birleşik okuma kitaplığı.
+- [Strateji Eğitim Atlası](https://karacaismail.github.io/cyriptoEdu/): Algoritmik ticaret stratejilerini öğreten ve simüle eden eğitim sitesi. Yatırım tavsiyesi değildir.
+- [Adres Girişi - Smart Address Input](https://karacaismail.github.io/addressdemo/)
+
+## Oyunlarım
+
+- [Tüm oyunlar](https://karacaismail.github.io/games/)
+- [Tiny Hotel](https://karacaismail.github.io/games/tiny-hotel/): Konukları istedikleri gibi giydirin ve eşyalarını yanlarına koyun.
+- [Two Little Friends](https://karacaismail.github.io/games/two-little-friends/): Sırayla düğmeleri tutun, iki yıldızı toplayıp kapıya ulaşın.
+- [Tiny Island](https://karacaismail.github.io/games/tiny-island/): Her evin yanına tarla veya koyun yerleştirin.
+- [Pota](https://karacaismail.github.io/games/pota/): Öz taşlarını potaya bırakın, duvar mühürlerinden sektirin ve zincirleme element komboları kurun.
+- [Pipsworth](https://karacaismail.github.io/pipsworth/): Rakibin zarını görün, 21 puanla onu geçen zarı kurun. Çocuklara olasılık karşılaştırmayı öğretir.
+- [Gelin Duymasın](https://karacaismail.github.io/games/gelin-duymasin/): Davetlileri çevirin ve fısıltıyı salonda yayın. Haber geline ulaşırsa deneme yanar. Erken sürüm.
+- [Bir Çorap Daha](https://karacaismail.github.io/games/bir-corap-daha/): Bavula bir eşya daha koyun ya da fermuarı çekin. Bavul patlarsa tur yanar. Erken sürüm.
+- [Poz Kaçtı!](https://karacaismail.github.io/games/poz-kacti/): Basılı tutun ve tarama çizgisini ilerletin. Üç ayrı anı tek fotoğrafta birleştirin. Erken sürüm.
+
+## Diğer ürünlerim
+
+- [Kitaplık](https://titanlar-com.github.io/kitaps/): Araştırılmış okuma kataloğu. Çeviri, çevirmen ve baskı bilgileri tek yerde.
+- [meta-framer](https://karacaismail.github.io/actionplan/): Stratejik iş kırılımı ve görev yönetimi aracı.
+- [Proje Seçim Şablonu](https://karacaismail.github.io/bpclaude/): Altı ayda nakit hedefi için proje seçim ve puanlama defteri.
+- [Ürün Detay Sayfası Laboratuvarı](https://karacaismail.github.io/b2bproductpage/): Tek ürün için 12 farklı ürün detay sayfası tasarımı.
+- [Domain Checklist](https://karacaismail.github.io/metaframework/): Boştaki 950 .com alan adı adayı için kontrol listesi.
+- [Karar Sihirbazı](https://karacaismail.github.io/condtechstackform/): Koşullu formu Kanban önerisine çeviren karar aracı.
+- [Docs Viewer](https://karacaismail.github.io/docs-viewer/): Statik JSON ile çalışan mimari belge görüntüleyici.
+- [Etsy-2-Woo](https://github.com/karacaismail/Etsy-2-Woo): Etsy ürünlerini WooCommerce'e aktaran Chrome eklentisi.
+- [WooSheet Sync](https://github.com/karacaismail/woosheet): WooCommerce ile Google Sheets arasında veri eşitleme aracı.
+- [Stratejik Kâr Pusulası](https://karacaismail.github.io/Stratejik-Kar-Pusulasi/): E-ticaret satıcıları için maliyet ve kârlılık hesaplayıcı.
+- [Strateji Eğitim Atlası](https://karacaismail.github.io/cyriptoEdu/): Algoritmik ticaret stratejilerini öğreten ve simüle eden eğitim sitesi. Yatırım tavsiyesi değildir.
+- [Kitap Atlası](https://karacaismail.github.io/kitapsxsil/): İşletme, strateji ve yönetim kitapları için birleşik okuma kitaplığı.
+- [Frappe App Atlası](https://karacaismail.github.io/frappe-app-atlasi/): Frappe ve ERPNext uygulamalarını teknik güven ve özellik puanıyla karşılaştırır.
+- [frappesetup](https://karacaismail.github.io/frappesetup/): corecore ve idpass için Frappe ile SaaS geliştirme görevleri.
+- [Press talimatları](https://karacaismail.github.io/pressguide/): Frappe Press için uygulamalı kurulum notları.
+- [SaaS özellik atlası](https://karacaismail.github.io/saas/): SaaS geliştirme planı ve özellik listesi.
+- [Espresso Atlası](https://karacaismail.github.io/kahveci/): Kaynaklı espresso makinesi ve ekipman karşılaştırması.
+- [İlk İlkeler](https://karacaismail.github.io/first/): Herbert Spencer'ın First Principles kitabının Türkçe çevirisi ve okuma sitesi.
+- [futuristic](https://karacaismail.github.io/futuristic/): Yapay zekâ ile video ve yazılım üretimi üzerine araştırma atlası.
+- [GenUI Atlas](https://karacaismail.github.io/agenticodex/): Üretken arayüz araçları, kümeleri ve iş akışları atlası.
+- [UI Kit](https://karacaismail.github.io/ui-kit-platform/): Arayüz bileşenlerini canlı önizleme ve düzenlenebilir kodla gösteren çalışma alanı.
+- [GenUX](https://atonota.github.io/genux/): Token tabanlı arayüz bileşenleri ve belgeleri.
+- [SAFeBoard](https://github.com/atonota/safeboard): SAFe ve Scrum teslimatını izleyen canlı pano.
+- [Bulunabilirlik](https://github.com/atonota/bulunabilirlik): Astro siteleri için arama ve yapay zekâ bulunabilirlik araçları.
+- [Chrome Extension Framework](https://github.com/karacaismail/Chrome-Extension-Framework): Modüler Chrome eklentisi başlangıç çatısı.
+- [DOM Element Observer](https://github.com/karacaismail/DOM-Element-Observer): Sayfadaki DOM öğelerini izleyen araç.
+- [IKA](https://github.com/karacaismail/ika): Freqtrade için tarayıcıda çalışan yönetim paneli.
+- [Palindrome](https://github.com/karacaismail/palindrome): Uzunluk ve harf kısıtına göre palindrom kelime üreten tarayıcı uygulaması.
+
+## İletişim
+
+- E-posta: karacahanismail@gmail.com
+- GitHub: https://github.com/karacaismail
