@@ -1,0 +1,8 @@
+{
+  "ad_grace_period_levels": 3,
+  "free_undo_per_level": 5,
+  "difficulty_smoothing_factor": 0.5,
+  "starter_bundle_trigger_level": 5,
+  "rewarded_enabled": false,
+  "starter_enabled": false
+}
