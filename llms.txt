@@ -2,17 +2,17 @@
 
 Choose from 12 games and play right in your browser.
 
-- [Little Shop](https://karacaismail.github.io/en/little-shop/) Fill orders from the shelves before you run out of moves.
-- [Pack and Go](https://karacaismail.github.io/en/pack-and-go/) Fit your belongings into a suitcase.
-- [Color Factory](https://karacaismail.github.io/en/color-factory/) Mix colors to match the target shade.
-- [Clean My World](https://karacaismail.github.io/en/clean-my-world/) Scrub away the dirt and make your world sparkle.
-- [Pocket Garden](https://karacaismail.github.io/en/pocket-garden/) Grow and harvest your plants.
-- [Lost and Found](https://karacaismail.github.io/en/lost-and-found/) Follow the clues to pick out a lost item.
-- [Tiny Hotel](https://karacaismail.github.io/en/tiny-hotel/) Tell your own story in a hotel room.
-- [Toy Hospital](https://karacaismail.github.io/en/toy-hospital/) Repair toys and get them back in play.
-- [Two Little Friends](https://karacaismail.github.io/en/two-little-friends/) Guide two friends to solve puzzles together.
-- [One More Floor](https://karacaismail.github.io/en/one-more-floor/) Manage a tower floor by floor.
-- [Tiny Island](https://karacaismail.github.io/en/tiny-island/) Build your own island.
-- [Mini Metro Town](https://karacaismail.github.io/en/mini-metro-town/) Manage transport between neighborhoods.
+- [Little Shop](https://karacaismail.github.io/en/little-shop/) Pick either of the first two items. Take the shortest route.
+- [Pack and Go](https://karacaismail.github.io/en/pack-and-go/) Rotate and pack the pieces without gaps.
+- [Color Factory](https://karacaismail.github.io/en/color-factory/) Use the clues to count drops. Bottle the target color.
+- [Clean My World](https://karacaismail.github.io/en/clean-my-world/) Follow the tool order. Clean several items per tool.
+- [Pocket Garden](https://karacaismail.github.io/en/pocket-garden/) Plant the basket crops side by side, water together and harvest.
+- [Lost and Found](https://karacaismail.github.io/en/lost-and-found/) Find the item by place, owner and time.
+- [Tiny Hotel](https://karacaismail.github.io/en/tiny-hotel/) Match each guest’s outfit and put their item nearby.
+- [Toy Hospital](https://karacaismail.github.io/en/toy-hospital/) Inspect with the lens and choose a tool for each mark.
+- [Two Little Friends](https://karacaismail.github.io/en/two-little-friends/) Take turns holding the switches. Collect both stars and reach the door.
+- [One More Floor](https://karacaismail.github.io/en/one-more-floor/) Pair compatible businesses to open 10 floors.
+- [Tiny Island](https://karacaismail.github.io/en/tiny-island/) Place a field or sheep beside each home.
+- [Mini Metro Town](https://karacaismail.github.io/en/mini-metro-town/) Get passengers to their stop within budget.
 
 karacahanismail@gmail.com
