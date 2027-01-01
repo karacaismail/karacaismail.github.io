@@ -25,7 +25,9 @@ for (const [i,g] of games.entries()){
  fs.writeFileSync(a+'/java/'+g.id.replaceAll('.','/')+'/MainActivity.java',fs.readFileSync('MainActivity.java.in','utf8').replace('APP_PACKAGE',g.id))
  fs.mkdirSync(a+'/res/font',{recursive:true});fs.copyFileSync('fonts/outfit.ttf',a+'/res/font/outfit.ttf')
  const manifest=a+'/AndroidManifest.xml'
- fs.writeFileSync(manifest,fs.readFileSync(manifest,'utf8').replace(/<uses-permission android:name="android.permission.INTERNET" \/>/,'<uses-permission android:name="android.permission.VIBRATE" />').replace('android:allowBackup="true"','android:allowBackup="false"'))
+ let xml=fs.readFileSync(manifest,'utf8').replace('android:allowBackup="true"','android:allowBackup="false"')
+ for(const permission of ['VIBRATE','INTERNET'])if(!xml.includes('android.permission.'+permission+'"'))xml=xml.replace('</manifest>','    <uses-permission android:name="android.permission.'+permission+'" />\n</manifest>')
+ fs.writeFileSync(manifest,xml)
  run(path.resolve('node_modules/.bin/cap'),['sync'],{cwd,stdio:'inherit'})
  if(process.env.SYNC_ONLY)continue
  run('./gradlew',['assembleDebug','bundleRelease','--max-workers=4','--build-cache',...(process.env.OFFLINE?['--offline']:[])],{cwd:cwd+'/android',stdio:'inherit'})

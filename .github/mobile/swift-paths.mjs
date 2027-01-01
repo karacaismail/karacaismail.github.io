@@ -8,7 +8,7 @@ export function unifySwiftPaths(){
  const target=path.join(modules,'capacitor-ios')
  if(!fs.existsSync(target))fs.symlinkSync('@capacitor/ios',target,'dir')
  if(fs.realpathSync(target)!==fs.realpathSync(path.join(modules,'@capacitor/ios')))throw Error('Unexpected capacitor-ios location')
- const manifests=['app','haptics'].map(name=>path.join(modules,'@capacitor',name,'Package.swift'))
+ const manifests=['app','haptics','filesystem','share'].map(name=>path.join(modules,'@capacitor',name,'Package.swift'))
  for(const {slug} of games)manifests.push(path.resolve('apps',slug,'ios/App/CapApp-SPM/Package.swift'))
  for(const file of manifests){
   if(!fs.existsSync(file))continue
