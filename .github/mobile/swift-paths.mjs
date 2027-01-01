@@ -14,7 +14,10 @@ export function unifySwiftPaths(){
   if(!fs.existsSync(file))continue
   const rel=path.relative(path.dirname(file),target).split(path.sep).join('/')
   const before=fs.readFileSync(file,'utf8')
-  const after=before.replace(/(\.package\(name: "capacitor-ios", path: ")[^"]+(")/g,'$1'+rel+'$2')
+  const after=before
+   .replace('.package(url: "https://github.com/ionic-team/capacitor.git", from: "9.0.0")','.package(name: "capacitor-ios", path: "'+rel+'")')
+   .replaceAll('package: "capacitor"','package: "capacitor-ios"')
+   .replace(/(\.package\(name: "capacitor-ios", path: ")[^"]+(")/g,'$1'+rel+'$2')
   if(!after.includes('path: "'+rel+'"'))throw Error('Unsupported local Swift manifest: '+file)
   if(before!==after)fs.writeFileSync(file,after)
  }
