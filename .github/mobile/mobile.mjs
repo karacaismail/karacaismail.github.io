@@ -1,3 +1,4 @@
+import {unifySwiftPaths} from './swift-paths.mjs'
 import {games} from './catalog.mjs'
 import {art,colors} from './website/art.mjs'
 import {execFileSync as run} from 'node:child_process'
@@ -31,3 +32,4 @@ for (const [i,g] of games.entries()){
  for(const [from,to] of [['apk/debug/app-debug.apk','-debug.apk'],['bundle/release/app-release.aab','-unsigned.aab']])fs.copyFileSync(cwd+'/android/app/build/outputs/'+from,'packages/'+g.slug+to)
  console.log('READY',g.slug)
 }
+unifySwiftPaths()

@@ -1,3 +1,4 @@
+import {unifySwiftPaths} from './swift-paths.mjs'
 import {games} from './catalog.mjs'
 import {execFileSync as run} from 'node:child_process'
 import fs from 'node:fs'
@@ -10,3 +11,4 @@ for (const g of games){
  if(!fs.existsSync(cwd+'/www/index.html'))fs.writeFileSync(cwd+'/www/index.html','<!doctype html>')
  for(const platform of ['android','ios'])if(!fs.existsSync(cwd+'/'+platform))run(path.resolve('node_modules/.bin/cap'),['add',platform],{cwd,stdio:'inherit'})
 }
+unifySwiftPaths()
