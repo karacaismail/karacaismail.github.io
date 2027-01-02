@@ -8,7 +8,7 @@ fs.cpSync('template','android',{recursive:true})
 fs.cpSync(src+'/public',dest+'/assets/public',{recursive:true})
 for (const name of ['cordova.js','cordova_plugins.js']) fs.writeFileSync(dest+'/assets/public/'+name,'')
 const id='io.github.karacaismail.'+s.replaceAll('-','')
-for(const part of ['../build.gradle','assets/capacitor.config.json','res/values/strings.xml',...fs.readdirSync(dest,{recursive:true}).filter(x=>x.endsWith('.java'))]){
+for(const part of ['../../build.gradle','assets/capacitor.config.json','res/values/strings.xml',...fs.readdirSync(dest,{recursive:true}).filter(x=>x.endsWith('.java'))]){
  const file=dest+'/'+part
  const original=fs.readFileSync(file,'utf8')
  fs.writeFileSync(file,original.replaceAll('io.github.karacaismail.kenardan',id).replaceAll('Kenardan',g.name))
