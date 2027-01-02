@@ -1,7 +1,7 @@
 // Çevrimdışı çalışan service worker. pwa/sw-uret.mjs bu şablondan sw.js üretir. Elle düzenlemeyin.
 // Önbellek sürümlüdür. Yeni sürüm yalnız bu oyunun eski önbelleklerini siler. Başka oyunlara dokunmaz.
 const ONEK = 'oyun-poz-kacti-'
-const SURUM = '0.1.0-bc2d276de1a7'
+const SURUM = '0.1.0-b9cba3118bce'
 const DOSYALAR = [
   "./",
   "css/oyun.css",

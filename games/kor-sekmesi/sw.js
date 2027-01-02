@@ -1,7 +1,7 @@
 // Çevrimdışı çalışan service worker. pwa/sw-uret.mjs bu şablondan sw.js üretir. Elle düzenlemeyin.
 // Önbellek sürümlüdür. Yeni sürüm yalnız bu oyunun eski önbelleklerini siler. Başka oyunlara dokunmaz.
 const ONEK = 'oyun-kor-sekmesi-'
-const SURUM = '0.1.0-f6b3e87a3e0d'
+const SURUM = '0.1.0-be405351ab28'
 const DOSYALAR = [
   "./",
   "css/oyun.css",

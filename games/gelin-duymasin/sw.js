@@ -1,7 +1,7 @@
 // Çevrimdışı çalışan service worker. pwa/sw-uret.mjs bu şablondan sw.js üretir. Elle düzenlemeyin.
 // Önbellek sürümlüdür. Yeni sürüm yalnız bu oyunun eski önbelleklerini siler. Başka oyunlara dokunmaz.
 const ONEK = 'oyun-gelin-duymasin-'
-const SURUM = '0.1.0-df88e64b4fbc'
+const SURUM = '0.1.0-f5ff0a6357f1'
 const DOSYALAR = [
   "./",
   "css/salon.css",

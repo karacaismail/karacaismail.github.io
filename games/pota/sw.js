@@ -1,7 +1,7 @@
 // Çevrimdışı çalışan service worker. pwa/sw-uret.mjs bu şablondan sw.js üretir. Elle düzenlemeyin.
 // Önbellek sürümlüdür. Yeni sürüm yalnız bu oyunun eski önbelleklerini siler. Başka oyunlara dokunmaz.
 const ONEK = 'oyun-pota-'
-const SURUM = '0.1.0-96452048f78d'
+const SURUM = '0.1.0-b4946951a063'
 const DOSYALAR = [
   "./",
   "css/sahne.css",

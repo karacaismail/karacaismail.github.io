@@ -88,6 +88,7 @@
     const key = 'kg.metrics.optin.v1';
     const details = document.createElement('details');
     details.className = 'gp-metrics';
+    details.id = 'olcum';
     details.innerHTML = `
       <summary>Anonim oyun ölçümü · <span></span></summary>
       <p id="gp-info">Oyunları geliştirmek için bu tarayıcıdaki etkinliklerinizi paylaşabilirsiniz.
@@ -128,6 +129,13 @@
     };
     window.addEventListener('storage', event => { if (!event.key || event.key === key) sync(); });
     window.addEventListener('pageshow', sync);
+    function showPreference() {
+      if (location.hash !== '#olcum') return;
+      details.open = true;
+      details.scrollIntoView({ block: 'start' });
+    }
+    window.addEventListener('hashchange', showPreference);
+    showPreference();
     sync();
   }
 

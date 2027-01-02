@@ -1,7 +1,7 @@
 // Çevrimdışı çalışan service worker. pwa/sw-uret.mjs bu şablondan sw.js üretir. Elle düzenlemeyin.
 // Önbellek sürümlüdür. Yeni sürüm yalnız bu oyunun eski önbelleklerini siler. Başka oyunlara dokunmaz.
 const ONEK = 'oyun-yarim-duvar-'
-const SURUM = '0.1.0-479a6e02047a'
+const SURUM = '0.1.0-765b386aa106'
 const DOSYALAR = [
   "./",
   "css/oyun.css",

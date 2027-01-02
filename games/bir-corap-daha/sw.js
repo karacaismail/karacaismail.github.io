@@ -1,7 +1,7 @@
 // Çevrimdışı çalışan service worker. pwa/sw-uret.mjs bu şablondan sw.js üretir. Elle düzenlemeyin.
 // Önbellek sürümlüdür. Yeni sürüm yalnız bu oyunun eski önbelleklerini siler. Başka oyunlara dokunmaz.
 const ONEK = 'oyun-bir-corap-daha-'
-const SURUM = '0.1.0-214e171b9592'
+const SURUM = '0.1.0-39a4dfb8d25b'
 const DOSYALAR = [
   "./",
   "css/sahne.css",
