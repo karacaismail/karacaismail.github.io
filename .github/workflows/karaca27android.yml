@@ -1,0 +1,47 @@
+name: Karaca Arcade Android
+on:
+  push:
+    branches: [build/karaca27-android]
+permissions:
+  contents: read
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [0,1,2,3,4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - working-directory: .github/karaca27
+        run: |
+          export JAVA_HOME=$JAVA_HOME_21_X64
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$JAVA_HOME/bin:$ANDROID_HOME/build-tools/37.0.0:$PATH"
+          npm ci --no-fund --no-audit
+          sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0' >/dev/null
+          mkdir output
+          tail -15 ids.txt | awk 'NR % 5 == ${{ matrix.group }}' >batch
+          while read -r game app; do
+            echo "Building $game"
+            node android.mjs "$game"
+            (cd android && bash gradlew --max-workers=3 --build-cache assembleDebug bundleRelease)
+            cp android/app/build/outputs/apk/debug/app-debug.apk "output/$game-debug.apk"
+            cp android/app/build/outputs/bundle/release/app-release.aab "output/$game-imzasiz.aab"
+            apksigner verify "output/$game-debug.apk"
+            aapt2 dump badging "output/$game-debug.apk" >badging
+            grep -F "package: name='$app'" badging
+            grep -F 'launchable-activity:' badging
+            rm -rf android/app/src/main
+          done <batch
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: arcade-${{ matrix.group }}
+          path: .github/karaca27/output
+          retention-days: 5
