@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0818">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="simgeler/favicon.ico" sizes="48x48">
+<link rel="icon" href="simgeler/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="simgeler/apple-touch-icon.png">
+<link rel="stylesheet" href="kabuk/dil-secici.css">
+<meta name="description" content="Dört kahramandan birini seçin. Dokuz labirentte taşları toplayıp altın kapıya ulaşın.">
+<title>Monster Maze 3D</title>
+<link rel="preload" href="vendor/outfit/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="src/stil/tokenlar.css">
+<link rel="stylesheet" href="src/stil/arayuz.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.min.js" } }
+</script>
+</head>
+<body>
+
+<svg class="gorsel-gizli" aria-hidden="true" focusable="false">
+  <symbol id="ik-kalp" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-10-9.3C.3 8.300 2 4 6 4c2.200 0 3.700 1.200 6 3.600C14.300 5.200 15.800 4 18 4c4 0 5.700 4.300 4 7.700C19.500 16.400 12 21 12 21z"/></symbol>
+  <symbol id="ik-tas" viewBox="0 0 24 24"><path d="M12 2l8 8-8 12L4 10z"/></symbol>
+  <symbol id="ik-saat" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 3a7 7 0 110 14 7 7 0 010-14zm-1 2v6l4.500 2.700 1-1.700L13 12V7z"/></symbol>
+  <symbol id="ik-duraklat" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol>
+  <symbol id="ik-ok" viewBox="0 0 24 24"><path d="M12 4l9 12H3z"/></symbol>
+  <symbol id="ik-kapi" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 4a6 6 0 110 12 6 6 0 010-12z"/></symbol>
+  <symbol id="ik-kapi-bos" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 1.500a8.500 8.500 0 110 17 8.500 8.500 0 010-17zm0 3.500a5 5 0 100 10 5 5 0 000-10zm0 1.500a3.500 3.500 0 110 7 3.500 3.500 0 010-7z"/></symbol>
+  <symbol id="ik-tas-bos" viewBox="0 0 24 24"><path d="M12 2l8 8-8 12L4 10zm0 2.300L6 10.200l6 9 6-9z"/></symbol>
+  <symbol id="ik-saat-bos" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 1.500a8.500 8.500 0 110 17 8.500 8.500 0 010-17zM11 7v6l4.500 2.700.800-1.300-3.800-2.200V7z"/></symbol>
+  <symbol id="ik-kilit" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0110 0v3h1.500v11h-13V10zm2 0h6V7a3 3 0 00-6 0z"/></symbol>
+</svg>
+
+<div id="tuvalKabi"><canvas id="oyunTuvali" role="img" data-metin-aria="hud.tuval"></canvas></div>
+
+<!-- Oyun katmanı -->
+<div id="oyunKatmani" class="gizli" inert>
+  <div id="hud">
+    <div class="hud-oge hud-oge--can" id="hudCan">
+      <svg class="ikon" aria-hidden="true"><use href="#ik-kalp"/></svg>
+      <span class="gorsel-gizli" data-metin="hud.can"></span>
+      <span id="hudCanDeger">0/0</span>
+    </div>
+    <div class="hud-oge hud-oge--tas" id="hudTas">
+      <svg class="ikon" aria-hidden="true"><use href="#ik-tas"/></svg>
+      <span class="gorsel-gizli" data-metin="hud.tas"></span>
+      <span id="hudTasDeger">0/0</span>
+    </div>
+    <div class="hud-oge hud-oge--sure" id="hudSure">
+      <svg class="ikon" aria-hidden="true"><use href="#ik-saat"/></svg>
+      <span class="gorsel-gizli" data-metin="hud.sure"></span>
+      <span id="hudSureDeger">00:00</span>
+    </div>
+    <div class="hud-oge hud-bolum" id="hudBolum"></div>
+    <button type="button" class="dugme dugme--ikon" id="btnDuraklat" data-metin-aria="hud.duraklat">
+      <span class="etiket"><svg class="ikon" aria-hidden="true"><use href="#ik-duraklat"/></svg></span>
+    </button>
+  </div>
+
+  <div id="ipucu" class="gizli" inert role="status">
+    <span id="ipucuMetni"></span>
+    <button type="button" class="dugme dugme--sade" id="btnIpucuGec"><span class="etiket" id="ipucuGecMetni"></span></button>
+  </div>
+
+  <div id="altSerit">
+    <div id="yonDugmeleri" role="group" data-metin-aria="hud.yonGrubu">
+      <button type="button" class="yon-dugmesi" data-yon="yukari" data-metin-aria="hud.yon.yukari"><span class="etiket"><svg class="ikon" aria-hidden="true"><use href="#ik-ok"/></svg></span></button>
+      <button type="button" class="yon-dugmesi" data-yon="sol" data-metin-aria="hud.yon.sol"><span class="etiket"><svg class="ikon" aria-hidden="true"><use href="#ik-ok"/></svg></span></button>
+      <button type="button" class="yon-dugmesi" data-yon="sag" data-metin-aria="hud.yon.sag"><span class="etiket"><svg class="ikon" aria-hidden="true"><use href="#ik-ok"/></svg></span></button>
+      <button type="button" class="yon-dugmesi" data-yon="asagi" data-metin-aria="hud.yon.asagi"><span class="etiket"><svg class="ikon" aria-hidden="true"><use href="#ik-ok"/></svg></span></button>
+    </div>
+    <div id="harita"><canvas id="haritaTuvali" role="img" data-metin-aria="hud.harita"></canvas></div>
+  </div>
+</div>
+
+<!-- Ana menü -->
+<main id="menuEkrani" class="ekran ekran--acik gizli" inert>
+  <div class="panel">
+    <h1 class="oyun-adi" data-metin="uygulama.ad"></h1>
+    <p class="alt-baslik" data-metin="uygulama.altBaslik"></p>
+    <div class="dugme-dizisi">
+      <button type="button" class="dugme dugme--birincil" id="btnDevam" data-ilk-odak><span class="etiket" id="devamMetni"></span></button>
+      <button type="button" class="dugme" id="btnBolumler"><span class="etiket" data-metin="menu.bolumler"></span></button>
+      <button type="button" class="dugme" id="btnAyarlar"><span class="etiket" data-metin="menu.ayarlar"></span></button>
+      <button type="button" class="dugme" id="btnKarakter"><img class="portre" alt=""><span class="etiket" data-metin="karakter.baslik"></span></button>
+      <button type="button" class="dugme" id="btnNasil"><span class="etiket" data-metin="menu.nasil"></span></button>
+    </div>
+  </div>
+</main>
+
+<section id="karakterEkrani" class="ekran ekran--dolu gizli" inert aria-labelledby="karakterBaslik">
+  <div class="panel panel--genis">
+    <h2 class="baslik" id="karakterBaslik" data-metin="karakter.baslik"></h2>
+    <p class="alt-baslik" data-metin="karakter.denge"></p>
+    <div id="kahramanlar"></div>
+    <button class="dugme" id="btnKarakterGeri" type="button"><span class="etiket" data-metin="ayar.geri"></span></button>
+  </div>
+</section>
+<!-- Bölümler -->
+<section id="bolumEkrani" class="ekran ekran--dolu gizli" inert aria-labelledby="bolumBaslik">
+  <div class="panel panel--genis">
+    <h2 class="baslik" id="bolumBaslik" data-metin="bolumler.baslik"></h2>
+    <div class="bolum-izgarasi" id="bolumIzgarasi"></div>
+    <div class="dugme-dizisi">
+      <button type="button" class="dugme" id="btnBolumGeri"><span class="etiket" data-metin="bolumler.geri"></span></button>
+    </div>
+  </div>
+</section>
+
+<!-- Duraklatma -->
+<section id="duraklatEkrani" class="ekran gizli" inert aria-labelledby="duraklatBaslik">
+  <div class="panel panel--kutu">
+    <h2 class="baslik" id="duraklatBaslik" data-metin="duraklat.baslik"></h2>
+    <p class="alt-baslik" id="duraklatBolum"></p>
+    <div class="dugme-dizisi">
+      <button type="button" class="dugme dugme--birincil" id="btnSurdur" data-ilk-odak><span class="etiket" data-metin="duraklat.surdur"></span></button>
+      <button type="button" class="dugme" id="btnYeniden"><span class="etiket" data-metin="duraklat.yeniden"></span></button>
+      <button type="button" class="dugme" id="btnDuraklatAyar"><span class="etiket" data-metin="duraklat.ayarlar"></span></button>
+      <button type="button" class="dugme" id="btnCik"><span class="etiket" data-metin="duraklat.cik"></span></button>
+    </div>
+  </div>
+</section>
+
+<!-- Bölüm sonu -->
+<section id="sonucEkrani" class="ekran gizli" inert aria-labelledby="sonucBaslik">
+  <div class="panel panel--kutu">
+    <h2 class="baslik baslik--altin" id="sonucBaslik" data-metin="sonuc.baslik"></h2>
+    <p class="alt-baslik" id="sonucBolum"></p>
+    <ul class="hedef-listesi" id="sonucHedefler" data-metin-aria="sonuc.hedefler"></ul>
+    <div class="olcum-listesi">
+      <div class="olcum">
+        <span class="olcum__ad" data-metin="sonuc.sure"></span>
+        <span class="olcum__deger" id="sonucSure"></span>
+        <span class="rekor" data-rekor="sure" hidden data-metin="sonuc.rekor"></span>
+        <span class="olcum__ek"><span data-metin="sonuc.enIyiSure"></span>: <span id="sonucEnIyiSure"></span></span>
+      </div>
+      <div class="olcum">
+        <span class="olcum__ad" data-metin="sonuc.puan"></span>
+        <span class="olcum__deger" id="sonucPuan"></span>
+        <span class="rekor" data-rekor="puan" hidden data-metin="sonuc.rekor"></span>
+        <span class="olcum__ek"><span data-metin="sonuc.enIyiPuan"></span>: <span id="sonucEnIyiPuan"></span></span>
+      </div>
+      <div class="olcum">
+        <span class="olcum__ad" data-metin="sonuc.tas"></span>
+        <span class="olcum__deger" id="sonucTas"></span>
+      </div>
+      <div class="olcum">
+        <span class="olcum__ad" data-metin="sonuc.can"></span>
+        <span class="olcum__deger" id="sonucCan"></span>
+      </div>
+    </div>
+    <div class="dugme-dizisi">
+      <button type="button" class="dugme dugme--birincil" id="btnSonraki" data-ilk-odak><span class="etiket" id="sonrakiMetni"></span></button>
+      <button type="button" class="dugme" id="btnTekrar"><span class="etiket" data-metin="sonuc.tekrar"></span></button>
+      <button type="button" class="dugme" id="btnSonucBolumler"><span class="etiket" data-metin="sonuc.bolumler"></span></button>
+    </div>
+  </div>
+</section>
+
+<!-- Can bitti -->
+<section id="bittiEkrani" class="ekran gizli" inert aria-labelledby="bittiBaslik">
+  <div class="panel panel--kutu">
+    <h2 class="baslik baslik--tehlike" id="bittiBaslik" data-metin="bitti.baslik"></h2>
+    <p class="alt-baslik" id="bittiBolum"></p>
+    <p class="govde-metni" id="bittiNeden"></p>
+    <p class="govde-metni" id="bittiIpucu"></p>
+    <div class="dugme-dizisi">
+      <button type="button" class="dugme dugme--birincil" id="btnYenidenDene" data-ilk-odak><span class="etiket" data-metin="bitti.yeniden"></span></button>
+      <button type="button" class="dugme" id="btnBittiBolumler"><span class="etiket" data-metin="bitti.bolumler"></span></button>
+    </div>
+  </div>
+</section>
+
+<!-- Zafer -->
+<section id="zaferEkrani" class="ekran ekran--dolu gizli" inert aria-labelledby="zaferBaslik">
+  <div class="panel panel--kutu">
+    <h2 class="baslik baslik--altin" id="zaferBaslik" data-metin="zafer.baslik"></h2>
+    <div class="olcum-listesi">
+      <div class="olcum">
+        <span class="olcum__ad" data-metin="zafer.yildiz"></span>
+        <span class="olcum__deger" id="zaferYildiz"></span>
+      </div>
+      <div class="olcum">
+        <span class="olcum__ad" data-metin="zafer.puan"></span>
+        <span class="olcum__deger" id="zaferPuan"></span>
+      </div>
+    </div>
+    <p class="govde-metni" data-metin="zafer.not"></p>
+    <div class="dugme-dizisi">
+      <button type="button" class="dugme dugme--birincil" id="btnZaferMenu" data-ilk-odak><span class="etiket" data-metin="zafer.menu"></span></button>
+    </div>
+  </div>
+</section>
+
+<!-- Ayarlar -->
+<section id="ayarEkrani" class="ekran ekran--dolu gizli" inert aria-labelledby="ayarBaslik">
+  <div class="panel panel--kutu">
+    <h2 class="baslik" id="ayarBaslik" data-metin="ayar.baslik"></h2>
+    <div id="dilYeri"></div>
+    <div class="ayar-listesi">
+      <button type="button" class="ayar-satiri" role="switch" aria-checked="false" id="ayarSes" data-ilk-odak>
+        <span class="ayar-satiri__metin"><span class="ayar-satiri__ad"><span class="etiket" data-metin="ayar.ses"></span></span></span>
+        <span class="ayar-satiri__durum" aria-hidden="true"><span class="anahtar-metni"></span><span class="anahtar"></span></span>
+      </button>
+      <button type="button" class="ayar-satiri" role="switch" aria-checked="false" id="ayarTitresim">
+        <span class="ayar-satiri__metin"><span class="ayar-satiri__ad"><span class="etiket" data-metin="ayar.titresim"></span></span></span>
+        <span class="ayar-satiri__durum" aria-hidden="true"><span class="anahtar-metni"></span><span class="anahtar"></span></span>
+      </button>
+      <button type="button" class="ayar-satiri" role="switch" aria-checked="false" id="ayarHareket" aria-describedby="ayarHareketAciklama">
+        <span class="ayar-satiri__metin">
+          <span class="ayar-satiri__ad"><span class="etiket" data-metin="ayar.hareket"></span></span>
+          <span class="ayar-satiri__aciklama" id="ayarHareketAciklama"></span>
+        </span>
+        <span class="ayar-satiri__durum" aria-hidden="true"><span class="anahtar-metni"></span><span class="anahtar"></span></span>
+      </button>
+      <button type="button" class="ayar-satiri" role="switch" aria-checked="false" id="ayarYon" aria-describedby="ayarYonAciklama">
+        <span class="ayar-satiri__metin">
+          <span class="ayar-satiri__ad"><span class="etiket" data-metin="ayar.yon"></span></span>
+          <span class="ayar-satiri__aciklama" id="ayarYonAciklama" data-metin="ayar.yonAciklama"></span>
+        </span>
+        <span class="ayar-satiri__durum" aria-hidden="true"><span class="anahtar-metni"></span><span class="anahtar"></span></span>
+      </button>
+    </div>
+    <div class="dugme-dizisi">
+      <button type="button" class="dugme" id="btnAyarKarakter"><img class="portre" alt=""><span class="etiket" data-metin="karakter.baslik"></span></button>
+      <button type="button" class="dugme" id="btnOgreticiSifirla"><span class="etiket" data-metin="ayar.ogretici"></span></button>
+      <a class="dugme" id="gizlilik" href="gizlilik.html"><span class="etiket" data-dil="kabuk.gizlilik.baslik"></span></a>
+      <button type="button" class="dugme dugme--birincil" id="btnAyarGeri"><span class="etiket" data-metin="ayar.geri"></span></button>
+    </div>
+  </div>
+</section>
+
+<!-- Nasıl oynanır -->
+<section id="nasilEkrani" class="ekran ekran--dolu gizli" inert aria-labelledby="nasilBaslik">
+  <div class="panel panel--kutu">
+    <h2 class="baslik" id="nasilBaslik" data-metin="nasil.baslik"></h2>
+    <ul class="madde-listesi" id="nasilListe"></ul>
+    <div class="dugme-dizisi">
+      <button type="button" class="dugme dugme--birincil" id="btnNasilGeri" data-ilk-odak><span class="etiket" data-metin="nasil.geri"></span></button>
+    </div>
+  </div>
+</section>
+
+<!-- Görüntü hatası -->
+<section id="grafikHatasi" class="ekran ekran--dolu gizli" inert aria-labelledby="grafikBaslik" role="alertdialog">
+  <div class="panel panel--kutu">
+    <h2 class="baslik" id="grafikBaslik" data-metin="grafik.baslik"></h2>
+    <p class="govde-metni" id="grafikAciklama" data-metin="grafik.aciklama"></p>
+    <div class="dugme-dizisi">
+      <button type="button" class="dugme dugme--birincil" id="btnGrafikYeniden" data-ilk-odak><span class="etiket" data-metin="grafik.yeniden"></span></button>
+    </div>
+  </div>
+</section>
+
+<!-- Açılış -->
+<div id="yukleniyor" class="ekran ekran--acilis" role="status">
+  <div class="panel">
+    <div class="yukleyici" aria-hidden="true"></div>
+    <p class="alt-baslik" data-metin="uygulama.yukleniyor">Yükleniyor</p>
+  </div>
+</div>
+
+<div id="bildirim" class="gizli" aria-hidden="true"></div>
+<div id="duyuru" class="gorsel-gizli" aria-live="polite" role="status"></div>
+
+<noscript><p class="govde-metni" data-metin="uygulama.jsYok">Oyunu açmak için tarayıcınızda JavaScript açık olmalı.</p></noscript>
+
+<script type="module" src="src/ana.mjs"></script>
+</body>
+</html>

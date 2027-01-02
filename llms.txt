@@ -123,7 +123,6 @@ GitHub Pages ile yayınlanan sayfalar. Listede taslaklar, denemeler ve başka ma
 ### Oyun
 
 - [Pipsworth](https://karacaismail.github.io/pipsworth/): Rakibin zarını görün, 21 puanla onu geçen zarı kurun. Çocuklara olasılık karşılaştırmayı öğretir.
-- [MONSTER MAZE 3D](https://karacaismail.github.io/incigame/): Üç boyutlu labirentte mücevherleri toplayın ve çıkış kapısına ulaşın. Dokuz bölüm sizi bekler.
 
 ### Kişisel
 
@@ -156,7 +155,7 @@ GitHub Pages ile yayınlanan sayfalar. Listede taslaklar, denemeler ve başka ma
 - [Gelin Duymasın](https://karacaismail.github.io/games/gelin-duymasin/): Davetlileri çevirin ve fısıltıyı salonda yayın. Haber geline ulaşırsa deneme yanar. Erken sürüm.
 - [Bir Çorap Daha](https://karacaismail.github.io/games/bir-corap-daha/): Bavula bir eşya daha koyun ya da fermuarı çekin. Bavul patlarsa tur yanar. Erken sürüm.
 - [Poz Kaçtı!](https://karacaismail.github.io/games/poz-kacti/): Basılı tutun ve tarama çizgisini ilerletin. Üç ayrı anı tek fotoğrafta birleştirin. Erken sürüm.
-- [MONSTER MAZE 3D](https://karacaismail.github.io/incigame/): Üç boyutlu labirentte mücevherleri toplayın ve çıkış kapısına ulaşın. Dokuz bölüm sizi bekler. İngilizce.
+- [Monster Maze 3D](https://karacaismail.github.io/games/monster-maze-3d/): Üç boyutlu labirentte mücevherleri toplayın ve çıkış kapısına ulaşın. Dokuz bölüm sizi bekler.
 - [Yarım Duvar](https://karacaismail.github.io/games/yarim-duvar/): Düğmeyi basılı tutun ve duvarı örün. Top ıslak duvara değerse duvar yıkılır, bırakınca duvar kurur. Erken sürüm.
 - [Kenardan](https://karacaismail.github.io/games/kenardan/): Bir sırayı ya da sütunu kenardan fiskeleyin. Aynı renkli komşu taşlar gider, kalan taşlar o yöne yığılır. Erken sürüm.
 - [Kor Sekmesi](https://karacaismail.github.io/games/kor-sekmesi/): Topu çubukla beş kez sektirin ve kabukları kırın. Beşinci sekmede top kor olur ve özleri deler. Erken sürüm.
