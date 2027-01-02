@@ -72,7 +72,14 @@
       <button type="button" class="yon-dugmesi" data-yon="sag" data-metin-aria="hud.yon.sag"><span class="etiket"><svg class="ikon" aria-hidden="true"><use href="#ik-ok"/></svg></span></button>
       <button type="button" class="yon-dugmesi" data-yon="asagi" data-metin-aria="hud.yon.asagi"><span class="etiket"><svg class="ikon" aria-hidden="true"><use href="#ik-ok"/></svg></span></button>
     </div>
-    <div id="harita"><canvas id="haritaTuvali" role="img" data-metin-aria="hud.harita"></canvas></div>
+    <button type="button" id="harita" aria-controls="duraklatEkrani" aria-labelledby="haritaAd haritaEylem" data-metin-aria="hud.harita">
+      <canvas id="haritaTuvali" aria-hidden="true"></canvas>
+      <svg class="ikon harita-buyut" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/>
+      </svg>
+      <span class="gorsel-gizli" id="haritaAd" data-metin="hud.harita"></span>
+      <span class="gorsel-gizli" id="haritaEylem" data-metin="hud.duraklat"></span>
+    </button>
   </div>
 </div>
 
@@ -80,13 +87,13 @@
 <main id="menuEkrani" class="ekran ekran--acik gizli" inert>
   <div class="panel">
     <h1 class="oyun-adi" data-metin="uygulama.ad"></h1>
-    <p class="alt-baslik" data-metin="uygulama.altBaslik"></p>
+    <p class="alt-baslik menu-hedef"><svg class="ikon" aria-hidden="true"><use href="#ik-kapi"/></svg><span data-metin="ogretici.kapi"></span></p>
     <div class="dugme-dizisi">
       <button type="button" class="dugme dugme--birincil" id="btnDevam" data-ilk-odak><span class="etiket" id="devamMetni"></span></button>
       <button type="button" class="dugme" id="btnBolumler"><span class="etiket" data-metin="menu.bolumler"></span></button>
-      <button type="button" class="dugme" id="btnAyarlar"><span class="etiket" data-metin="menu.ayarlar"></span></button>
       <button type="button" class="dugme" id="btnKarakter"><img class="portre" alt=""><span class="etiket" data-metin="karakter.baslik"></span></button>
       <button type="button" class="dugme" id="btnNasil"><span class="etiket" data-metin="menu.nasil"></span></button>
+      <button type="button" class="dugme" id="btnAyarlar"><span class="etiket" data-metin="menu.ayarlar"></span></button>
     </div>
   </div>
 </main>
@@ -111,10 +118,11 @@
 </section>
 
 <!-- Duraklatma -->
-<section id="duraklatEkrani" class="ekran gizli" inert aria-labelledby="duraklatBaslik">
+<section id="duraklatEkrani" class="ekran ekran--dolu gizli" inert aria-labelledby="duraklatBaslik">
   <div class="panel panel--kutu">
     <h2 class="baslik" id="duraklatBaslik" data-metin="duraklat.baslik"></h2>
     <p class="alt-baslik" id="duraklatBolum"></p>
+    <canvas id="buyukHarita" role="img" aria-labelledby="duraklatBolum"></canvas>
     <div class="dugme-dizisi">
       <button type="button" class="dugme dugme--birincil" id="btnSurdur" data-ilk-odak><span class="etiket" data-metin="duraklat.surdur"></span></button>
       <button type="button" class="dugme" id="btnYeniden"><span class="etiket" data-metin="duraklat.yeniden"></span></button>

@@ -452,7 +452,23 @@ svg { display: block; }
 
 #ipucu.gizli { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--sure-orta) var(--egri) var(--gecikme), visibility var(--sure-orta) var(--egri) var(--gecikme); }
 
-#ipucuMetni { flex: 1 1 var(--ipucu-metin-en-az); min-width: 0; }
+#ipucuMetni {
+  flex: 1 1 var(--ipucu-metin-en-az);
+  min-width: 0;
+  max-height: var(--ipucu-yukseklik);
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+@media (max-width: 639px) and (orientation: portrait) {
+  #oyunKatmani #ipucu {
+    padding-block: var(--bosluk-1);
+    row-gap: var(--bosluk-0);
+  }
+  #ipucu #ipucuMetni {
+    max-height: max(1lh, var(--ipucu-dar-yukseklik));
+    overflow-wrap: anywhere;
+  }
+}
 
 #btnIpucuGec {
   flex: 0 0 auto;
@@ -531,6 +547,69 @@ svg { display: block; }
 }
 
 #haritaTuvali { display: block; border-radius: var(--bosluk-1); }
+
+#menuEkrani .menu-hedef {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--bosluk-2);
+}
+.menu-hedef .ikon { flex: none; color: var(--renk-altin); }
+#menuEkrani .dugme-dizisi {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(40%, var(--menu-sutun))), 1fr));
+  gap: var(--bosluk-2);
+}
+#menuEkrani .dugme { min-width: 0; overflow-wrap: anywhere; }
+#btnDevam { grid-column: 1 / -1; }
+#harita { border: 0; pointer-events: auto; cursor: pointer; position: relative; }
+#harita .harita-buyut {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 0;
+  transform: translateY(-50%);
+  background: var(--renk-yuzey-saydam);
+  color: var(--renk-altin);
+  fill: none;
+  border-radius: var(--kose-1);
+}
+[data-klavye] #harita:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset-inline: var(--bosluk-4);
+  bottom: var(--bosluk-0);
+  height: var(--bosluk-2);
+  background: var(--harita-odak);
+}
+#duraklatEkrani .panel { gap: var(--bosluk-2); }
+#buyukHarita {
+  align-self: center;
+  width: min(100%, var(--harita-inceleme));
+  height: auto;
+  border-radius: var(--kose-1);
+}
+@media (max-width: 639px) {
+  #hud #btnDuraklat { height: var(--hedef-en-az); padding: 0; }
+  #oyunKatmani #hud { gap: var(--bosluk-1); }
+  #hud .hud-oge {
+    gap: var(--bosluk-1);
+    padding-inline: var(--bosluk-1);
+  }
+}
+@media (orientation: landscape) and (min-width: 568px) {
+  #duraklatEkrani .panel {
+    display: grid;
+    width: min(100%, calc(var(--panel-genislik) + var(--harita-inceleme)));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-content: center;
+  }
+  #buyukHarita {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    justify-self: center;
+    width: 100%;
+  }
+}
 
 /* ---- Sonuç ---- */
 .hedef-listesi {

@@ -1,7 +1,7 @@
 // Çevrimdışı çalışan service worker. pwa/sw-uret.mjs bu şablondan sw.js üretir. Elle düzenlemeyin.
 // Önbellek sürümlüdür. Yeni sürüm yalnız bu oyunun eski önbelleklerini siler. Başka oyunlara dokunmaz.
 const ONEK = 'oyun-monster-maze-3d-'
-const SURUM = '0.0.0-6f8b7cbcc661'
+const SURUM = '0.0.0-fa03694b6246'
 const DOSYALAR = [
   "./",
   "diller/ar.json",

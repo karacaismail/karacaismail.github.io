@@ -107,6 +107,9 @@ try {
 
 // ---- Ekran geçişleri ----
 function ekranAc(ad, secenek) {
+  if (ad === 'duraklat' && akis.oyun) {
+    harita.ciz(akis.oyun, true, document.getElementById('buyukHarita'));
+  }
   akis.ekran = ad;
   document.getElementById('gizlilik').hidden = !!akis.oyun;
   akis.kirli = true;
@@ -158,10 +161,13 @@ function bolumBaslat(idx) {
   ekranlar.duyur(t('duyuru.bolumBasladi', { n: idx + 1, ad }));
 }
 
-function duraklat() {
+let haritayaDon = false;
+
+function duraklat(kaynak) {
   if (akis.ekran !== 'oyun' || !akis.oyun || akis.oyun.kazandi || akis.oyun.bitti) return;
   hepsiniBirak(akis.oyun);
   girdi.sifirla();
+  haritayaDon = kaynak === 'harita';
   ekranAc('duraklat');
   ekranlar.duyur(t('duyuru.duraklatildi'));
 }
@@ -170,6 +176,7 @@ function surdur() {
   if (akis.ekran !== 'duraklat') return;
   ses.ac();
   ekranAc('oyun');
+  if (haritayaDon) document.getElementById('harita').focus({ preventScroll: true });
   ekranlar.duyur(t('duyuru.suruyor'));
 }
 
@@ -321,7 +328,17 @@ const girdi = girdiKur({
   tuvalKabi: document.getElementById('tuvalKabi'),
   yonDugmeleri: document.getElementById('yonDugmeleri'),
   etkinMi: () => akis.ekran === 'oyun' && !!akis.oyun,
-  bas: (yon) => { ses.ac(); if (akis.oyun) bas(akis.oyun, yon); },
+  bas: (yon, devam = false) => {
+    const oyun = akis.oyun;
+    if (!oyun) return;
+    // Basılı kalan yöne dönerken yeni bir adım veya duvar hasarı oluşturma.
+    if (devam) {
+      oyun.tutulan = { yon, bas: oyun.saat };
+      return;
+    }
+    ses.ac();
+    bas(oyun, yon);
+  },
   birak: (yon) => { if (akis.oyun) birak(akis.oyun, yon); },
   hepsiniBirak: () => { if (akis.oyun) hepsiniBirak(akis.oyun); },
   duraklat: duraklatDegistir,
@@ -389,6 +406,7 @@ tikla('btnNasil', () => { ekranlar.nasilCiz(); ekranAc('nasil'); });
 tikla('btnNasilGeri', () => menuAc({ odakSecici: '#btnNasil' }));
 tikla('btnBolumGeri', () => menuAc({ odakSecici: '#btnBolumler' }));
 tikla('btnDuraklat', duraklat);
+tikla('harita', () => duraklat('harita'));
 tikla('btnSurdur', surdur);
 tikla('btnYeniden', () => bolumBaslat(akis.bolum));
 tikla('btnDuraklatAyar', () => ayarlariAc('duraklat'));

@@ -11,6 +11,18 @@ const KAYDIRMA_ESIGI = 24; // CSS px
 export function girdiKur({ tuvalKabi, yonDugmeleri, bas, birak, hepsiniBirak, duraklat, geri, girdiTuruDegisti, etkinMi }) {
   const kok = document.documentElement;
   const basiliTus = new Set();
+  const parmaklar = new Map();
+  // Tuş adları metin, işaretçi kimlikleri sayıdır. Son basılan yön önceliklidir.
+  const yonler = new Map();
+  function yonDegistir(kaynak, yeni) {
+    const eski = [...yonler.values()].at(-1);
+    yonler.delete(kaynak);
+    if (yeni) yonler.set(kaynak, yeni);
+    const aktif = [...yonler.values()].at(-1);
+    if (eski === aktif) return;
+    if (eski) birak(eski);
+    if (aktif && etkinMi()) bas(aktif, !yeni);
+  }
   let tur = null;
 
   const turAyarla = (yeni) => {
@@ -29,7 +41,8 @@ export function girdiKur({ tuvalKabi, yonDugmeleri, bas, birak, hepsiniBirak, du
   window.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const tus = e.key.toLowerCase();
-    if (tus === 'escape') { e.preventDefault(); geri(); return; }
+    if (tus === 'escape') { e.preventDefault(); if (!e.repeat) geri(); return; }
+    if (tus === 'p' && e.repeat) return;
     if (!etkinMi()) {
       if (tus === 'p') duraklat();
       return;
@@ -41,17 +54,19 @@ export function girdiKur({ tuvalKabi, yonDugmeleri, bas, birak, hepsiniBirak, du
     if (e.repeat || basiliTus.has(tus)) return; // tekrarı oyun kendi saatinden üretir
     basiliTus.add(tus);
     turAyarla('klavye');
-    bas(yon);
+    yonDegistir(tus, yon);
   });
   window.addEventListener('keyup', (e) => {
     const tus = e.key.toLowerCase();
     basiliTus.delete(tus);
     const yon = TUS_YON[tus];
-    if (yon) birak(yon);
+    if (yon) yonDegistir(tus, null);
   });
 
   const sifirla = () => {
     basiliTus.clear();
+    parmaklar.clear();
+    yonler.clear();
     yonDugmeleri.querySelectorAll('.basili').forEach((d) => d.classList.remove('basili'));
     kaydirma = null;
     hepsiniBirak();
@@ -60,24 +75,37 @@ export function girdiKur({ tuvalKabi, yonDugmeleri, bas, birak, hepsiniBirak, du
   document.addEventListener('visibilitychange', () => { if (document.hidden) sifirla(); });
 
   // ---- Yön düğmeleri ----
+  function okDegistir(id, yeni) {
+    const eski = parmaklar.get(id);
+    if (eski === yeni) return;
+    parmaklar.set(id, yeni);
+    if (eski && ![...parmaklar.values()].includes(eski)) {
+      eski.classList.remove('basili');
+    }
+    yeni?.classList.add('basili');
+    yonDegistir(id, yeni?.dataset.yon);
+  }
+  function kaldir(e) {
+    if (!parmaklar.has(e.pointerId)) return;
+    okDegistir(e.pointerId, null);
+    parmaklar.delete(e.pointerId);
+  }
   for (const dugme of yonDugmeleri.querySelectorAll('[data-yon]')) {
     const yon = dugme.dataset.yon;
-    let isaretci = null;
     dugme.addEventListener('pointerdown', (e) => {
-      if (e.button > 0) return;
+      if (e.button > 0 || !etkinMi()) return;
       e.preventDefault();
-      isaretci = e.pointerId;
       try { dugme.setPointerCapture(e.pointerId); } catch { /* yapay olayda yakalama yok */ }
-      dugme.classList.add('basili');
       if (e.pointerType === 'touch') turAyarla('dokunma');
-      if (etkinMi()) bas(yon);
+      okDegistir(e.pointerId, dugme);
     });
-    const kaldir = (e) => {
-      if (isaretci === null || (e.pointerId !== undefined && e.pointerId !== isaretci)) return;
-      isaretci = null;
-      dugme.classList.remove('basili');
-      birak(yon);
-    };
+    dugme.addEventListener('pointermove', (e) => {
+      if (!parmaklar.has(e.pointerId)) return;
+      if (!etkinMi()) return kaldir(e);
+      // Yakalama olayları ilk düğmeye yollar. Parmağın altındaki oku koordinattan bul.
+      const ok = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-yon]');
+      okDegistir(e.pointerId, ok && yonDugmeleri.contains(ok) ? ok : null);
+    });
     dugme.addEventListener('pointerup', kaldir);
     dugme.addEventListener('pointercancel', kaldir);
     dugme.addEventListener('lostpointercapture', kaldir);

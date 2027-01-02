@@ -4,10 +4,10 @@
 import { LEVELS } from '../kurallar/icerik.mjs';
 import { hucreAnahtari, lavDurumu } from '../kurallar/motor.mjs';
 
-const HUCRE = { EN_AZ: 3, EN_COK: 7 };
+const HUCRE = { EN_AZ: 3, EN_COK: 7, INCELEME: 24 };
 
 export function haritaKur({ tuval, kutu, yonDugmeleri }) {
-  const c2 = tuval.getContext('2d');
+  const anaBaglam = tuval.getContext('2d');
   let renk = null;
   let hucre = 5;
   let sonImza = '';
@@ -37,19 +37,24 @@ export function haritaKur({ tuval, kutu, yonDugmeleri }) {
     tuval.height = Math.round(d.rows * hucre * oran);
     tuval.style.width = d.cols * hucre + 'px';
     tuval.style.height = d.rows * hucre + 'px';
-    c2.setTransform(oran, 0, 0, oran, 0, 0);
+    anaBaglam.setTransform(oran, 0, 0, oran, 0, 0);
     sonImza = '';
   }
 
-  function ciz(d, zorla) {
+  function ciz(d, zorla, hedef = null) {
     if (!d) return;
     if (!renk) renkleriOku();
     const lav = d.lavVar ? lavDurumu(d) : '';
     const imza = `${d.idx}|${d.px},${d.py}|${d.tas}|${d.gezilen.size}|${lav === 'sonuk' ? 0 : 1}|${hucre}`;
-    if (!zorla && imza === sonImza) return;
-    sonImza = imza;
+    if (!hedef && !zorla && imza === sonImza) return;
+    if (!hedef) sonImza = imza;
 
-    const s = hucre;
+    const s = hedef ? HUCRE.INCELEME : hucre;
+    if (hedef) {
+      hedef.width = d.cols * s;
+      hedef.height = d.rows * s;
+    }
+    const c2 = hedef ? hedef.getContext('2d') : anaBaglam;
     const sisli = LEVELS[d.idx].hazards.includes('fog') || LEVELS[d.idx].hazards.includes('darkness');
     const gorunur = (c, r) => !sisli || d.gezilen.has(hucreAnahtari(c, r));
     sayim.isaret = { lava: 0, ice: 0, wind: 0 };

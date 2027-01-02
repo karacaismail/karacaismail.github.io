@@ -20,6 +20,13 @@
 }
 
 :root {
+  --ipucu-yukseklik: 3lh;
+  --ipucu-dar-yukseklik: 39px;
+  --harita-odak: linear-gradient(
+    var(--harita-zemin) 25%, var(--renk-altin) 25% 75%, var(--harita-zemin) 75%
+  );
+  --harita-inceleme: min(17rem, 38dvh);
+  --menu-sutun: 9rem;
   --ds-yazi-ailesi: var(--yazi-aile);
   --ds-yazi: var(--yazi-govde);
   --ds-agirlik: var(--yazi-agirlik-normal);
