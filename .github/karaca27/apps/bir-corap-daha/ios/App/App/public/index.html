@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Bir Çorap Daha</title>
+    <meta name="description" content="Bavula bir eşya daha koyun ya da fermuarı çekin. Bavul patlarsa tur yanar." />
+    <meta name="theme-color" content="#0a0f12">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="simgeler/favicon.ico" sizes="48x48">
+    <link rel="icon" href="simgeler/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="simgeler/apple-touch-icon.png">
+    <link rel="stylesheet" href="./kabuk/guvenli-alan.css">
+    <link rel="stylesheet" href="./kabuk/dil-secici.css">
+    <link rel="stylesheet" href="./css/tokenlar.css" />
+    <link rel="stylesheet" href="./css/sahne.css" />
+  <link rel="stylesheet" href="/games/gelisim/link.css"><script data-kg="bir-corap-daha" src="/games/gelisim/core.js"></script></head>
+  <body>
+    <!-- Görünen metinler js/metin.js içinden gelir. data-m ve data-m-etiket o modüldeki anahtardır.
+         Buradaki yazılar betik yüklenene kadar görünen aynı metindir. -->
+    <canvas
+      id="sahne"
+      tabindex="0"
+      role="group"
+      data-m-etiket="sahneEtiket"
+      aria-label="Bavul. Ok tuşları nişan alır. Boşluk eşyayı bırakır. Bu alan odaktayken F fermuarı çeker, R yeni tur açar."
+    ></canvas>
+
+    <main class="uygulama">
+      <h1 class="ekran-okuyucu" data-m="baslik">Bir Çorap Daha</h1>
+
+      <header class="ust">
+        <div class="puan-kutu">
+          <p class="puan-satir">
+            <span id="puan" class="puan" data-metin>Puan 0</span>
+            <span id="puan-artis" class="puan-artis" data-metin aria-hidden="true"></span>
+          </p>
+          <p id="puan-alt" class="puan-alt" data-metin></p>
+        </div>
+        <div
+          id="gerilim-olcer"
+          class="ekran-okuyucu"
+          role="meter"
+          data-m-etiket="gerilimEtiket"
+          aria-label="Gerilim"
+          aria-valuemin="0"
+          aria-valuemax="125"
+          aria-valuenow="0"
+          aria-valuetext=""
+        ></div>
+        <button id="btn-menu" type="button" class="dugme" aria-expanded="false" aria-controls="menu">
+          <span class="dugme-metin" data-m="menu">Menü</span>
+        </button>
+        <button id="btn-yeni" type="button" class="dugme">
+          <span class="dugme-metin" data-m="yeniTur">Yeni tur</span>
+        </button>
+        <p id="tur-bilgi" class="tur-bilgi" data-metin></p>
+      </header>
+
+      <div id="bolge" class="bolge">
+        <p id="sahne-mesaj" class="sahne-mesaj" data-metin hidden></p>
+
+        <div id="ipucu" class="ipucu" hidden>
+          <p id="ipucu-metin" class="ipucu-metin" data-metin></p>
+          <button id="btn-ipucu-kapat" type="button" class="dugme" aria-describedby="ipucu-metin">
+            <span class="dugme-metin" data-m="kapat">Kapat</span>
+          </button>
+        </div>
+
+        <section id="menu" class="menu" aria-labelledby="menu-baslik" hidden>
+          <h2 id="menu-baslik" data-metin data-m="menuBaslik">Ayarlar ve yardım</h2>
+          <div class="menu-dugmeler">
+            <button id="btn-ses" type="button" class="dugme" aria-pressed="true">
+              <span class="dugme-metin"></span>
+            </button>
+            <button id="btn-titresim" type="button" class="dugme" aria-pressed="true">
+              <span class="dugme-metin"></span>
+              <span id="titresim-alt" class="dugme-alt-metin" data-metin></span>
+            </button>
+            <button id="btn-nasil" type="button" class="dugme" aria-expanded="false" aria-controls="nasil-liste">
+              <span class="dugme-metin" data-m="nasilOynanir">Nasıl oynanır</span>
+            </button>
+            <button id="btn-menu-kapat" type="button" class="dugme">
+              <span class="dugme-metin" data-m="menuyuKapat">Menüyü kapat</span>
+            </button>
+          </div>
+          <ul id="nasil-liste" class="nasil-liste" tabindex="0" aria-labelledby="btn-nasil" hidden></ul>
+          <div id="dil"></div>
+          <a class="dugme" id="gizlilik" href="./gizlilik.html"><span class="dugme-metin" data-dil="kabuk.gizlilik.baslik">Gizlilik</span></a>
+        </section>
+
+        <section id="sonuc" class="sonuc" aria-labelledby="sonuc-baslik" hidden>
+          <div class="sonuc-ust">
+            <h2 id="sonuc-baslik" data-metin></h2>
+            <p id="sonuc-puan" class="sonuc-puan" data-metin></p>
+          </div>
+          <p id="sonuc-neden" data-metin hidden></p>
+          <ul id="sonuc-catlak" class="sonuc-catlak" hidden></ul>
+          <p id="sonuc-durma" class="sonuc-durma" data-metin hidden></p>
+          <p id="sonuc-hedef" class="sonuc-hedef" data-metin hidden></p>
+          <p id="sonuc-eniyi" class="sonuc-eniyi" data-metin></p>
+        </section>
+        <div class="sahne-odak-cizgisi" aria-hidden="true"></div>
+      </div>
+
+      <footer class="alt">
+        <button id="btn-daha" type="button" class="dugme dugme-birincil">
+          <span class="dugme-metin" data-m="birTaneDaha">Bir tane daha</span>
+          <span id="daha-alt" class="dugme-alt-metin" data-metin></span>
+        </button>
+        <button id="btn-fermuar" type="button" class="dugme dugme-birincil" aria-disabled="true">
+          <span class="dugme-metin" data-m="fermuariCek">Fermuarı çek</span>
+        </button>
+        <button id="btn-geri" type="button" class="dugme" hidden>
+          <span class="dugme-metin" data-m="geriAl">Geri al</span>
+          <span id="geri-alt" class="dugme-alt-metin" data-metin></span>
+        </button>
+        <button id="btn-sonuc-ayni" type="button" class="dugme dugme-birincil" aria-describedby="sonuc-baslik sonuc-puan" hidden>
+          <span class="dugme-metin" data-m="ayniEsyalar">Aynı eşyalarla yeniden</span>
+        </button>
+        <button id="btn-sonuc-sira" type="button" class="dugme" hidden>
+          <span class="dugme-metin" data-m="siradakiBavul">Sıradaki bavul</span>
+        </button>
+      </footer>
+
+      <div id="canli" class="ekran-okuyucu" role="status" aria-live="polite"></div>
+    </main>
+
+    <script type="module" src="./js/ana.js"></script>
+  </body>
+</html>

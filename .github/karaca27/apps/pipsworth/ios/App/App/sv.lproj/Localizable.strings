@@ -1,0 +1,21 @@
+/* paket/metin-uret.py ile üretilir. Kaynak: paket/metinler.json */
+"yeniden_dene" = "Försök igen";
+"hata_baslik" = "Spelet öppnades inte";
+"hata_govde" = "Något gick fel. Tryck på Läs in igen för att öppna spelet på nytt.";
+"yeniden_yukle" = "Läs in igen";
+"kapi_baslik" = "För vuxna";
+"kapi_govde" = "Länken öppnas utanför spelet. Svara på frågan för att fortsätta.";
+"kapi_magaza" = "Det här steget öppnar köpdelen för hela spelet. Svara på frågan för att fortsätta.";
+"kapi_satin_al" = "Det här steget köper hela spelet i butiken. Svara på frågan för att fortsätta.";
+"kapi_geri_yukle" = "Det här steget söker efter ett tidigare köp i butiken. Svara på frågan för att fortsätta.";
+"kapi_soru" = "Vad är %1$d gånger %2$d?";
+"kapi_ipucu" = "Svar";
+"kapi_yanlis" = "Svaret är inte rätt. Svara på den nya frågan. Försök kvar: %1$d";
+"kapi_bos" = "Svarsfältet är tomt. Skriv ditt svar.";
+"kapi_bekle_baslik" = "Vänta en stund";
+"kapi_bekle" = "Tre svar i rad var fel. Du kan öppna en ny fråga när tiden är slut. Sekunder kvar: %1$d";
+"kapi_bekle_bitti" = "Tiden är slut. Du kan öppna en ny fråga nu.";
+"iptal" = "Avbryt";
+"devam" = "Fortsätt";
+"tamam" = "OK";
+"acilamadi" = "Den här enheten kan inte öppna länken.";

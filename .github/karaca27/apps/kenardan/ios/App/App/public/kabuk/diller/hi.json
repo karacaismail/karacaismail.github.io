@@ -1,0 +1,21 @@
+{
+  "kabuk.dil.etiket": "भाषा",
+  "kabuk.dil.sec": "भाषा चुनें",
+  "kabuk.cikis.soru": "क्या आप खेल से बाहर जाना चाहते हैं?",
+  "kabuk.cikis.evet": "बाहर जाएँ",
+  "kabuk.cikis.hayir": "खेल में रहें",
+  "kabuk.guncelleme.hazir": "नया संस्करण तैयार है।",
+  "kabuk.guncelleme.yenile": "रीफ़्रेश करें",
+  "kabuk.cevrimdisi": "इंटरनेट नहीं है। खेल फिर भी चलता है।",
+  "kabuk.paylas": "साझा करें",
+  "kabuk.kopyalandi": "क्लिपबोर्ड पर कॉपी किया गया।",
+  "kabuk.duraklatildi": "खेल रुका हुआ है।",
+  "kabuk.geri": "खेल पर लौटें",
+  "kabuk.gizlilik.baslik": "गोपनीयता",
+  "kabuk.gizlilik.ozet": "यह खेल आपसे कोई डेटा नहीं लेता।",
+  "kabuk.gizlilik.kayit": "आपकी प्रगति केवल इसी डिवाइस पर रहती है।",
+  "kabuk.gizlilik.ag": "खेल इंटरनेट पर कोई डेटा नहीं भेजता।",
+  "kabuk.gizlilik.reklam": "खेल में विज्ञापन, ट्रैकिंग और एनालिटिक्स नहीं हैं।",
+  "kabuk.gizlilik.silme": "प्रगति मिटाने के लिए ऐप हटाएँ या साइट का डेटा साफ़ करें।",
+  "kabuk.gizlilik.iletisim": "कोई सवाल है? हमें लिखें: {adres}"
+}

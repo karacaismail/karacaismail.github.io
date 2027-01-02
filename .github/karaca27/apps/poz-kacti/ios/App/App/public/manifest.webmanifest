@@ -1,0 +1,37 @@
+{
+  "id": "./",
+  "name": "Poz Kaçtı!",
+  "short_name": "Poz Kaçtı!",
+  "description": "Üç ayrı anı tek fotoğrafta birleştirin. İstanbul kıyısında şerit taramalı fotoğraf oyunu.",
+  "lang": "tr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0e2230",
+  "theme_color": "#0e2230",
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "simgeler/simge-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "simgeler/simge-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "simgeler/maskeli-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

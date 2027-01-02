@@ -1,0 +1,21 @@
+{
+  "kabuk.dil.etiket": "Limbă",
+  "kabuk.dil.sec": "Alegeți limba",
+  "kabuk.cikis.soru": "Doriți să ieșiți din joc?",
+  "kabuk.cikis.evet": "Ieșiți",
+  "kabuk.cikis.hayir": "Rămâneți",
+  "kabuk.guncelleme.hazir": "O versiune nouă este gata.",
+  "kabuk.guncelleme.yenile": "Reîmprospătați",
+  "kabuk.cevrimdisi": "Sunteți offline. Jocul funcționează în continuare.",
+  "kabuk.paylas": "Distribuiți",
+  "kabuk.kopyalandi": "Copiat în clipboard.",
+  "kabuk.duraklatildi": "Jocul este în pauză.",
+  "kabuk.geri": "Înapoi la joc",
+  "kabuk.gizlilik.baslik": "Confidențialitate",
+  "kabuk.gizlilik.ozet": "Acest joc nu colectează date despre dumneavoastră.",
+  "kabuk.gizlilik.kayit": "Progresul rămâne doar pe acest dispozitiv.",
+  "kabuk.gizlilik.ag": "Jocul nu trimite date prin internet.",
+  "kabuk.gizlilik.reklam": "Jocul nu are reclame, urmărire sau analiză.",
+  "kabuk.gizlilik.silme": "Pentru a șterge progresul, eliminați aplicația sau datele site-ului.",
+  "kabuk.gizlilik.iletisim": "Întrebări? Scrieți-ne: {adres}"
+}

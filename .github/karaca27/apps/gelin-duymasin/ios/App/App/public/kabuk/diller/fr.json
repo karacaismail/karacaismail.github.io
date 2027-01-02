@@ -1,0 +1,21 @@
+{
+  "kabuk.dil.etiket": "Langue",
+  "kabuk.dil.sec": "Choisissez une langue",
+  "kabuk.cikis.soru": "Voulez-vous quitter le jeu ?",
+  "kabuk.cikis.evet": "Quitter",
+  "kabuk.cikis.hayir": "Rester",
+  "kabuk.guncelleme.hazir": "Une nouvelle version est prête.",
+  "kabuk.guncelleme.yenile": "Actualiser",
+  "kabuk.cevrimdisi": "Vous êtes hors ligne. Le jeu fonctionne quand même.",
+  "kabuk.paylas": "Partager",
+  "kabuk.kopyalandi": "Copié dans le presse-papiers.",
+  "kabuk.duraklatildi": "Le jeu est en pause.",
+  "kabuk.geri": "Retour au jeu",
+  "kabuk.gizlilik.baslik": "Confidentialité",
+  "kabuk.gizlilik.ozet": "Ce jeu ne collecte aucune donnée vous concernant.",
+  "kabuk.gizlilik.kayit": "Votre progression reste uniquement sur cet appareil.",
+  "kabuk.gizlilik.ag": "Le jeu n’envoie aucune donnée sur Internet.",
+  "kabuk.gizlilik.reklam": "Le jeu ne contient ni publicité, ni suivi, ni analyse.",
+  "kabuk.gizlilik.silme": "Pour effacer votre progression, supprimez l’application ou les données du site.",
+  "kabuk.gizlilik.iletisim": "Une question ? Écrivez-nous : {adres}"
+}

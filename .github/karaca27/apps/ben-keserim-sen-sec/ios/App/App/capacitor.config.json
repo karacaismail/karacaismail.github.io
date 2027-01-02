@@ -1,0 +1,1 @@
+{"appId": "io.github.karacaismail.benkeserimsensec", "appName": "Ben Keserim Sen Se\u00e7", "webDir": "www", "server": {"allowNavigation": []}, "android": {"allowMixedContent": false, "backgroundColor": "#110e17"}, "ios": {"backgroundColor": "#110e17"}, "plugins": {"SystemBars": {"insetsHandling": "css"}}, "packageClassList": ["AppPlugin", "HapticsPlugin", "SharePlugin"]}

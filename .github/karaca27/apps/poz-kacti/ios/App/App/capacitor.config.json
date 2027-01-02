@@ -1,0 +1,1 @@
+{"appId": "io.github.karacaismail.pozkacti", "appName": "Poz Ka\u00e7t\u0131!", "webDir": "www", "server": {"allowNavigation": []}, "android": {"allowMixedContent": false, "backgroundColor": "#0e2230"}, "ios": {"backgroundColor": "#0e2230"}, "plugins": {"SystemBars": {"insetsHandling": "css"}}, "packageClassList": ["AppPlugin", "HapticsPlugin", "SharePlugin"]}

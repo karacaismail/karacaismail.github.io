@@ -1,0 +1,21 @@
+/* paket/metin-uret.py ile üretilir. Kaynak: paket/metinler.json */
+"yeniden_dene" = "Erneut versuchen";
+"hata_baslik" = "Das Spiel wurde nicht geöffnet";
+"hata_govde" = "Etwas ist schiefgegangen. Tippen Sie auf Neu laden, um das Spiel wieder zu öffnen.";
+"yeniden_yukle" = "Neu laden";
+"kapi_baslik" = "Für Erwachsene";
+"kapi_govde" = "Dieser Link öffnet sich außerhalb des Spiels. Beantworten Sie die Frage, um fortzufahren.";
+"kapi_magaza" = "Hier öffnet sich der Kaufbereich für die Vollversion. Beantworten Sie die Frage, um fortzufahren.";
+"kapi_satin_al" = "Hier wird die Vollversion im Store gekauft. Beantworten Sie die Frage, um fortzufahren.";
+"kapi_geri_yukle" = "Hier wird ein früherer Kauf im Store gesucht. Beantworten Sie die Frage, um fortzufahren.";
+"kapi_soru" = "Wie viel ist %1$d mal %2$d?";
+"kapi_ipucu" = "Antwort";
+"kapi_yanlis" = "Die Antwort ist nicht richtig. Beantworten Sie die neue Frage. Verbleibende Versuche: %1$d";
+"kapi_bos" = "Das Antwortfeld ist leer. Geben Sie Ihre Antwort ein.";
+"kapi_bekle_baslik" = "Bitte warten";
+"kapi_bekle" = "Drei Antworten nacheinander waren falsch. Nach Ablauf der Zeit können Sie eine neue Frage öffnen. Verbleibende Sekunden: %1$d";
+"kapi_bekle_bitti" = "Die Zeit ist abgelaufen. Sie können jetzt eine neue Frage öffnen.";
+"iptal" = "Abbrechen";
+"devam" = "Weiter";
+"tamam" = "OK";
+"acilamadi" = "Dieses Gerät kann den Link nicht öffnen.";

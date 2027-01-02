@@ -1,0 +1,240 @@
+@font-face {
+  font-family: 'Outfit';
+  src: url('../fonts/outfit.ttf') format('truetype');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Düğün salonu: bordo duvar, krem masa örtüsü, altın ışık. Anlamı yine şekil taşır, renk yalnız destekler. */
+:root {
+  --yazi-ailesi: 'Outfit', system-ui, -apple-system, sans-serif;
+  --yazi-kucuk: 0.875rem;
+  --yazi-govde: 1rem;
+  --yazi-baslik: 1.125rem;
+  --satir-yuksekligi: 1.4;
+  --satir-siki: 1;
+  --yazi-ayar: 100%;
+  --agirlik-normal: 500;
+  --agirlik-orta: 600;
+  --agirlik-kalin: 700;
+
+  --zemin-sayfa: #fff6ea;
+  --zemin-duvar: #5b1a30;
+  --zemin-karo: #f3dfc4;
+  --zemin-karo-secili: #ffffff;
+  --zemin-karo-duydu: #ffd27a;
+
+  --yuzey-dugme: #ecd9bf;
+  --yuzey-dugme-uzeri: #e2cba9;
+  --yuzey-dugme-basili: #d6bb93;
+  --yuzey-birincil: #7b1e3c;
+  --yuzey-birincil-uzeri: #8f2a4a;
+  --yuzey-birincil-basili: #5e1029;
+  --yuzey-devredisi: #f1e6d6;
+  --yuzey-panel: #fffaf2;
+  --yuzey-secili: #f7e6b8;
+  --perde: rgba(42, 13, 26, 0.62);
+
+  --metin: #2a0d1a;
+  --metin-ikincil: #5c3a47;
+  --metin-ters: #ffffff;
+  --metin-devredisi: #6a5560;
+  --metin-duvar: #ffe9cf;
+  --yildiz: #875300;
+
+  /* Salon çizimi */
+  --davetli: #8c4a63;
+  --davetli-duydu: #1b2a52;
+  --davetli-iz: #fff6ea;
+  --gelin: #ffffff;
+  --gelin-cizgi: #3b0f22;
+  --isaret: #ffffff;
+  --isaret-cizgi: #2a0d1a;
+  --cizgi-ince: 3;
+  --cizgi-kalin: 4;
+  --cizgi-zarf: 2;
+  --kesik-zarf: 3 3;
+  --cizgi-duvak: 2;
+  --kesik-duvak: 4 3;
+  --kisi-merkez: 50px 50px;
+  --zarf-en: 1.75rem;
+  --zarf-boy: 1.25rem;
+  --cizgi-uc: 3;
+  --kesik-uc: 3 2;
+  --yildiz-boy: 1.125rem;
+  --cizgi-yildiz: 2;
+  --kesik-yildiz: 3 2;
+  --simge-boy: 1rem;
+  --cizgi-simge: 2.5;
+  --imlec-boy: 0.75rem;
+
+  --odak: #2a0d1a;
+  --odak-kalinlik: 0.3125rem;
+  --odak-alt-cizgi: 0.1875rem;
+  --odak-ofset: 0.25rem;
+  --odak-zorunlu: 2px;
+  --kenar-zorunlu: ButtonText;
+
+  /* Yerleşim */
+  --olcu-tam: 100%;
+  --pay-esit: 1fr;
+  --pay-salon: 72fr;
+  --pay-yan: 28fr;
+  --ekran-boy: 100vh;
+  --oyun-alani-en-az: 71vh;
+  --salon-sutun: 5;
+  --salon-satir: 6;
+  --kap-en: 100cqw;
+  --kap-boy: 100cqh;
+  --salon-en-sinir: 105cqh;
+  --salon-boy-sinir: 145cqw;
+  --katman-karo: -2;
+  --katman-karo-secili: -1;
+  --katman-panel: 10;
+  --katman-onay: 20;
+  --sayfa-en: 34rem;
+  --liste-boy: 45vh;
+  --sutun-tam: 1 / -1;
+  --panel-en: 24rem;
+  --panel-kayma: 0.75rem;
+  --bilgi-satir: 2;
+  --gorunur: 1;
+  --esne-sabit: 0 0 auto;
+  --esne-tam: 1 0 100%;
+  --ayar-en-az-en: 9rem;
+  --ters: -1;
+  --gizli-kirpma: 50%;
+  --dugme-en-az-en: 5.5rem;
+  /* Ortam sorgusu var() kabul etmez. css/salon.css bu değeri aynen yazar, test eşleşmeyi denetler. */
+  --esik-yatay-boy: 32rem;
+
+  --dokunma-en-az: 2.75rem;
+  --olcek-seridi: 1.25rem;
+  --surukleme-esigi: 10px;
+  --gizli-boyut: 1px;
+  --kenar-ince: 0.0625rem;
+
+  --bosluk-ince: 0.125rem;
+  --bosluk-1: 0.25rem;
+  --bosluk-2: 0.5rem;
+  --bosluk-3: 0.75rem;
+
+  --kose-kucuk: 0.375rem;
+  --kose-orta: 0.75rem;
+  --golge-secili: 0 0.25rem 0.75rem rgba(42, 13, 26, 0.45);
+  --golge-panel: 0 0.75rem 2rem rgba(42, 13, 26, 0.5);
+
+  --egri-varsayilan: cubic-bezier(.65, 0, .35, 1);
+  --sure-hizli: 160ms;
+  --sure-orta: 240ms;
+  --sure-vurgu: 480ms;
+  --sure-nefes: 1200ms;
+  --sure-aninda: 0.001ms;
+  --gecikme-sifir: 0ms;
+  /* Bu süreleri js/ana.js, js/tokenlar.js üzerinden buradan okur. */
+  --sure-zincir-adim: 180ms;
+  /* Uzun zincir en çok bu kadar sürer. Adım süresi buna göre kısalır. */
+  --sure-zincir-en-cok: 2000ms;
+  --sure-donma: 450ms;
+  --sure-cift-dokunma: 400ms;
+  --sure-kip-koruma: 400ms;
+  --tekrar-duyma: 1;
+  --tekrar-suclu: 3;
+  --tekrar-sarsma: 2;
+  --olcek-duyma: 1.16;
+  /* Bitiş kademesi: yıldız sayısına göre hareket. 0 yıldızda hareket yoktur. */
+  --tekrar-bitis-1: 1;
+  --tekrar-bitis-2: 2;
+  --tekrar-bitis-3: 3;
+  --olcek-parlama: 1.4;
+  --olcek-kutlama: 1.1;
+  --olcek-ipucu: 1.08;
+  --sarsma-mesafe: 0.25rem;
+
+  /* Ses: başlangıç frekansı, bitiş frekansı, süre, kazanç, dalga. js/ses.js buradan okur. */
+  --ses-tik: 520Hz 520Hz 50ms 0.04 square;
+  --ses-cevir: 300Hz 220Hz 70ms 0.09 triangle;
+  --ses-ret: 150Hz 110Hz 120ms 0.05 square;
+  --ses-nota: 261.63Hz 261.63Hz 160ms 0.13 sine;
+  --ses-gelin: 196Hz 55Hz 450ms 0.12 sawtooth;
+  /* Bitiş sesi yıldız sayısına göre dört kademedir. 0: tek pes ses. 1, 2 ve 3: giderek uzayan basamak. */
+  --ses-bitis-0: 392Hz 349.23Hz 200ms 0.07 sine;
+  --ses-bitis: 523.25Hz 523.25Hz 200ms 0.1 sine;
+  --ses-bitis-basamak-1: 0;
+  --ses-bitis-basamak-2: 0 4;
+  --ses-bitis-basamak-3: 0 4 7 12;
+  --ses-bitis-aralik: 90ms;
+  --ses-nota-basamak: 0 2 4 7 9;
+  --ses-nota-en-cok: 17;
+  --ses-atak: 12ms;
+  --ses-kuyruk: 20ms;
+  --ses-sessiz: 0.001;
+  --ses-frekans-en-az: 30Hz;
+  /* Titreşim deseni: titre, dur, titre. */
+  --titresim-cevir: 8ms;
+  --titresim-ret: 12ms 40ms 12ms;
+  --titresim-gelin: 30ms 50ms 80ms;
+  --titresim-bitis-0: 10ms;
+  --titresim-bitis-1: 16ms;
+  --titresim-bitis-2: 16ms 60ms 16ms;
+  --titresim-bitis-3: 16ms 50ms 16ms 50ms 32ms;
+
+  /* Dil seçici kabuktan gelir (kabuk/dil-secici.css) ve görünümünü bu tokenlardan okur. */
+  --ds-yazi-ailesi: var(--yazi-ailesi);
+  --ds-yazi: var(--yazi-govde);
+  --ds-agirlik: var(--agirlik-orta);
+  --ds-agirlik-secili: var(--agirlik-kalin);
+  --ds-metin: var(--metin);
+  --ds-metin-soluk: var(--metin-ikincil);
+  --ds-yuzey: var(--yuzey-dugme);
+  --ds-yuzey-ustu: var(--yuzey-dugme-uzeri);
+  --ds-yuzey-basili: var(--yuzey-dugme-basili);
+  --ds-golge: var(--golge-panel);
+  --ds-kose: var(--kose-kucuk);
+  --ds-bosluk: var(--bosluk-3);
+  --ds-bosluk-kucuk: var(--bosluk-1);
+  --ds-hedef: var(--dokunma-en-az);
+  --ds-simge: var(--simge-boy);
+  --ds-cizgi: var(--cizgi-yildiz);
+  --ds-panel-en: var(--olcu-tam);
+  --ds-panel-boy: var(--liste-boy);
+  --ds-katman: var(--katman-panel);
+  --ds-sure: var(--sure-hizli);
+  --ds-sure-azaltilmis: var(--sure-aninda);
+  --ds-egri: var(--egri-varsayilan);
+  --ds-odak-kalinlik: var(--odak-alt-cizgi);
+  --ds-odak-aralik: var(--odak-ofset);
+}
+
+@supports (height: 100dvh) {
+  :root {
+    --ekran-boy: 100dvh;
+    --oyun-alani-en-az: 71dvh;
+  }
+}
+
+@media (forced-colors: active) {
+  :root {
+    --zemin-sayfa: Canvas;
+    --zemin-duvar: Canvas;
+    --zemin-karo: Canvas;
+    --zemin-karo-secili: Highlight;
+    --zemin-karo-duydu: Canvas;
+    --yuzey-panel: Canvas;
+    --yuzey-secili: Canvas;
+    --perde: Canvas;
+    --metin-duvar: CanvasText;
+    --yildiz: CanvasText;
+    --davetli: GrayText;
+    --davetli-duydu: CanvasText;
+    --davetli-iz: Canvas;
+    --gelin: Canvas;
+    --gelin-cizgi: CanvasText;
+    --isaret: Canvas;
+    --isaret-cizgi: CanvasText;
+    --odak: CanvasText;
+    --metin: CanvasText;
+    --metin-ikincil: CanvasText;
+  }
+}

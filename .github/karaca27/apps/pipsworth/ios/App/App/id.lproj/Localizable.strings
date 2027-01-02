@@ -1,0 +1,21 @@
+/* paket/metin-uret.py ile üretilir. Kaynak: paket/metinler.json */
+"yeniden_dene" = "Coba lagi";
+"hata_baslik" = "Permainan tidak terbuka";
+"hata_govde" = "Terjadi masalah. Ketuk Muat ulang untuk membuka permainan lagi.";
+"yeniden_yukle" = "Muat ulang";
+"kapi_baslik" = "Untuk orang dewasa";
+"kapi_govde" = "Tautan ini terbuka di luar permainan. Untuk melanjutkan, jawab pertanyaan ini.";
+"kapi_magaza" = "Langkah ini membuka bagian pembelian permainan lengkap. Untuk melanjutkan, jawab pertanyaan ini.";
+"kapi_satin_al" = "Langkah ini membeli permainan lengkap dari toko. Untuk melanjutkan, jawab pertanyaan ini.";
+"kapi_geri_yukle" = "Langkah ini mencari pembelian sebelumnya di toko. Untuk melanjutkan, jawab pertanyaan ini.";
+"kapi_soru" = "Berapa %1$d kali %2$d?";
+"kapi_ipucu" = "Jawaban";
+"kapi_yanlis" = "Jawaban tidak benar. Jawab pertanyaan baru ini. Sisa percobaan: %1$d";
+"kapi_bos" = "Kolom jawaban kosong. Ketik jawaban Anda.";
+"kapi_bekle_baslik" = "Mohon tunggu";
+"kapi_bekle" = "Tiga jawaban berturut-turut salah. Anda dapat membuka pertanyaan baru setelah waktunya habis. Sisa detik: %1$d";
+"kapi_bekle_bitti" = "Waktunya sudah habis. Sekarang Anda dapat membuka pertanyaan baru.";
+"iptal" = "Batal";
+"devam" = "Lanjutkan";
+"tamam" = "Oke";
+"acilamadi" = "Perangkat ini tidak dapat membuka tautan.";

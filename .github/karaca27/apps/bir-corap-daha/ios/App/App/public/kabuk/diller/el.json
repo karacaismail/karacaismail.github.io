@@ -1,0 +1,21 @@
+{
+  "kabuk.dil.etiket": "Γλώσσα",
+  "kabuk.dil.sec": "Επιλέξτε γλώσσα",
+  "kabuk.cikis.soru": "Θέλετε να βγείτε από το παιχνίδι;",
+  "kabuk.cikis.evet": "Έξοδος",
+  "kabuk.cikis.hayir": "Παραμονή",
+  "kabuk.guncelleme.hazir": "Μια νέα έκδοση είναι έτοιμη.",
+  "kabuk.guncelleme.yenile": "Ανανέωση",
+  "kabuk.cevrimdisi": "Είστε εκτός σύνδεσης. Το παιχνίδι λειτουργεί κανονικά.",
+  "kabuk.paylas": "Κοινοποίηση",
+  "kabuk.kopyalandi": "Αντιγράφηκε στο πρόχειρο.",
+  "kabuk.duraklatildi": "Το παιχνίδι είναι σε παύση.",
+  "kabuk.geri": "Πίσω στο παιχνίδι",
+  "kabuk.gizlilik.baslik": "Απόρρητο",
+  "kabuk.gizlilik.ozet": "Αυτό το παιχνίδι δεν συλλέγει δεδομένα σας.",
+  "kabuk.gizlilik.kayit": "Η πρόοδός σας μένει μόνο σε αυτήν τη συσκευή.",
+  "kabuk.gizlilik.ag": "Το παιχνίδι δεν στέλνει δεδομένα στο διαδίκτυο.",
+  "kabuk.gizlilik.reklam": "Το παιχνίδι δεν έχει διαφημίσεις, παρακολούθηση ή αναλυτικά στοιχεία.",
+  "kabuk.gizlilik.silme": "Για να σβήσετε την πρόοδο, αφαιρέστε την εφαρμογή ή τα δεδομένα του ιστότοπου.",
+  "kabuk.gizlilik.iletisim": "Απορίες; Γράψτε μας: {adres}"
+}

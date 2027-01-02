@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111323">
+  <meta name="description" content="Kapakları birbirine çarptırın. Hepsini yüzü yukarı çevirmeye çalışın.">
+  <title>Kapak</title>
+  <link rel="preload" href="fonts/outfit.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/play.js"></script>
+<link rel="stylesheet" href="/games/gelisim/link.css"><script data-kg="kapak" src="/games/gelisim/core.js"></script></head>
+<body data-game="kapak" style="--accent:#ffbf7e">
+  <main>
+    <header>
+      <a href="../" aria-label="Oyunlara dönün" title="Oyunlara dönün">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 12H4m7-7-7 7 7 7"/>
+        </svg>
+      </a>
+      <h1 id="game-name">Kapak</h1>
+      <button id="pause" type="button" aria-label="Duraklatın" title="Duraklatın" aria-haspopup="dialog">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="currentColor" aria-hidden="true">
+          <rect x="4" y="3" width="5" height="16" rx="1.5"/>
+          <rect x="13" y="3" width="5" height="16" rx="1.5"/>
+        </svg>
+      </button>
+    </header>
+    <div class="stats">
+      <div>Puan<span id="score">0</span></div>
+      <span id="resource"></span>
+      <div>Rekor<span id="record">0</span></div>
+    </div>
+    <div id="board" tabindex="0" role="application" aria-labelledby="game-name" aria-describedby="hint keyboard">
+      <canvas id="scene" width="720" height="840"></canvas>
+      <canvas id="gl" width="720" height="840"></canvas>
+      <span id="cursor" hidden aria-hidden="true"></span>
+    </div>
+    <p id="hint" role="status">Oyun yükleniyor…</p>
+  </main>
+  <dialog id="dialog" aria-labelledby="title" aria-describedby="detail comparison">
+    <h2 id="title">Oyun duraklatıldı</h2>
+    <p id="detail"></p>
+    <p id="comparison"></p>
+    <div class="controls">
+      <button id="resume" type="button">Devam edin</button>
+      <button id="retry" type="button">Yeniden oynayın</button>
+      <button id="sound" type="button">Ses</button>
+      <button id="vibrate" type="button">Titreşim</button>
+    </div>
+    <p id="keyboard">Oklarla hedefleyin. Sürüklemek için Enter tuşunu basılı tutup oklara basın.</p>
+    <a href="../">Oyunlara dönün</a>
+  </dialog>
+  <noscript>Oynamak için tarayıcınızda JavaScript’i açın.</noscript>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"appId": "io.github.karacaismail.twolittlefriends", "appName": "Two Little Friends", "webDir": "www", "server": {"allowNavigation": []}, "android": {"allowMixedContent": false}, "packageClassList": ["AppPlugin", "FilesystemPlugin", "HapticsPlugin", "SharePlugin"]}

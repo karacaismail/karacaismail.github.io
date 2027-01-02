@@ -1,0 +1,15 @@
+{
+  "name": "karaca-checks",
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/cli": "9.2.1",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/haptics": "9.0.0",
+    "@capacitor/ios": "9.2.1",
+    "@capacitor/share": "9.0.3",
+    "sharp": "0.35.6"
+  }
+}

@@ -1,0 +1,1 @@
+{"appId": "io.github.karacaismail.yarimduvar", "appName": "Yar\u0131m Duvar", "webDir": "www", "server": {"allowNavigation": []}, "android": {"allowMixedContent": false, "backgroundColor": "#171d2b"}, "ios": {"backgroundColor": "#171d2b"}, "plugins": {"SystemBars": {"insetsHandling": "css"}}, "packageClassList": ["AppPlugin", "HapticsPlugin", "SharePlugin"]}

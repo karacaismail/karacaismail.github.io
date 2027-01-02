@@ -1,0 +1,10 @@
+/* Güvenli alan tokenları. Çentik, köşe ve sistem çubukları için.
+   Capacitor Android eski WebView'da --safe-area-inset-* değerlerini kendisi yazar. Yoksa env() kullanılır.
+   Kullanım: padding-block-start: calc(var(--bosluk) + var(--ga-ust));
+   index.html içinde viewport-fit=cover olmalıdır. */
+:root {
+  --ga-ust: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --ga-sag: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+  --ga-alt: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --ga-sol: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+}

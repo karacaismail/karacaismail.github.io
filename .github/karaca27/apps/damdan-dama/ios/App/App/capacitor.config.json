@@ -1,0 +1,1 @@
+{"appId": "io.github.karacaismail.damdandama", "appName": "Damdan Dama", "webDir": "www", "server": {"allowNavigation": []}, "android": {"allowMixedContent": false, "backgroundColor": "#110e17"}, "ios": {"backgroundColor": "#110e17"}, "plugins": {"SystemBars": {"insetsHandling": "css"}}, "packageClassList": ["AppPlugin", "HapticsPlugin", "SharePlugin"]}

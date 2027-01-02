@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<!-- Kenardan simgesi: kum tepsisi, sağ kenara yığılmış çakıllar ve sol kenardan giren fiske izi. Renkler css/tokenlar.css paletindendir. -->
+<rect width="512" height="512" fill="#f3ebdd"/>
+<rect x="100" y="120" width="320" height="272" rx="44" fill="#b79a6f"/>
+<rect x="118" y="138" width="284" height="236" rx="30" fill="#e4d6bf"/>
+<circle cx="350" cy="192" r="30" fill="#1f6f78"/>
+<rect x="320" y="290" width="60" height="60" rx="16" fill="#5e6b2a"/>
+<circle cx="350" cy="256" r="30" fill="#b4472e"/>
+<circle cx="284" cy="256" r="30" fill="#b4472e"/>
+<path d="M64 256h150" fill="none" stroke="#2b2622" stroke-width="26" stroke-linecap="round"/>
+<path d="M176 212l44 44-44 44" fill="none" stroke="#2b2622" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

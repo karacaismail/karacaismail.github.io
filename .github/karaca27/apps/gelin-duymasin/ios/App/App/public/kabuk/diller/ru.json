@@ -1,0 +1,21 @@
+{
+  "kabuk.dil.etiket": "Язык",
+  "kabuk.dil.sec": "Выберите язык",
+  "kabuk.cikis.soru": "Хотите выйти из игры?",
+  "kabuk.cikis.evet": "Выйти",
+  "kabuk.cikis.hayir": "Остаться",
+  "kabuk.guncelleme.hazir": "Новая версия готова.",
+  "kabuk.guncelleme.yenile": "Обновить",
+  "kabuk.cevrimdisi": "Нет сети. Игра всё равно работает.",
+  "kabuk.paylas": "Поделиться",
+  "kabuk.kopyalandi": "Скопировано в буфер обмена.",
+  "kabuk.duraklatildi": "Игра на паузе.",
+  "kabuk.geri": "Вернуться к игре",
+  "kabuk.gizlilik.baslik": "Конфиденциальность",
+  "kabuk.gizlilik.ozet": "Эта игра не собирает ваши данные.",
+  "kabuk.gizlilik.kayit": "Ваш прогресс хранится только на этом устройстве.",
+  "kabuk.gizlilik.ag": "Игра не отправляет данные в интернет.",
+  "kabuk.gizlilik.reklam": "В игре нет рекламы, отслеживания и аналитики.",
+  "kabuk.gizlilik.silme": "Чтобы удалить прогресс, удалите приложение или данные сайта.",
+  "kabuk.gizlilik.iletisim": "Есть вопросы? Напишите нам: {adres}"
+}

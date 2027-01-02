@@ -1,0 +1,21 @@
+/* paket/metin-uret.py ile üretilir. Kaynak: paket/metinler.json */
+"yeniden_dene" = "Try again";
+"hata_baslik" = "The game did not open";
+"hata_govde" = "Something went wrong. Tap Reload to open the game again.";
+"yeniden_yukle" = "Reload";
+"kapi_baslik" = "For adults";
+"kapi_govde" = "This link opens outside the game. To continue, answer the question.";
+"kapi_magaza" = "This opens the purchase area for the full game. To continue, answer the question.";
+"kapi_satin_al" = "This buys the full game from the store. To continue, answer the question.";
+"kapi_geri_yukle" = "This looks for an earlier purchase in the store. To continue, answer the question.";
+"kapi_soru" = "What is %1$d times %2$d?";
+"kapi_ipucu" = "Answer";
+"kapi_yanlis" = "That answer is not correct. Answer the new question. Tries left: %1$d";
+"kapi_bos" = "The answer box is empty. Type your answer.";
+"kapi_bekle_baslik" = "Please wait";
+"kapi_bekle" = "Three answers in a row were wrong. You can open a new question when the time is up. Seconds left: %1$d";
+"kapi_bekle_bitti" = "The time is up. You can open a new question now.";
+"iptal" = "Cancel";
+"devam" = "Continue";
+"tamam" = "OK";
+"acilamadi" = "This device cannot open the link.";

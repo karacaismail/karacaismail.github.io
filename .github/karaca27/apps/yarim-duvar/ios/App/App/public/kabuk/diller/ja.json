@@ -1,0 +1,21 @@
+{
+  "kabuk.dil.etiket": "言語",
+  "kabuk.dil.sec": "言語を選択",
+  "kabuk.cikis.soru": "ゲームを終了しますか？",
+  "kabuk.cikis.evet": "終了する",
+  "kabuk.cikis.hayir": "続ける",
+  "kabuk.guncelleme.hazir": "新しいバージョンがあります。",
+  "kabuk.guncelleme.yenile": "更新する",
+  "kabuk.cevrimdisi": "オフラインです。ゲームはそのまま遊べます。",
+  "kabuk.paylas": "共有",
+  "kabuk.kopyalandi": "クリップボードにコピーしました。",
+  "kabuk.duraklatildi": "ゲームを一時停止しました。",
+  "kabuk.geri": "ゲームに戻る",
+  "kabuk.gizlilik.baslik": "プライバシー",
+  "kabuk.gizlilik.ozet": "このゲームはデータを収集しません。",
+  "kabuk.gizlilik.kayit": "進行状況はこの端末にだけ保存されます。",
+  "kabuk.gizlilik.ag": "ゲームはインターネットにデータを送信しません。",
+  "kabuk.gizlilik.reklam": "広告、トラッキング、アクセス解析はありません。",
+  "kabuk.gizlilik.silme": "進行状況を消すには、アプリまたはサイトのデータを削除してください。",
+  "kabuk.gizlilik.iletisim": "ご質問はこちらへ: {adres}"
+}

@@ -1,0 +1,1 @@
+{"appId": "io.github.karacaismail.korsekmesi", "appName": "Kor Sekmesi", "webDir": "www", "server": {"allowNavigation": []}, "android": {"allowMixedContent": false, "backgroundColor": "#120d0b"}, "ios": {"backgroundColor": "#120d0b"}, "plugins": {"SystemBars": {"insetsHandling": "css"}}, "packageClassList": ["AppPlugin", "HapticsPlugin", "SharePlugin"]}

@@ -1,0 +1,1 @@
+{"appId": "io.github.karacaismail.monstermaze3d", "appName": "Monster Maze 3D", "webDir": "www", "server": {"allowNavigation": []}, "android": {"allowMixedContent": false, "backgroundColor": "#0b0818"}, "ios": {"backgroundColor": "#0b0818"}, "plugins": {"SystemBars": {"insetsHandling": "css"}}, "packageClassList": ["AppPlugin", "HapticsPlugin", "SharePlugin"]}

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120d0b">
+<meta name="description" content="Kor Sekmesi. Top beş sekmede ısınır, yalnız beşinci sekme özleri deler.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./simgeler/favicon.ico" sizes="48x48">
+<link rel="icon" href="./simgeler/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./simgeler/apple-touch-icon.png">
+<link rel="stylesheet" href="kabuk/guvenli-alan.css">
+<link rel="stylesheet" href="kabuk/dil-secici.css">
+<title>Kor Sekmesi</title>
+<link rel="preload" href="fonts/outfit.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="css/tokenlar.css">
+<link rel="stylesheet" href="css/oyun.css">
+<script type="module" src="js/ana.js"></script>
+<link rel="stylesheet" href="/games/gelisim/link.css"><script data-kg="kor-sekmesi" src="/games/gelisim/core.js"></script></head>
+<body>
+<div class="oyun" id="oyun">
+  <div class="tabela">
+    <div class="tabela-ic">
+      <span class="isi-dizisi" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
+      <h1 class="marka">Kor Sekmesi</h1>
+      <p class="slogan" data-m="slogan"></p>
+    </div>
+  </div>
+
+  <header class="ust">
+    <dl class="sayaclar">
+      <div class="sayac sayac-puan"><dt data-m="sayacPuan"></dt><dd id="puan">0</dd></div>
+      <div class="sayac"><dt data-m="sayacDuvar"></dt><dd id="duvar">1</dd></div>
+      <div class="sayac sayac-top"><dt data-m="sayacTop"></dt><dd><span id="toplar">6</span><span class="noktalar" id="noktalar" aria-hidden="true"></span></dd></div>
+    </dl>
+    <button type="button" class="dugme dugme-simge" id="duraklat" data-m-etiket="duraklat" aria-haspopup="dialog">
+      <svg class="simge" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"/></svg>
+    </button>
+  </header>
+
+  <main class="orta">
+    <div class="sahne" id="sahne" tabindex="0" role="application" data-m-etiket="oyunAlani" aria-describedby="yardim">
+      <canvas id="tuval" aria-hidden="true"></canvas>
+      <div class="olay-yazi" aria-hidden="true">
+        <p class="bant" id="bant"></p>
+        <p class="karne" id="karne"></p>
+      </div>
+    </div>
+  </main>
+
+  <div class="anlatim" id="anlatim">
+    <p class="ipucu" id="ipucu" aria-hidden="true" hidden></p>
+    <p class="rozetler" id="gucler" hidden></p>
+  </div>
+
+  <div class="alt" role="group" data-m-etiket="oyunDugmeleri">
+    <button type="button" class="dugme dugme-yon" id="sol" data-m-etiket="sola">
+      <svg class="simge" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button type="button" class="dugme dugme-birincil dugme-eylem" id="eylem"><span class="etiket" id="eylem-etiket"></span></button>
+    <button type="button" class="dugme dugme-yon" id="sag" data-m-etiket="saga">
+      <svg class="simge" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</div>
+
+<p class="gorunmez" id="duyuru" role="status" aria-live="polite"></p>
+<p class="gorunmez" id="yardim" data-m="yardim"></p>
+
+<dialog class="pencere pencere-uzun" id="menu" tabindex="-1" aria-labelledby="menu-baslik">
+  <h2 id="menu-baslik"></h2>
+  <button type="button" class="dugme dugme-birincil dugme-genis" id="surdur"><span class="etiket" data-m="surdur"></span></button>
+
+  <section class="bolum" aria-labelledby="tur-baslik">
+    <h3 id="tur-baslik" data-m="turBaslik"></h3>
+    <p class="aciklama" id="tur-durum"></p>
+    <div class="ikili">
+      <button type="button" class="dugme" id="mod-kosu"><span class="etiket" data-m="yeniKosu"></span></button>
+      <button type="button" class="dugme" id="mod-gunluk"><span class="etiket" data-m="gunlukOyna"></span></button>
+    </div>
+    <p class="aciklama" id="gunluk-aciklama"></p>
+    <div class="onay" id="onay" hidden>
+      <p id="onay-metin" data-m="onayMetin"></p>
+      <div class="ikili">
+        <button type="button" class="dugme dugme-birincil" id="onay-evet"><span class="etiket" data-m="onayEvet"></span></button>
+        <button type="button" class="dugme" id="onay-hayir"><span class="etiket" data-m="onayHayir"></span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="bolum" aria-labelledby="ayar-baslik">
+    <h3 id="ayar-baslik" data-m="ayarBaslik"></h3>
+    <div id="dil"></div>
+    <button type="button" class="dugme anahtar" role="switch" aria-checked="true" id="ayar-ses"><span class="etiket" data-m="ayarSes"></span><span class="anahtar-durum"></span><span class="anahtar-ray" aria-hidden="true"></span></button>
+    <button type="button" class="dugme anahtar" role="switch" aria-checked="true" id="ayar-titresim"><span class="etiket" data-m="ayarTitresim"></span><span class="anahtar-durum"></span><span class="anahtar-ray" aria-hidden="true"></span></button>
+    <button type="button" class="dugme anahtar" role="switch" aria-checked="false" id="ayar-hareket"><span class="etiket" data-m="ayarHareket"></span><span class="anahtar-durum"></span><span class="anahtar-ray" aria-hidden="true"></span></button>
+    <button type="button" class="dugme anahtar" role="switch" aria-checked="false" id="ayar-rahat" aria-describedby="rahat-not"><span class="etiket" data-m="ayarRahat"></span><span class="anahtar-durum"></span><span class="anahtar-ray" aria-hidden="true"></span></button>
+    <p class="aciklama" id="rahat-not"></p>
+  </section>
+
+  <section class="bolum" aria-labelledby="rekor-baslik">
+    <h3 id="rekor-baslik" data-m="rekorBaslik"></h3>
+    <dl class="liste" id="rekor-liste"></dl>
+    <div id="gecmis" hidden>
+      <h4 class="alt-baslik" id="gecmis-baslik" data-m="gecmisBaslik"></h4>
+      <ul class="gecmis" id="gecmis-liste" aria-labelledby="gecmis-baslik"></ul>
+    </div>
+    <p class="aciklama" id="kayit-not"></p>
+  </section>
+
+  <section class="bolum" aria-labelledby="nasil-baslik">
+    <h3 id="nasil-baslik" data-m="nasilBaslik"></h3>
+    <ol class="adimlar">
+      <li data-m="adim1"></li>
+      <li data-m="adim2"></li>
+      <li data-m="adim3"></li>
+      <li data-m="adim4"></li>
+      <li data-m="adim5"></li>
+      <li data-m="adim6"></li>
+      <li data-m="adim7"></li>
+      <li data-m="adim8"></li>
+    </ol>
+    <a class="dugme" id="gizlilik" href="./gizlilik.html"><span class="etiket" data-dil="kabuk.gizlilik.baslik"></span></a>
+  </section>
+</dialog>
+
+<dialog class="pencere pencere-sonuc" id="sonuc" tabindex="-1" aria-labelledby="sonuc-baslik">
+  <div class="sonuc-ozet">
+    <h2 id="sonuc-baslik"></h2>
+    <p class="sonuc-puan"><span class="sonuc-sayi" id="sonuc-puan">0</span> <span class="sonuc-birim" data-m="sonucBirim"></span></p>
+    <p class="rozet" id="sonuc-rekor" hidden></p>
+  </div>
+  <div class="sonuc-ayrinti">
+    <dl class="liste" id="sonuc-liste"></dl>
+    <div class="sonuc-duvarlar" id="sonuc-duvarlar" hidden>
+      <h3 class="alt-baslik" id="sonuc-duvar-baslik"></h3>
+      <ol class="isaretler" id="sonuc-isaretler" aria-labelledby="sonuc-duvar-baslik"></ol>
+    </div>
+  </div>
+  <p class="aciklama sonuc-oneri" id="sonuc-oneri"></p>
+  <div class="ikili sonuc-dugmeler">
+    <button type="button" class="dugme dugme-birincil dugme-genis" id="tekrar"><span class="etiket" data-m="tekrar"></span></button>
+    <button type="button" class="dugme dugme-genis" id="diger-mod"><span class="etiket"></span></button>
+  </div>
+</dialog>
+
+<noscript><p class="uyari">Oyun için tarayıcınızda JavaScript açık olmalı.</p></noscript>
+</body>
+</html>

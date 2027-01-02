@@ -1,0 +1,1 @@
+{"appId": "io.github.karacaismail.tinyisland", "appName": "Tiny Island", "webDir": "www", "server": {"allowNavigation": []}, "android": {"allowMixedContent": false}, "packageClassList": ["AppPlugin", "FilesystemPlugin", "HapticsPlugin", "SharePlugin"]}

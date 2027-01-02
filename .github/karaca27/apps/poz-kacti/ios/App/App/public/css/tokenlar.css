@@ -1,0 +1,287 @@
+/* Poz Kaçtı! merkezi tokenlar. Bütün renk, boşluk, köşe, gölge ve süre değerleri buradadır. */
+@font-face {
+  font-family: 'Outfit';
+  src: url('../fonts/outfit.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Yazı */
+  --yazi-ailesi: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --yazi-kucuk: 0.875rem; /* 14 px, en küçük okunan metin */
+  --yazi-govde: 1rem; /* 16 px */
+  --yazi-baslik: 1.125rem;
+  --yazi-buyuk: 1.375rem;
+  --satir: 1.3;
+  --satir-govde: 1.45;
+  --agirlik-govde: 450;
+  --agirlik-orta: 600;
+  --agirlik-kalin: 750;
+  --agirlik-etiket: 650; /* Canvas etiketleri */
+  --agirlik-siyah: 900;
+  --satir-tek: 1;
+  --kelime-arasi-marka: 0.12em;
+  /* Sahnenin üstündeki saydam başlık yazısı için kâğıt rengi hale */
+  --golge-yazi: 0 0 0.125rem var(--kagit-acik), 0 0 0.375rem var(--kagit-acik), 0 0 0.75rem var(--kagit-acik);
+
+  /* Ana palet: soluk kâğıt, lacivert kontur, turkuaz su, mercan çizgi, sarı ışık */
+  --kagit: #f4eedc;
+  --kagit-acik: #fffaf0;
+  --kagit-koyu: #e6dcc3;
+  --kagit-golge: #c9bfaa;
+  --lacivert: #172e3e;
+  --lacivert-derin: #0e2230;
+  --lacivert-soluk: #3b5566;
+  --turkuaz-koyu: #16534e;
+  --turkuaz-soluk: #cdeae2;
+  --mercan-koyu: #a23528;
+  --mercan-basili: #8c2b20;
+  --mercan-uzeri: #c03a2d;
+  --sari: #ffc452;
+  --sari-soluk: #ffe7a8;
+
+  /* Anlamlı arayüz tokenları */
+  --zemin: var(--lacivert-derin);
+  --yuzey: var(--kagit);
+  --yuzey-ust: var(--kagit-acik);
+  --yuzey-saydam: rgb(244 238 220 / 0.93);
+  --metin: var(--lacivert);
+  --metin-ikincil: var(--lacivert-soluk);
+  --metin-ters: var(--kagit-acik);
+  --dugme: var(--lacivert);
+  --dugme-uzeri: var(--lacivert-soluk);
+  --dugme-basili: var(--lacivert-derin);
+  --dugme-metin: var(--kagit-acik);
+  --dugme-ikincil: var(--kagit-koyu);
+  --dugme-ikincil-uzeri: var(--kagit-golge);
+  --dugme-ikincil-basili: var(--sari-soluk);
+  --birincil: var(--mercan-koyu);
+  --birincil-uzeri: var(--mercan-uzeri);
+  --birincil-basili: var(--mercan-basili);
+  --birincil-metin: var(--kagit-acik);
+  --secili: var(--lacivert);
+  --secili-metin: var(--sari-soluk);
+  --devredisi: var(--kagit-golge);
+  --devredisi-metin: var(--lacivert-soluk);
+  --gecerli: var(--turkuaz-koyu);
+  --gecersiz: var(--mercan-koyu);
+  --pencere-iz: var(--turkuaz-koyu); /* zemine karşı 6,4:1 */
+  --sahte-iz: var(--lacivert-soluk); /* zemine karşı 5,7:1 */
+  --desen-sahte: repeating-linear-gradient(135deg, var(--sahte-iz) 0 0.1875rem, var(--kagit-acik) 0.1875rem 0.375rem);
+  --desen-fark: repeating-linear-gradient(90deg, var(--gecersiz) 0 0.1875rem, transparent 0.1875rem 0.375rem);
+  --odak: var(--lacivert);
+  --odak-kalinlik: 0.1875rem;
+  --odak-ofset: 0.25rem;
+  --perde: rgb(14 34 48 / 0.62);
+  --cizgi: 2px;
+  --kenar: var(--lacivert);
+  --gizli-boy: 1px;
+
+  /* Boşluk */
+  --b-0: 0.125rem;
+  --b-1: 0.25rem;
+  --b-2: 0.375rem;
+  --b-3: 0.5rem;
+  --b-4: 0.75rem;
+  --b-5: 1rem;
+  --dokunma: 2.75rem; /* 44 px */
+  --dugme-boy: 3rem;
+  --dugme-taban: 7rem;
+  --serit-satir: 0.875rem;
+  --serit-yukseklik: calc(var(--serit-satir) * 3 + var(--b-0) * 2);
+  --serit-tutamak-boy: calc(var(--serit-yukseklik) + var(--b-3));
+  --serit-tutamak-en: 0.625rem;
+  --serit-pencere-pay: 14%;
+  --serit-metin-en: 6rem; /* satır sonundaki "0,30 sn erken" yazısının yeri */
+  --sayi-serit-metin-oran: 0.55; /* satır sonu yazısı şeridin en çok bu kadarını alır, fazlası alt satıra sarar */
+  --isaret-boy: 0.8125rem;
+  --isaret-cizgi: 0.1875rem;
+  --isaret-tasma: -15%;
+  --isaret-uzun: 130%;
+  --isaret-aci: 45deg;
+  --isaret-aci-ters: -45deg;
+  --fark-boy: 0.375rem;
+  --fark-en-az: 0.5rem;
+  --panel-en: min(28vw, 22rem);
+  /* Yatayda panel en az bir film şeridi kadar yer tutar: kare, şerit dolgusu ve panel dolgusu. */
+  --panel-en-az: calc(var(--dokunma) + var(--b-1) * 2 + var(--b-2) * 2);
+  --sahne-pay: 70dvh;
+  --sahne-pay-yedek: 70vh;
+  --ust-ad-taban: 4rem;
+  --ust-yazi-taban: 7rem; /* başlık yazısı bundan dar kalırsa Ayarlar düğmesi alt satıra iner */
+  --nokta: 0.75rem;
+  --yuva: 1.375rem;
+  --yildiz: 0.625rem;
+  --yildiz-buyuk: 1rem; /* sonuç satırındaki yıldız */
+  --yildiz-bos: 0.25rem; /* kazanılmamış yıldızın yerindeki nokta */
+  /* Nokta, yıldızla aynı yeri tutar. Sıra yıldız kazanılınca kaymaz. */
+  --yildiz-bos-pay: calc((var(--yildiz) - var(--yildiz-bos)) / 2);
+  --yildiz-buyuk-bos-pay: calc((var(--yildiz-buyuk) - var(--yildiz-bos)) / 2);
+  --serit-tepe-en: 0.1875rem; /* pencerenin tepe anını gösteren çizgi */
+  --ipucu-cubuk-en: 0.3125rem; /* bırakma ipucundaki duraklama çubuğu */
+  --ipucu-cubuk-boy: 1.25rem;
+  --sekil-yildiz: polygon(50% 0, 63% 37%, 100% 37%, 70% 59%, 81% 100%, 50% 75%, 19% 100%, 30% 59%, 0 37%, 37% 37%);
+  --anahtar-en: 6.75rem;
+  --anahtar-top: 1.5rem;
+  --pencere-en: 26rem;
+  --pencere-kenar: 2rem;
+  --film-ok-en: 1.25rem;
+  --alan-payi: 1.5rem; /* parmak alanın bu kadar dışına çıkarsa bırakılmış sayılır */
+  --son-foto-en: 12rem;
+
+  /* Bildirimin panelde açtığı yer. ana.js bildirim görünürken günceller. Sahne bu yüzden küçülmez, sayfa uzar. */
+  --bildirim-pay: 0px;
+
+  /* Kartpostal kartı. --kart-ust ve --kart-boy değerlerini ana.js sahne ölçüsünden günceller. */
+  --kart-ust: 4rem;
+  --kart-boy: 50dvh;
+  --kart-en-az: 9.5rem;
+  --kart-en-oran: 78%;
+  --kart-en-cok: 26rem;
+  --kart-yazi-pay: 4.25rem;
+  --kart-egim: -2deg;
+  --kart-giris-egim: -7deg;
+  --kart-giris-kayma: -60%;
+  --foto-oran: 6 / 5;
+  --foto-en-boy: 1.2;
+  --baski-filtre: brightness(1.9) saturate(0.1) contrast(0.55);
+  --baski-soluk: 0.25;
+  --nabiz-soluk: 0.25;
+
+  /* Dil seçici. kabuk/dil-secici.css bu tokenları okur. */
+  --liste-boy: 15rem;
+  --simge: 1.25rem;
+  --ds-yazi-ailesi: var(--yazi-ailesi);
+  --ds-yazi: var(--yazi-govde);
+  --ds-agirlik: var(--agirlik-govde);
+  --ds-agirlik-secili: var(--agirlik-kalin);
+  --ds-metin: var(--metin);
+  --ds-metin-soluk: var(--metin-ikincil);
+  --ds-yuzey: var(--dugme-ikincil);
+  --ds-yuzey-ustu: var(--dugme-ikincil-uzeri);
+  --ds-yuzey-basili: var(--dugme-ikincil-basili);
+  --ds-golge: var(--golge-pencere);
+  --ds-kose: var(--kose-2);
+  --ds-bosluk: var(--b-4);
+  --ds-bosluk-kucuk: var(--b-2);
+  --ds-hedef: var(--dokunma);
+  --ds-simge: var(--simge);
+  --ds-cizgi: var(--cizgi);
+  --ds-panel-en: min(20rem, 100%);
+  --ds-panel-boy: var(--liste-boy);
+  --ds-katman: var(--kat-ust);
+  --ds-sure: var(--sure-hizli);
+  --ds-sure-azaltilmis: var(--sure-az);
+  --ds-egri: var(--egri);
+  --ds-odak-kalinlik: var(--odak-kalinlik);
+  --ds-odak-aralik: var(--odak-ofset);
+
+  /* Katman sırası */
+  --kat-kart: 2;
+  --kat-ust: 3;
+
+  /* Köşe */
+  --kose-0: 0;
+  --kose-1: 0.375rem;
+  --kose-2: 0.75rem;
+  --kose-3: 1.125rem;
+  --kose-tam: 999px;
+
+  /* Gölge */
+  --golge-kart: 0 2px 0 var(--kagit-golge), 0 18px 40px rgb(8 27 40 / 0.45);
+  --golge-pencere: 0 24px 60px rgb(8 27 40 / 0.5);
+
+  /* Hareket */
+  --egri: cubic-bezier(.65, 0, .35, 1);
+  --sure-hizli: 120ms;
+  --sure: 240ms;
+  --sure-baski: 900ms;
+  --sure-belirme: 1400ms;
+  --sure-nabiz: 1200ms;
+  --sure-flas: 200ms;
+  --sure-pop: 260ms;
+  --gecikme: 0ms;
+  --sure-az: 0.01ms; /* az hareket tercihinde geçiş süresi */
+  --sure-cokme: 150ms; /* sıçramadan önceki hazırlık çökmesi */
+  --sure-flas-omur: 1500ms;
+  --sure-sonuc-gecikme: 1000ms; /* kayıpta sahne bu kadar süre açık kalır */
+  --sure-karar-koruma: 600ms; /* karar düğmeleri art arda dokunuşa karşı bu süre kapalıdır */
+  --sure-marti-tur: 3900ms; /* karar ekranında örnek martının bir turu */
+  --sure-marti-bekleme: 500ms;
+  --sure-indirme: 4000ms; /* indirilen görselin adresi bu süre sonra bırakılır */
+  --sayi-sikisik-oran: 0.45; /* başlık ve şerit sahnenin bu kadarını aşarsa akışa iner */
+  --sayi-durum-satir: 2; /* yatayda durum başlığına ayrılan satır sayısı */
+
+  /* Canvas sahnesi. cizim.js bu değerleri okur. */
+  --c-gok-ust: #75cece;
+  --c-gok-orta: #caebe1;
+  --c-gok-alt: #fff2cb;
+  --c-gunes: #ffe198;
+  --c-bulut: #fffbec;
+  --c-kus: #366678;
+  --c-tepe: #9bc4b5;
+  --c-ev-1: #77aaa5;
+  --c-ev-2: #77b6b2;
+  --c-ev-3: #89b9ac;
+  --c-ev-4: #629fa0;
+  --c-pencere: #dce9c8;
+  --c-kule: #e7bd8a;
+  --c-kule-sacak: #a37765;
+  --c-kule-ust: #f5d090;
+  --c-kule-cati: #315664;
+  --c-kule-pencere: #57757b;
+  --c-kopru: #45818a;
+  --c-kopru-ince: #5f9e9e;
+  --c-su: #4aaab2;
+  --c-su-koyu: #3c96a0;
+  --c-su-isik: #d9f5e6;
+  --c-vapur-govde: #244658;
+  --c-vapur-baca: #e3674a;
+  --c-vapur-cam: #47707f;
+  --c-vapur-su: #d8ece3;
+  --c-iskele: #ecd5a7;
+  --c-iskele-kenar: #b29172;
+  --c-iskele-cizgi: #c8a77e;
+  --c-golge: #88674c;
+  --c-kontur: #172e3e;
+  --c-krem: #fff6dc;
+  --c-kagit: #f4eedc;
+  --c-beyaz: #ffffff;
+  --c-mercan: #e25337;
+  --c-mercan-cizgi: #d54335;
+  --c-mercan-koyu: #a23528;
+  --c-sari: #ffc452;
+  --c-sari-isik: #fffdd9;
+  --c-sicak: #ffe994;
+  --c-kacti: #f74836;
+  --c-gecerli: #16534e;
+  --c-yildiz: #fff6ae;
+  --c-yildiz-kenar: #ac682e;
+  --c-hiz: #fffee1;
+  --c-yanak: #ee7869;
+  --c-kedi: #ffab4d;
+  --c-kedi-kulak: #ed7256;
+  --c-kedi-cizgi: #d56830;
+  --c-tavsan-kulak: #f7b0a2;
+  --c-tavsan-yelek: #ef7257;
+  --c-tavsan-burun: #a55250;
+  --c-kurbaga: #65c893;
+  --c-kurbaga-karin: #e2f0a7;
+  --c-kurbaga-yanak: #f59988;
+  --c-kurbaga-agiz: #ab534e;
+  --c-marti-kanat: #b8d5db;
+  --c-sepet: #bd753b;
+  --c-sepet-cizgi: #794122;
+  --c-sepet-bant: #edaf60;
+  --c-sepet-agiz: #f2b257;
+  --c-sepet-ic: #52302a;
+  --c-simit: #cc682a;
+  --c-simit-ic: #873518;
+  --c-susam: #ffe5a4;
+  --c-kaptan: #2c516c;
+  --c-sapka-sari: #ffd24b;
+  --c-sapka-sari-kenar: #f1b32a;
+  --c-balik: #51c6c3;
+}

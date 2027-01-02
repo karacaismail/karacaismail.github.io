@@ -1,0 +1,21 @@
+/* paket/metin-uret.py ile üretilir. Kaynak: paket/metinler.json */
+"yeniden_dene" = "Reintentar";
+"hata_baslik" = "El juego no se abrió";
+"hata_govde" = "Algo salió mal. Toque Recargar para abrir el juego otra vez.";
+"yeniden_yukle" = "Recargar";
+"kapi_baslik" = "Para adultos";
+"kapi_govde" = "Este enlace se abre fuera del juego. Para continuar, responda a la pregunta.";
+"kapi_magaza" = "Este paso abre la zona de compra del juego completo. Para continuar, responda a la pregunta.";
+"kapi_satin_al" = "Este paso compra el juego completo en la tienda. Para continuar, responda a la pregunta.";
+"kapi_geri_yukle" = "Este paso busca una compra anterior en la tienda. Para continuar, responda a la pregunta.";
+"kapi_soru" = "¿Cuánto es %1$d por %2$d?";
+"kapi_ipucu" = "Respuesta";
+"kapi_yanlis" = "La respuesta no es correcta. Responda a la nueva pregunta. Intentos restantes: %1$d";
+"kapi_bos" = "El campo de respuesta está vacío. Escriba su respuesta.";
+"kapi_bekle_baslik" = "Espere un momento";
+"kapi_bekle" = "Tres respuestas seguidas eran incorrectas. Podrá abrir otra pregunta cuando termine el tiempo. Segundos restantes: %1$d";
+"kapi_bekle_bitti" = "El tiempo ha terminado. Ya puede abrir otra pregunta.";
+"iptal" = "Cancelar";
+"devam" = "Continuar";
+"tamam" = "Aceptar";
+"acilamadi" = "Este dispositivo no puede abrir el enlace.";

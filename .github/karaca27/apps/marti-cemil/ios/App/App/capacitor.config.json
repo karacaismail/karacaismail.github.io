@@ -1,0 +1,1 @@
+{"appId": "io.github.karacaismail.marticemil", "appName": "Mart\u0131 Cemil", "webDir": "www", "server": {"allowNavigation": []}, "android": {"allowMixedContent": false, "backgroundColor": "#110e17"}, "ios": {"backgroundColor": "#110e17"}, "plugins": {"SystemBars": {"insetsHandling": "css"}}, "packageClassList": ["AppPlugin", "HapticsPlugin", "SharePlugin"]}

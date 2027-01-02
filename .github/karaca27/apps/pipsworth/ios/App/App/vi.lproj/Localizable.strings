@@ -1,0 +1,21 @@
+/* paket/metin-uret.py ile üretilir. Kaynak: paket/metinler.json */
+"yeniden_dene" = "Thử lại";
+"hata_baslik" = "Trò chơi không mở được";
+"hata_govde" = "Đã có lỗi xảy ra. Chạm Tải lại để mở lại trò chơi.";
+"yeniden_yukle" = "Tải lại";
+"kapi_baslik" = "Dành cho người lớn";
+"kapi_govde" = "Liên kết này mở bên ngoài trò chơi. Để tiếp tục, hãy trả lời câu hỏi.";
+"kapi_magaza" = "Bước này mở phần mua trò chơi đầy đủ. Để tiếp tục, hãy trả lời câu hỏi.";
+"kapi_satin_al" = "Bước này mua trò chơi đầy đủ từ cửa hàng. Để tiếp tục, hãy trả lời câu hỏi.";
+"kapi_geri_yukle" = "Bước này tìm giao dịch mua trước đây trong cửa hàng. Để tiếp tục, hãy trả lời câu hỏi.";
+"kapi_soru" = "%1$d nhân %2$d bằng bao nhiêu?";
+"kapi_ipucu" = "Đáp án";
+"kapi_yanlis" = "Câu trả lời chưa đúng. Hãy trả lời câu hỏi mới. Số lần thử còn lại: %1$d";
+"kapi_bos" = "Ô đáp án đang trống. Hãy nhập đáp án của bạn.";
+"kapi_bekle_baslik" = "Vui lòng đợi";
+"kapi_bekle" = "Ba câu trả lời liên tiếp đều sai. Bạn có thể mở câu hỏi mới khi hết thời gian. Số giây còn lại: %1$d";
+"kapi_bekle_bitti" = "Đã hết thời gian. Bây giờ bạn có thể mở câu hỏi mới.";
+"iptal" = "Hủy";
+"devam" = "Tiếp tục";
+"tamam" = "OK";
+"acilamadi" = "Thiết bị này không mở được liên kết.";

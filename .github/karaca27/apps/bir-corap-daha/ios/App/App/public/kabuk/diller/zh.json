@@ -1,0 +1,21 @@
+{
+  "kabuk.dil.etiket": "语言",
+  "kabuk.dil.sec": "选择语言",
+  "kabuk.cikis.soru": "要退出游戏吗？",
+  "kabuk.cikis.evet": "退出",
+  "kabuk.cikis.hayir": "留下",
+  "kabuk.guncelleme.hazir": "新版本已就绪。",
+  "kabuk.guncelleme.yenile": "刷新",
+  "kabuk.cevrimdisi": "当前离线。游戏仍可正常运行。",
+  "kabuk.paylas": "分享",
+  "kabuk.kopyalandi": "已复制到剪贴板。",
+  "kabuk.duraklatildi": "游戏已暂停。",
+  "kabuk.geri": "返回游戏",
+  "kabuk.gizlilik.baslik": "隐私",
+  "kabuk.gizlilik.ozet": "本游戏不收集您的任何数据。",
+  "kabuk.gizlilik.kayit": "您的进度只保存在本设备上。",
+  "kabuk.gizlilik.ag": "游戏不会通过互联网发送数据。",
+  "kabuk.gizlilik.reklam": "游戏没有广告、跟踪和统计分析。",
+  "kabuk.gizlilik.silme": "如需删除进度，请卸载应用或清除网站数据。",
+  "kabuk.gizlilik.iletisim": "如有疑问，请联系我们：{adres}"
+}

@@ -1,0 +1,21 @@
+{
+  "kabuk.dil.etiket": "언어",
+  "kabuk.dil.sec": "언어 선택",
+  "kabuk.cikis.soru": "게임을 종료할까요?",
+  "kabuk.cikis.evet": "종료",
+  "kabuk.cikis.hayir": "계속하기",
+  "kabuk.guncelleme.hazir": "새 버전이 준비되었습니다.",
+  "kabuk.guncelleme.yenile": "새로 고침",
+  "kabuk.cevrimdisi": "오프라인입니다. 게임은 그대로 작동합니다.",
+  "kabuk.paylas": "공유",
+  "kabuk.kopyalandi": "클립보드에 복사했습니다.",
+  "kabuk.duraklatildi": "게임이 일시 중지되었습니다.",
+  "kabuk.geri": "게임으로 돌아가기",
+  "kabuk.gizlilik.baslik": "개인정보 보호",
+  "kabuk.gizlilik.ozet": "이 게임은 데이터를 수집하지 않습니다.",
+  "kabuk.gizlilik.kayit": "진행 상황은 이 기기에만 저장됩니다.",
+  "kabuk.gizlilik.ag": "게임은 인터넷으로 데이터를 보내지 않습니다.",
+  "kabuk.gizlilik.reklam": "광고, 추적, 분석이 없습니다.",
+  "kabuk.gizlilik.silme": "진행 상황을 지우려면 앱 또는 사이트 데이터를 삭제하세요.",
+  "kabuk.gizlilik.iletisim": "문의: {adres}"
+}

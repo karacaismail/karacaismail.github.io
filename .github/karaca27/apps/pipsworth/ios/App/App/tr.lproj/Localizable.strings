@@ -1,0 +1,21 @@
+/* paket/metin-uret.py ile üretilir. Kaynak: paket/metinler.json */
+"yeniden_dene" = "Yeniden deneyin";
+"hata_baslik" = "Oyun açılamadı";
+"hata_govde" = "Bir sorun oldu. Oyunu yeniden açmak için Yeniden yükleyin düğmesine basın.";
+"yeniden_yukle" = "Yeniden yükleyin";
+"kapi_baslik" = "Yetişkinler için";
+"kapi_govde" = "Bu bağlantı oyunun dışında açılır. Devam etmek için soruyu yanıtlayın.";
+"kapi_magaza" = "Bu adım tam oyunun satın alma alanını açar. Devam etmek için soruyu yanıtlayın.";
+"kapi_satin_al" = "Bu adım mağazadan tam oyunu satın alır. Devam etmek için soruyu yanıtlayın.";
+"kapi_geri_yukle" = "Bu adım mağazada önceki satın almayı arar. Devam etmek için soruyu yanıtlayın.";
+"kapi_soru" = "%1$d çarpı %2$d kaç eder?";
+"kapi_ipucu" = "Yanıt";
+"kapi_yanlis" = "Yanıt doğru değil. Yeni soruyu yanıtlayın. Kalan deneme: %1$d";
+"kapi_bos" = "Yanıt alanı boş. Yanıtınızı yazın.";
+"kapi_bekle_baslik" = "Biraz bekleyin";
+"kapi_bekle" = "Art arda üç yanıt yanlıştı. Süre dolunca yeni bir soru açabilirsiniz. Kalan süre (saniye): %1$d";
+"kapi_bekle_bitti" = "Süre doldu. Şimdi yeni bir soru açabilirsiniz.";
+"iptal" = "Vazgeçin";
+"devam" = "Devam edin";
+"tamam" = "Tamam";
+"acilamadi" = "Bu cihaz bağlantıyı açamıyor.";

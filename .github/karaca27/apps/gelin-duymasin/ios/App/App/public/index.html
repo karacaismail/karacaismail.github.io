@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="tr" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Gelin Duymasın</title>
+    <meta name="description" content="Fısıltıyı salonda yayın. Gelin duymasın." />
+    <meta name="theme-color" content="#fff6ea" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Gelin Duymasın" />
+    <meta property="og:description" content="Fısıltıyı salonda yayın. Gelin duymasın." />
+    <meta property="og:image" content="simgeler/og.png" />
+    <meta property="og:image:alt" content="Gelin Duymasın" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="simgeler/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="simgeler/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="simgeler/apple-touch-icon.png" />
+    <link rel="preload" href="fonts/outfit.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="stylesheet" href="./css/tokenlar.css" />
+    <link rel="stylesheet" href="./kabuk/guvenli-alan.css" />
+    <link rel="stylesheet" href="./kabuk/dil-secici.css" />
+    <link rel="stylesheet" href="./css/salon.css" />
+  <link rel="stylesheet" href="/games/gelisim/link.css"><script data-kg="gelin-duymasin" src="/games/gelisim/core.js"></script></head>
+  <body>
+    <main class="uygulama" id="uygulama" data-durum="plan">
+      <header class="ust">
+        <h1 class="salon-baslik">
+          <button id="btn-salonlar" type="button" class="dugme dugme-salon" aria-haspopup="dialog" aria-controls="panel">
+            <span id="salon-adi" class="dugme-metin"></span>
+            <svg class="simge" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path class="simge-cizgi" d="M3 5H17M3 10H17M3 15H17" /></svg>
+          </button>
+        </h1>
+        <div id="haklar" class="haklar" role="img"></div>
+      </header>
+
+      <section class="salon-alan" id="salon-alan" dir="ltr" data-dil-ozellik="aria-label:oyunAlani">
+        <div id="salon" class="salon" role="group" data-dil-ozellik="aria-label:salonEtiketi"></div>
+      </section>
+
+      <footer class="alt">
+        <div class="bilgi">
+          <p id="durum" class="durum-satir"></p>
+          <p id="hedef" class="hedef-satir"><span id="hedef-yildiz" class="yildizlar"></span><span id="hedef-metin"></span></p>
+        </div>
+        <div class="dugmeler" id="dugmeler">
+          <button id="btn-fisilda" type="button" class="dugme dugme-birincil" data-kip="plan">
+            <span class="dugme-metin" data-dil="fisilda"></span>
+          </button>
+          <button id="btn-cevir" type="button" class="dugme" data-kip="plan">
+            <span class="dugme-metin" data-dil="cevir"></span>
+          </button>
+          <button id="btn-yeniden" type="button" class="dugme" data-kip="sonuc" data-dil-ozellik="aria-label:yenidenEtiketi" hidden>
+            <span class="dugme-metin" data-dil="yeniden"></span>
+          </button>
+          <button id="btn-sonraki" type="button" class="dugme dugme-birincil" data-kip="sonuc" hidden>
+            <span class="dugme-metin"></span>
+          </button>
+          <button id="btn-geri" type="button" class="dugme">
+            <span class="dugme-metin" data-dil="geriAl"></span>
+          </button>
+        </div>
+        <ol id="zincir-listesi" class="ekran-okuyucu" data-dil-ozellik="aria-label:zincirListesi"></ol>
+        <ul id="uc-listesi" class="ekran-okuyucu" data-dil-ozellik="aria-label:ucListesi"></ul>
+      </footer>
+
+      <div id="canli" class="ekran-okuyucu" role="status" aria-live="polite"></div>
+    </main>
+
+    <div id="panel" class="panel" role="dialog" aria-modal="true" aria-labelledby="panel-baslik" inert>
+      <div class="panel-kutu" id="panel-kutu">
+        <div class="panel-ust">
+          <h2 id="panel-baslik" class="panel-baslik" data-dil="salonlar"></h2>
+          <button id="btn-kapat" type="button" class="dugme">
+            <span class="dugme-metin" data-dil="kapat"></span>
+          </button>
+        </div>
+        <p id="panel-toplam" class="panel-toplam"></p>
+        <button id="btn-eksik" type="button" class="dugme dugme-birincil">
+          <span class="dugme-metin"></span>
+        </button>
+        <ol id="salon-listesi" class="salon-listesi"></ol>
+        <h3 class="panel-alt-baslik" data-dil="ayarlar"></h3>
+        <div class="ayarlar">
+          <button id="btn-ses" type="button" class="dugme" role="switch" aria-checked="true">
+            <span class="dugme-metin"></span>
+          </button>
+          <button id="btn-titresim" type="button" class="dugme" role="switch" aria-checked="true">
+            <span class="dugme-metin"></span>
+          </button>
+          <div id="dil-yeri" class="dil-yeri"></div>
+          <button id="btn-paylas" type="button" class="dugme">
+            <span class="dugme-metin" data-dil="kabuk.paylas"></span>
+          </button>
+          <a id="baglanti-gizlilik" class="dugme baglanti" href="gizlilik.html">
+            <span class="dugme-metin" data-dil="kabuk.gizlilik.baslik"></span>
+          </a>
+        </div>
+        <p id="panel-durum" class="panel-durum" role="status" aria-live="polite"></p>
+        <button id="btn-guncelle" type="button" class="dugme dugme-birincil" hidden>
+          <span class="dugme-metin"></span>
+        </button>
+      </div>
+    </div>
+
+    <div id="cikis" class="panel panel-onay" role="alertdialog" aria-modal="true" aria-labelledby="cikis-soru" inert>
+      <div class="panel-kutu">
+        <h2 id="cikis-soru" class="panel-baslik" data-dil="kabuk.cikis.soru"></h2>
+        <div class="ayarlar">
+          <button id="btn-cikis-hayir" type="button" class="dugme dugme-birincil">
+            <span class="dugme-metin" data-dil="kabuk.cikis.hayir"></span>
+          </button>
+          <button id="btn-cikis-evet" type="button" class="dugme">
+            <span class="dugme-metin" data-dil="kabuk.cikis.evet"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./js/ana.js"></script>
+  </body>
+</html>

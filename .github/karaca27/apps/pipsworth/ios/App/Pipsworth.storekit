@@ -1,0 +1,43 @@
+{
+  "identifier" : "7A52D0B1",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "3.99",
+      "familyShareable" : false,
+      "internalID" : "1F6C9E24",
+      "localizations" : [
+        {
+          "description" : "All 20 opponents. One purchase.",
+          "displayName" : "Full game",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "20 rakibin hepsi. Tek satın alma.",
+          "displayName" : "Tam oyun",
+          "locale" : "tr"
+        }
+      ],
+      "productID" : "com.titanlar.pipsworth.tamoyun",
+      "referenceName" : "Tam oyun",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

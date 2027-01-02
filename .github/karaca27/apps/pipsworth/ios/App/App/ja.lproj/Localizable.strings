@@ -1,0 +1,21 @@
+/* paket/metin-uret.py ile üretilir. Kaynak: paket/metinler.json */
+"yeniden_dene" = "もう一度試す";
+"hata_baslik" = "ゲームを開けませんでした";
+"hata_govde" = "問題が起きました。「再読み込み」をタップするとゲームをもう一度開きます。";
+"yeniden_yukle" = "再読み込み";
+"kapi_baslik" = "保護者の方へ";
+"kapi_govde" = "このリンクはゲームの外で開きます。続けるには、質問に答えてください。";
+"kapi_magaza" = "フル版の購入エリアを開きます。続けるには、質問に答えてください。";
+"kapi_satin_al" = "ストアでフル版を購入します。続けるには、質問に答えてください。";
+"kapi_geri_yukle" = "ストアで以前の購入を探します。続けるには、質問に答えてください。";
+"kapi_soru" = "%1$d かける %2$d はいくつですか。";
+"kapi_ipucu" = "答え";
+"kapi_yanlis" = "答えが正しくありません。新しい質問に答えてください。残り回数: %1$d";
+"kapi_bos" = "答えの欄が空です。答えを入力してください。";
+"kapi_bekle_baslik" = "しばらくお待ちください";
+"kapi_bekle" = "3回続けて答えが間違っていました。時間が過ぎると、新しい質問を開けます。残り秒数: %1$d";
+"kapi_bekle_bitti" = "時間になりました。新しい質問を開けます。";
+"iptal" = "キャンセル";
+"devam" = "続ける";
+"tamam" = "OK";
+"acilamadi" = "この端末ではリンクを開けません。";

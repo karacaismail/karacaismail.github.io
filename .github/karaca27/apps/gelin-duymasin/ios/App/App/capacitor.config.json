@@ -1,0 +1,1 @@
+{"appId": "com.karacagames.gelinduymasin", "appName": "Gelin Duymas\u0131n", "webDir": "www", "server": {"allowNavigation": []}, "android": {"allowMixedContent": false, "backgroundColor": "#fff6ea"}, "ios": {"backgroundColor": "#fff6ea"}, "plugins": {"SystemBars": {"insetsHandling": "css"}}, "packageClassList": ["AppPlugin", "HapticsPlugin", "SharePlugin"]}

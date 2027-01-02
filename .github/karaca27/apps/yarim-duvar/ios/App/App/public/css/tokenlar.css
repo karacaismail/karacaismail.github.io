@@ -1,0 +1,173 @@
+/* Yarım Duvar merkezi tokenları. Bileşenler değer yazmaz, buradan okur. */
+@font-face {
+  font-family: 'Outfit';
+  src: url('../fonts/outfit.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Kimlik: gece mavisi şantiye, krem pafta kâğıdı, pişmiş tuğla, ıslak harç. */
+  --c-gece: #171d2b;
+  --c-gece-akis: #1f2a40;
+  --c-yuzey: #242d41;
+  --c-yuzey-2: #323e58;
+  --c-yuzey-3: #42506f;
+  --c-kagit: #f1e8d5;
+  --c-kagit-nokta: #bfb092;
+  --c-murekkep: #171d2b;
+  --c-tugla: #c4552d;
+  --c-tugla-koyu: #8c3517;
+  --c-derz: #e6b894;
+  --c-yarim: #a2451f;
+  --c-islak: #14708a;
+  --c-islak-acik: #8fd3e4;
+  --c-tehlike: #d3213b;
+  --c-tas: #59627a;
+  --c-tas-acik: #8891a8;
+  --c-iz: #3c4660;
+  --c-metin: #f6f0e3;
+  --c-metin-soluk: #b9c2d4;
+  --c-vurgu: #f3b53f;
+  --c-vurgu-koyu: #d99a1c;
+  --c-vurgu-metin: #171d2b;
+  --c-basari: #7fd6a0;
+  --c-beyaz: #ffffff;
+  --c-golge: #05080f;
+
+  --zemin: var(--c-gece);
+  --zemin-akis: var(--c-gece-akis);
+  --perde: rgb(5 8 15 / 0.62);
+  --kapali-saydamlik: 0.55;
+
+  /* Yazı */
+  --yazi-ailesi: 'Outfit', system-ui, sans-serif;
+  --yazi-kucuk: 0.875rem;
+  --yazi-govde: 1rem;
+  --yazi-orta: 1.125rem;
+  --yazi-buyuk: 1.375rem;
+  --yazi-dev: 1.75rem;
+  --yazi-etiket: 1rem;
+  --agirlik-govde: 400;
+  --agirlik-orta: 600;
+  --agirlik-kalin: 750;
+  --agirlik-etiket: 750;
+  --satir: 1.35;
+  --satir-sik: 1.15;
+
+  /* Boşluk ve ölçü. Piksel: metin büyüyünce süs boşluğu büyümez. */
+  --b-1: 4px;
+  --b-2: 8px;
+  --b-3: 12px;
+  --b-4: 16px;
+  --b-5: 24px;
+  --hedef: 44px;
+  --tut-yukseklik: 64px;
+  --tut-yukseklik-siki: 56px;
+  --rem: 1rem;
+  --tut-en-az: 7.5rem;
+  /* Tahtanın en küçük kutusu: 8 px hücre ve çerçeve payı. Dikey ekranda 32, yatay ekranda 24 hücre yüksektir. */
+  --tahta-en-az-dik: 270px;
+  --tahta-en-az-yatay: 206px;
+  /* Yatay ekran: tahta yüksekliğin izin verdiği genişliği alır (32 / 24 oranı), yan sütunlar kalanı paylaşır. */
+  --tahta-oran-yatay: 1.3334;
+  /* Yan sütun en az en uzun kelime kadar geniştir. Geniş ekranda 11rem değerine kadar büyür. */
+  --yan-sutun-en-az: clamp(8rem, 14vw, 11rem);
+  --durum-satir-en-cok: 2;
+  --pencere-en: 30rem;
+  --simge: 24px;
+  --simge-kucuk: 18px;
+  --cubuk-yukseklik: 12px;
+  --hedef-isaret-en: 3px;
+  --pip-en: 14px;
+  --pip-boy: 10px;
+  --anahtar-en: 52px;
+  --anahtar-boy: 30px;
+  --anahtar-top: 22px;
+  --anahtar-kayma: 22px;
+  --izgara-hucre: 56px;
+  --izgara-en-az: 2.75rem;
+  --izgara-ara: 6px;
+  --baslik-en-az: 6rem;
+  --tugla-en: 12px;
+  --tugla-boy: 7px;
+  --tugla-buyuk-en: 48px;
+  --tugla-buyuk-boy: 26px;
+  --tut-yukseklik-yan: 96px;
+  --yuzde-en: 3.25rem;
+  --cubuk-en-az: 7rem;
+  --pip-ara: 3px;
+  --cizgi-ince: 1.5px;
+  --cizgi-kalin: 2px;
+  --gorunmez: 1px;
+  /* Tutma düğmesindeki üç kademe işareti. Dolu işaret sayısı tehlike kademesidir. */
+  --kademe-en: 14px;
+  --kademe-boy: 6px;
+  --kademe-alt: 2px;
+  /* Sonuçtaki puan dökümünün en çok eni: etiket ile sayı birbirinden kopmaz. */
+  --dokum-en: 17rem;
+
+  /* Köşe */
+  --kose-1: 6px;
+  --kose-2: 12px;
+  --kose-3: 20px;
+  --kose-tam: 999px;
+
+  /* Gölge */
+  --golge-1: 0 2px 6px rgb(5 8 15 / 0.35);
+  --golge-2: 0 12px 32px rgb(5 8 15 / 0.5);
+  --golge-bas: 0 1px 2px rgb(5 8 15 / 0.4);
+
+  /* Odak: çevreyi sarmayan kalın alt çizgi ve tahta altındaki düz çubuk. */
+  --odak-kalinlik: 3px;
+  --odak-ofset: 4px;
+  --odak-cubuk: 5px;
+  --odak-cubuk-renk: var(--c-metin);
+
+  /* Hareket */
+  --egri: cubic-bezier(.65, 0, .35, 1);
+  --sure-hizli: 120ms;
+  --sure-orta: 220ms;
+  --sure-yavas: 420ms;
+  --sure-az: 10ms;
+  --sure-dolgu: 520ms;
+  --sure-dolgu-yayilma: 380ms;
+  --sure-yazi: 1100ms;
+  --sure-sarsinti: 280ms;
+  --sure-parcacik: 700ms;
+  --sure-ipucu: 2400ms;
+  --sure-nabiz: 1400ms;
+  /* Sonuç rozetleri sırayla düşer. Gecikme bilinçlidir: kaç tuğla alındığı sayılarak görülür. */
+  --gecikme-tugla-2: 220ms;
+  --gecikme-tugla-3: 420ms;
+  --sure-koruma: 450ms;
+  --sure-iz: 260ms;
+  --nabiz-saydamlik: 0.55;
+
+  /* Dil seçici (kabuk/dil-secici.css) bu tokenları okur. Değerler oyunun kendi tokenlarına bağlanır. */
+  --ds-yazi-ailesi: var(--yazi-ailesi);
+  --ds-yazi: var(--yazi-govde);
+  --ds-agirlik: var(--agirlik-govde);
+  --ds-agirlik-secili: var(--agirlik-kalin);
+  --ds-metin: var(--c-metin);
+  --ds-metin-soluk: var(--c-metin-soluk);
+  --ds-yuzey: var(--c-yuzey-2);
+  --ds-yuzey-ustu: var(--c-yuzey-3);
+  --ds-yuzey-basili: var(--c-iz);
+  --ds-golge: var(--golge-2);
+  --ds-kose: var(--kose-2);
+  --ds-bosluk: var(--b-3);
+  --ds-bosluk-kucuk: var(--b-1);
+  --ds-hedef: var(--hedef);
+  --ds-simge: var(--simge);
+  --ds-cizgi: var(--cizgi-kalin);
+  --ds-panel-en: min(20rem, 100%);
+  --ds-panel-boy: 16rem;
+  --ds-katman: 5;
+  --ds-sure: var(--sure-hizli);
+  --ds-sure-azaltilmis: var(--sure-az);
+  --ds-egri: var(--egri);
+  --ds-odak-kalinlik: var(--odak-kalinlik);
+  --ds-odak-aralik: var(--odak-ofset);
+}

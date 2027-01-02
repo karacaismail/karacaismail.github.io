@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="tr" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Pota · Simya ve Sinerji Oyunu</title>
+    <meta name="description" content="Öz taşlarını potaya bırakın, duvar mühürlerinden sektirin ve eş taşları birleştirin." />
+    <meta name="theme-color" content="#110e17">
+    <meta name="color-scheme" content="dark">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Pota">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Pota · Simya ve Sinerji Oyunu">
+    <meta property="og:description" content="Öz taşlarını potaya bırakın, duvar mühürlerinden sektirin ve eş taşları birleştirin.">
+    <meta property="og:image" content="simgeler/paylasim.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="simgeler/favicon.ico" sizes="48x48">
+    <link rel="icon" href="simgeler/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="simgeler/apple-touch-icon.png">
+    <link rel="preload" href="fonts/outfit.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="./css/tokenlar.css" />
+    <link rel="stylesheet" href="./kabuk/guvenli-alan.css" />
+    <link rel="stylesheet" href="./kabuk/dil-secici.css" />
+    <link rel="stylesheet" href="./css/sahne.css" />
+  <link rel="stylesheet" href="/games/gelisim/link.css"><script data-kg="pota" src="/games/gelisim/core.js"></script></head>
+  <body>
+    <!-- Görünen metinler diller/ altındadır. data-dil içerik, data-dil-ozellik erişilebilir ad anahtarıdır. -->
+    <main class="uygulama" data-durum="oyun">
+      <header class="ust-serit" data-dil-ozellik="aria-label:aria.ustSerit">
+        <div class="dalga-kutu">
+          <span id="dalga-etiket" class="dalga-etiket" data-metin></span>
+          <span id="dalga-kip" class="dalga-kip" data-metin></span>
+        </div>
+        <div class="oz-sayac-grup">
+          <div class="oz-satir">
+            <span id="oz-deger" class="oz-deger" data-metin></span>
+            <span class="ust-sag-bilgi">
+              <span id="zincir-rozet" class="zincir-rozet" data-metin hidden></span>
+              <span id="atis-sayac" class="atis-sayac" data-metin></span>
+            </span>
+          </div>
+          <div class="ilerleme-iz" aria-hidden="true">
+            <div id="ilerleme-dolu" class="ilerleme-dolu"></div>
+          </div>
+        </div>
+      </header>
+
+      <section class="sahne-kapsayici" data-dil-ozellik="aria-label:aria.sahneBolge">
+        <canvas id="pota-sahne" tabindex="0" role="group" aria-label=""></canvas>
+        <p id="sahne-bildirim" class="sahne-bildirim" data-metin aria-hidden="true" hidden></p>
+        <div class="sahne-odak-cizgisi" aria-hidden="true"></div>
+        <p class="klavye-ipucu" data-metin data-dil="klavye.ipucu"></p>
+      </section>
+
+      <footer class="alt-bolge">
+        <section id="ogretici" class="ogretici" aria-labelledby="ogretici-etiket" hidden>
+          <div class="ogretici-govde">
+            <span id="ogretici-etiket" class="ogretici-etiket" data-metin></span>
+            <p id="ogretici-metin" class="ogretici-metin" data-metin role="status" aria-live="polite"></p>
+          </div>
+          <button id="btn-ipucu-gec" type="button" class="dugme">
+            <span class="dugme-metin" data-dil="dugme.ipucuGec"></span>
+          </button>
+        </section>
+
+        <section id="sinerji-panel" class="sinerji-panel" aria-labelledby="sinerji-baslik" hidden>
+          <div class="yildiz-ozet">
+            <p id="yildiz-baslik" class="yildiz-baslik" data-metin></p>
+            <ul id="yildiz-listesi" class="yildiz-listesi"></ul>
+          </div>
+          <h2 id="sinerji-baslik" class="panel-baslik" data-metin data-dil="secim.baslik"></h2>
+          <div id="sinerji-izgara" class="sinerji-izgara"></div>
+        </section>
+
+        <section id="kayip-serit" class="kayip-serit" aria-labelledby="kayip-baslik" hidden>
+          <div class="kayip-bilgi">
+            <h2 id="kayip-baslik" class="kayip-baslik" data-metin></h2>
+            <dl id="kosu-ozeti" class="kosu-ozeti" data-dil-ozellik="aria-label:ozet.baslik"></dl>
+            <p id="kayip-rekor" class="kayip-rekor" data-metin></p>
+            <p class="kayip-not" data-metin data-dil="ozet.bonusNotu"></p>
+            <p id="kayip-alt" class="kayip-alt" data-metin></p>
+          </div>
+          <div class="kayip-aksiyonlar">
+            <button id="btn-yeni-kosu" type="button" class="dugme dugme-birincil">
+              <span class="dugme-metin" data-dil="dugme.yeniKosu"></span>
+            </button>
+            <button id="btn-paylas" type="button" class="dugme">
+              <span class="dugme-metin" data-dil="dugme.paylas"></span>
+            </button>
+          </div>
+        </section>
+
+        <p id="eldeki-ipucu" class="eldeki-ipucu" data-metin></p>
+
+        <div class="alt-cubuk">
+          <div class="birincil-aksiyonlar">
+            <button id="btn-birak" type="button" class="dugme dugme-birincil">
+              <span class="dugme-metin"></span>
+            </button>
+            <button id="btn-sars" type="button" class="dugme">
+              <span class="dugme-metin"></span>
+            </button>
+          </div>
+          <div class="ayar-aksiyonlar">
+            <button id="btn-ayarlar" type="button" class="dugme" aria-haspopup="dialog">
+              <span class="dugme-metin" data-dil="dugme.ayarlar"></span>
+            </button>
+            <button id="btn-torba" type="button" class="dugme" aria-expanded="false" aria-controls="torba-cekmece">
+              <span class="dugme-metin"></span>
+            </button>
+          </div>
+        </div>
+
+        <section id="torba-cekmece" class="cekmeceler" tabindex="0" aria-labelledby="torba-baslik" hidden>
+          <div class="cekmece-ust">
+            <h2 id="torba-baslik" class="cekmece-baslik" data-metin data-dil="rehber.baslik"></h2>
+            <button id="btn-torba-kapat" type="button" class="dugme">
+              <span class="dugme-metin" data-dil="dugme.rehberKapat"></span>
+            </button>
+          </div>
+          <p id="torba-ozet" class="cekmece-ozet" data-metin></p>
+          <ul id="torba-listesi" class="tas-dizisi"></ul>
+          <p id="rehber-rekor" class="cekmece-ozet cekmece-ozet-ust" data-metin></p>
+          <p id="rehber-kivilcim" class="cekmece-ozet" data-metin></p>
+          <h3 class="rehber-altbaslik" data-metin data-dil="rehber.nasil.baslik"></h3>
+          <ul id="nasil-listesi" class="muhur-aciklama-listesi"></ul>
+          <button id="btn-ipucu-yeniden" type="button" class="dugme rehber-dugme">
+            <span class="dugme-metin" data-dil="dugme.ipucuYeniden"></span>
+          </button>
+          <h3 class="rehber-altbaslik" data-metin data-dil="rehber.yildiz.baslik"></h3>
+          <ul id="yildiz-rehberi" class="muhur-aciklama-listesi"></ul>
+          <h3 class="rehber-altbaslik" data-metin data-dil="rehber.havuz.baslik"></h3>
+          <ul id="kalici-havuz-listesi" class="muhur-aciklama-listesi"></ul>
+          <h3 class="rehber-altbaslik" data-metin data-dil="rehber.muhur.baslik"></h3>
+          <ul id="muhur-listesi" class="muhur-aciklama-listesi"></ul>
+          <h3 class="rehber-altbaslik" data-metin data-dil="rehber.element.baslik"></h3>
+          <ul id="element-rehberi" class="muhur-aciklama-listesi"></ul>
+          <h3 class="rehber-altbaslik" data-metin data-dil="rehber.kontrol.baslik"></h3>
+          <ul id="kontrol-listesi" class="muhur-aciklama-listesi"></ul>
+        </section>
+      </footer>
+
+      <div id="canli-bildirim" class="ekran-okuyucu" role="status" aria-live="polite"></div>
+    </main>
+
+    <dialog id="ayarlar" class="pencere" aria-labelledby="ayarlar-baslik">
+      <div class="pencere-govde">
+        <h2 id="ayarlar-baslik" class="cekmece-baslik" data-dil="ayarlar.baslik"></h2>
+        <div id="dil-yeri" class="pencere-dil"></div>
+        <div class="pencere-sira">
+          <button id="btn-ses" type="button" class="dugme" aria-pressed="true">
+            <span class="dugme-metin"></span>
+          </button>
+          <button id="btn-titresim" type="button" class="dugme" aria-pressed="true">
+            <span class="dugme-metin"></span>
+          </button>
+        </div>
+        <div id="guncelleme" class="pencere-sira" hidden>
+          <p class="pencere-not" data-dil="kabuk.guncelleme.hazir"></p>
+          <button id="btn-guncelle" type="button" class="dugme">
+            <span class="dugme-metin" data-dil="kabuk.guncelleme.yenile"></span>
+          </button>
+        </div>
+        <a id="gizlilik-baglanti" class="dugme" href="gizlilik.html">
+          <span class="dugme-metin" data-dil="kabuk.gizlilik.baslik"></span>
+        </a>
+        <button id="btn-ayarlar-kapat" type="button" class="dugme dugme-birincil">
+          <span class="dugme-metin" data-dil="kabuk.geri"></span>
+        </button>
+      </div>
+    </dialog>
+
+    <dialog id="cikis" class="pencere" aria-labelledby="cikis-soru">
+      <div class="pencere-govde">
+        <h2 id="cikis-soru" class="cekmece-baslik" data-dil="kabuk.cikis.soru"></h2>
+        <div class="pencere-sira">
+          <button id="btn-cikis-hayir" type="button" class="dugme dugme-birincil">
+            <span class="dugme-metin" data-dil="kabuk.cikis.hayir"></span>
+          </button>
+          <button id="btn-cikis-evet" type="button" class="dugme">
+            <span class="dugme-metin" data-dil="kabuk.cikis.evet"></span>
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="./js/ana.js"></script>
+  </body>
+</html>

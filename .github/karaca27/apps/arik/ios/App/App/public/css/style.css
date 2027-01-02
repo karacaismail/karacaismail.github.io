@@ -1,0 +1,257 @@
+@font-face {
+  font-family: Outfit;
+  src: url('../fonts/outfit.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --night: #111323;
+  --panel: #222538;
+  --text: #faf8ff;
+  --quiet: #cbc9db;
+  --line: #44445b;
+  --sky: #312139;
+  --horizon: #18263c;
+  --strip: #101222ba;
+  --shade: #080919c9;
+  --focus: var(--text);
+  --stroke: 1px;
+  --outline-gap: 2px;
+  --compact: 3px;
+  --cursor-inset: 9px;
+  --title-min: 1.05rem;
+  --stats-pad: 5px;
+  --dialog-padding: clamp(16px, 4vw, 28px);
+  --button-min: 7rem;
+  --title-fluid: 4.9vw;
+  --cursor-shadow: 0 1px 2px var(--night);
+  --focus-width: 2px;
+  --cursor-color: #fff;
+  --cursor-size: 24px;
+  --fine: 4px;
+  --dialog-space: 10px;
+  --dialog-section: 20px;
+  --focus-offset: 5px;
+  --base: 1rem;
+  --small: .875rem;
+  --large: 1.125rem;
+  --title: 1.5rem;
+  --button-radius: 14px;
+  --radius: 16px;
+  --dialog-radius: 24px;
+  --space: 8px;
+  --control-gap: 6px;
+  --edge: 12px;
+  --hint-height: 4.8rem;
+  --stats-height: 48px;
+  --sidebar-min: 206px;
+  --sidebar-max: 348px;
+  --board-min: 230px;
+  --dialog-max: 390px;
+  --tap: 44px;
+  --pad-x: max(var(--edge), env(safe-area-inset-left), env(safe-area-inset-right));
+  --pad-y: max(10px, env(safe-area-inset-top), env(safe-area-inset-bottom));
+  --height: 100vh;
+  --height: 100svh;
+  --room: calc(var(--height) - 2 * var(--pad-y));
+  --gap: clamp(6px, 1.25vh, 14px);
+  --width: calc(100vw - 2 * var(--pad-x));
+  --layout-height: calc(var(--tap) + var(--stats-height) + 80px + 3 * var(--gap));
+  --board: min(var(--width), max(var(--board-min), (var(--room) - var(--layout-height)) * 6 / 7));
+}
+
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, h1, h2, p { margin: 0 }
+body {
+  min-height: var(--height);
+  padding: var(--pad-y) var(--pad-x);
+  display: grid;
+  place-items: center;
+  font: 500 var(--base)/1.35 Outfit, sans-serif;
+  color: var(--text);
+  background: radial-gradient(ellipse at 82% 0%, var(--sky), transparent 62%),
+              radial-gradient(ellipse at 0% 80%, var(--horizon), transparent 65%), var(--night);
+}
+main {
+  width: var(--board);
+  display: grid;
+  grid-template-areas: 'head' 'stats' 'board' 'hint';
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: center;
+}
+header {
+  grid-area: head;
+  display: grid;
+  grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap);
+  align-items: center;
+  gap: var(--control-gap);
+}
+h1 {
+  text-align: center;
+  font-size: clamp(var(--title-min), var(--title-fluid), var(--title));
+  line-height: 1.12;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+a, button {
+  position: relative;
+  min-height: var(--tap);
+  min-width: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  background: var(--panel);
+  border: var(--stroke) solid var(--line);
+  border-radius: var(--button-radius);
+  font: 600 var(--base)/1.25 Outfit, sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+  text-decoration: none;
+  padding: 0;
+}
+#pause { color: var(--accent) }
+a:hover, button:hover { border-color: var(--accent) }
+a:active, button:active { background-color: var(--line) }
+button:disabled { opacity: .6; cursor: default }
+:is(a, button, #board):focus { outline: none }
+html[data-klavye] :is(a, button, #board):focus-visible::after {
+  content: '';
+  position: absolute;
+  inset-inline: var(--space);
+  bottom: calc(-1 * var(--focus-offset));
+  height: var(--focus-width);
+  background: var(--focus);
+  pointer-events: none;
+}
+@media (forced-colors: active) {
+  html[data-klavye] :is(a, button, #board):focus-visible {
+    outline: var(--focus-width) solid CanvasText;
+    outline-offset: var(--outline-gap);
+  }
+  html[data-klavye] :is(a, button, #board):focus-visible::after { display: none }
+}
+.stats {
+  grid-area: stats;
+  display: grid;
+  align-items: center;
+  text-align: center;
+  grid-template-columns: 1fr 1.85fr 1fr;
+  min-height: var(--stats-height);
+  border-radius: var(--radius);
+  background: var(--strip);
+  font-size: var(--small);
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.stats span {
+  display: block;
+  line-height: 1.2;
+  font-size: var(--large);
+  font-weight: 700;
+  color: var(--text);
+}
+#score { color: var(--accent) }
+#resource { font-size: var(--base); border-inline: var(--stroke) solid var(--line); padding-inline: var(--compact) }
+#board {
+  grid-area: board;
+  position: relative;
+  isolation: isolate;
+  width: var(--board);
+  aspect-ratio: 360 / 420;
+  background: var(--panel);
+  border-radius: var(--radius);
+  overflow: visible;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: crosshair;
+}
+canvas {
+  border-radius: inherit;
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#cursor {
+  position: absolute;
+  width: var(--cursor-size);
+  height: var(--cursor-size);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  filter: drop-shadow(var(--cursor-shadow));
+}
+#cursor::before, #cursor::after {
+  content: '';
+  position: absolute;
+  inset: 0 var(--cursor-inset);
+  background: var(--cursor-color);
+  border: var(--stroke) solid var(--night);
+  border-radius: var(--fine);
+}
+#cursor::after { transform: rotate(90deg) }
+#hint {
+  grid-area: hint;
+  min-height: var(--hint-height);
+  padding-top: var(--compact);
+  text-align: center;
+  color: var(--quiet);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+dialog {
+  width: min(var(--dialog-max), var(--width));
+  max-width: var(--width);
+  max-height: var(--room);
+  padding: var(--dialog-padding);
+  background: var(--night);
+  color: var(--text);
+  border-radius: var(--dialog-radius);
+  border: var(--stroke) solid var(--line);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+dialog::backdrop { background: var(--shade) }
+dialog h2 { font-size: var(--title); line-height: 1.2; color: var(--accent) }
+dialog p:not(:empty) { margin-top: var(--dialog-space) }
+#comparison, #keyboard { color: var(--quiet); font-size: var(--small) }
+.controls {
+  margin-block: var(--dialog-section) var(--dialog-space);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(45%, var(--button-min))), 1fr));
+  gap: var(--space);
+}
+.controls button { padding: var(--space) var(--fine); overflow-wrap: anywhere }
+#resume, #retry { grid-column: 1 / -1 }
+#resume, #resume[hidden] + #retry { background: var(--accent); color: var(--night) }
+dialog a { margin-top: var(--control-gap); background: none; border: 0; text-decoration: underline }
+html[data-klavye] dialog a:focus-visible { text-decoration: none }
+@media (hover: none) and (pointer: coarse) {
+  html:not([data-klavye]) #keyboard { display: none }
+}
+@media (orientation: landscape) and (max-height: 620px) {
+  :root {
+    --board: min(calc(var(--room) * 6 / 7), calc(var(--width) - var(--sidebar-min) - var(--edge)));
+  }
+  main {
+    width: min(var(--width), calc(var(--board) + var(--sidebar-max) + var(--edge)));
+    grid-template-areas: 'head board' 'stats board' 'hint board';
+    grid-template-columns: minmax(0, 1fr) var(--board);
+    grid-template-rows: 1fr auto 1fr;
+    column-gap: var(--edge);
+  }
+  header { align-self: end }
+  h1 { font-size: var(--title-min) }
+  #hint { align-self: start }
+  .stats { grid-template-columns: 1fr 1fr; padding-block: var(--stats-pad) }
+  #resource { grid-column: 1 / -1; grid-row: 2; border: 0; margin-top: var(--fine) }
+}

@@ -1,0 +1,21 @@
+{
+  "kabuk.dil.etiket": "Taal",
+  "kabuk.dil.sec": "Kies een taal",
+  "kabuk.cikis.soru": "Wilt u het spel verlaten?",
+  "kabuk.cikis.evet": "Verlaten",
+  "kabuk.cikis.hayir": "Blijven",
+  "kabuk.guncelleme.hazir": "Er staat een nieuwe versie klaar.",
+  "kabuk.guncelleme.yenile": "Vernieuwen",
+  "kabuk.cevrimdisi": "U bent offline. Het spel werkt gewoon.",
+  "kabuk.paylas": "Delen",
+  "kabuk.kopyalandi": "Gekopieerd naar het klembord.",
+  "kabuk.duraklatildi": "Het spel is gepauzeerd.",
+  "kabuk.geri": "Terug naar het spel",
+  "kabuk.gizlilik.baslik": "Privacy",
+  "kabuk.gizlilik.ozet": "Dit spel verzamelt geen gegevens van u.",
+  "kabuk.gizlilik.kayit": "Uw voortgang blijft alleen op dit apparaat.",
+  "kabuk.gizlilik.ag": "Het spel verstuurt geen gegevens via internet.",
+  "kabuk.gizlilik.reklam": "Het spel heeft geen advertenties, tracking of analyse.",
+  "kabuk.gizlilik.silme": "Verwijder de app of de sitegegevens om uw voortgang te wissen.",
+  "kabuk.gizlilik.iletisim": "Vragen? Schrijf ons: {adres}"
+}

@@ -1,0 +1,1 @@
+{"appId": "com.titanlar.pipsworth", "appName": "Pipsworth", "webDir": "www", "backgroundColor": "#b93319", "zoomEnabled": false, "loggingBehavior": "debug", "ios": {"contentInset": "never", "allowsLinkPreview": false, "preferredContentMode": "mobile", "limitsNavigationsToAppBoundDomains": false}, "packageClassList": []}

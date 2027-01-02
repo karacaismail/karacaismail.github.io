@@ -1,0 +1,21 @@
+{
+  "kabuk.dil.etiket": "Språk",
+  "kabuk.dil.sec": "Välj språk",
+  "kabuk.cikis.soru": "Vill du lämna spelet?",
+  "kabuk.cikis.evet": "Lämna",
+  "kabuk.cikis.hayir": "Stanna",
+  "kabuk.guncelleme.hazir": "En ny version är klar.",
+  "kabuk.guncelleme.yenile": "Uppdatera",
+  "kabuk.cevrimdisi": "Du är offline. Spelet fungerar ändå.",
+  "kabuk.paylas": "Dela",
+  "kabuk.kopyalandi": "Kopierat till urklipp.",
+  "kabuk.duraklatildi": "Spelet är pausat.",
+  "kabuk.geri": "Tillbaka till spelet",
+  "kabuk.gizlilik.baslik": "Integritet",
+  "kabuk.gizlilik.ozet": "Spelet samlar inte in några uppgifter om dig.",
+  "kabuk.gizlilik.kayit": "Dina framsteg sparas bara på den här enheten.",
+  "kabuk.gizlilik.ag": "Spelet skickar inga uppgifter över internet.",
+  "kabuk.gizlilik.reklam": "Spelet har ingen reklam, spårning eller analys.",
+  "kabuk.gizlilik.silme": "Ta bort appen eller webbplatsens data för att radera dina framsteg.",
+  "kabuk.gizlilik.iletisim": "Frågor? Skriv till oss: {adres}"
+}

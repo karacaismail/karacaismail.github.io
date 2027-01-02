@@ -1,0 +1,21 @@
+/* paket/metin-uret.py ile üretilir. Kaynak: paket/metinler.json */
+"yeniden_dene" = "重试";
+"hata_baslik" = "游戏未能打开";
+"hata_govde" = "出了点问题。点按“重新加载”可再次打开游戏。";
+"yeniden_yukle" = "重新加载";
+"kapi_baslik" = "家长专用";
+"kapi_govde" = "此链接会在游戏外打开。如要继续，请回答问题。";
+"kapi_magaza" = "此步骤会打开完整游戏的购买区。如要继续，请回答问题。";
+"kapi_satin_al" = "此步骤会在商店购买完整游戏。如要继续，请回答问题。";
+"kapi_geri_yukle" = "此步骤会在商店查找以前的购买记录。如要继续，请回答问题。";
+"kapi_soru" = "%1$d 乘以 %2$d 等于多少？";
+"kapi_ipucu" = "答案";
+"kapi_yanlis" = "回答不正确。请回答新问题。剩余次数：%1$d";
+"kapi_bos" = "答案栏为空。请输入答案。";
+"kapi_bekle_baslik" = "请稍等";
+"kapi_bekle" = "连续三次回答错误。时间到后可以打开新问题。剩余秒数：%1$d";
+"kapi_bekle_bitti" = "时间到了。现在可以打开新问题。";
+"iptal" = "取消";
+"devam" = "继续";
+"tamam" = "好";
+"acilamadi" = "此设备无法打开该链接。";

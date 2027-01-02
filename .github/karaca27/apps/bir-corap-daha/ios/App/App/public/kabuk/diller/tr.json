@@ -1,0 +1,21 @@
+{
+  "kabuk.dil.etiket": "Dil",
+  "kabuk.dil.sec": "Dil seçin",
+  "kabuk.cikis.soru": "Oyundan çıkmak istiyor musunuz?",
+  "kabuk.cikis.evet": "Çıkın",
+  "kabuk.cikis.hayir": "Oyunda kalın",
+  "kabuk.guncelleme.hazir": "Yeni sürüm hazır.",
+  "kabuk.guncelleme.yenile": "Yenileyin",
+  "kabuk.cevrimdisi": "İnternet yok. Oyun yine çalışır.",
+  "kabuk.paylas": "Paylaşın",
+  "kabuk.kopyalandi": "Metin panoya kopyalandı.",
+  "kabuk.duraklatildi": "Oyun duraklatıldı.",
+  "kabuk.geri": "Oyuna dönün",
+  "kabuk.gizlilik.baslik": "Gizlilik",
+  "kabuk.gizlilik.ozet": "Bu oyun sizden veri toplamaz.",
+  "kabuk.gizlilik.kayit": "Oyun kaydınız yalnız bu cihazda durur.",
+  "kabuk.gizlilik.ag": "Oyun internete veri göndermez.",
+  "kabuk.gizlilik.reklam": "Oyunda reklam, izleme ve analitik yoktur.",
+  "kabuk.gizlilik.silme": "Kaydı silmek için uygulamayı ya da site verisini silin.",
+  "kabuk.gizlilik.iletisim": "Sorunuz varsa bize yazın: {adres}"
+}

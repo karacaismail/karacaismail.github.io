@@ -1,0 +1,21 @@
+/* paket/metin-uret.py ile üretilir. Kaynak: paket/metinler.json */
+"yeniden_dene" = "Opnieuw proberen";
+"hata_baslik" = "Het spel is niet geopend";
+"hata_govde" = "Er ging iets mis. Tik op Opnieuw laden om het spel weer te openen.";
+"yeniden_yukle" = "Opnieuw laden";
+"kapi_baslik" = "Voor volwassenen";
+"kapi_govde" = "Deze link opent buiten het spel. Beantwoord de vraag om door te gaan.";
+"kapi_magaza" = "Met deze stap opent u het aankoopdeel voor het volledige spel. Beantwoord de vraag om door te gaan.";
+"kapi_satin_al" = "Met deze stap koopt u het volledige spel in de winkel. Beantwoord de vraag om door te gaan.";
+"kapi_geri_yukle" = "Met deze stap zoekt u een eerdere aankoop in de winkel. Beantwoord de vraag om door te gaan.";
+"kapi_soru" = "Hoeveel is %1$d keer %2$d?";
+"kapi_ipucu" = "Antwoord";
+"kapi_yanlis" = "Het antwoord is niet juist. Beantwoord de nieuwe vraag. Resterende pogingen: %1$d";
+"kapi_bos" = "Het antwoordveld is leeg. Typ uw antwoord.";
+"kapi_bekle_baslik" = "Wacht even";
+"kapi_bekle" = "Drie antwoorden achter elkaar waren fout. Als de tijd om is, kunt u een nieuwe vraag openen. Resterende seconden: %1$d";
+"kapi_bekle_bitti" = "De tijd is om. U kunt nu een nieuwe vraag openen.";
+"iptal" = "Annuleren";
+"devam" = "Doorgaan";
+"tamam" = "OK";
+"acilamadi" = "Dit apparaat kan de link niet openen.";

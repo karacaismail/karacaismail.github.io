@@ -1,0 +1,21 @@
+/* paket/metin-uret.py ile üretilir. Kaynak: paket/metinler.json */
+"yeniden_dene" = "Tentar de novo";
+"hata_baslik" = "O jogo não abriu";
+"hata_govde" = "Algo deu errado. Toque em Recarregar para abrir o jogo de novo.";
+"yeniden_yukle" = "Recarregar";
+"kapi_baslik" = "Para adultos";
+"kapi_govde" = "Este link abre fora do jogo. Para continuar, responda à pergunta.";
+"kapi_magaza" = "Este passo abre a área de compra do jogo completo. Para continuar, responda à pergunta.";
+"kapi_satin_al" = "Este passo compra o jogo completo na loja. Para continuar, responda à pergunta.";
+"kapi_geri_yukle" = "Este passo procura uma compra anterior na loja. Para continuar, responda à pergunta.";
+"kapi_soru" = "Quanto é %1$d vezes %2$d?";
+"kapi_ipucu" = "Resposta";
+"kapi_yanlis" = "A resposta não está correta. Responda à nova pergunta. Tentativas restantes: %1$d";
+"kapi_bos" = "O campo de resposta está vazio. Digite sua resposta.";
+"kapi_bekle_baslik" = "Aguarde um pouco";
+"kapi_bekle" = "Três respostas seguidas estavam erradas. Você poderá abrir outra pergunta quando o tempo acabar. Segundos restantes: %1$d";
+"kapi_bekle_bitti" = "O tempo acabou. Agora você pode abrir outra pergunta.";
+"iptal" = "Cancelar";
+"devam" = "Continuar";
+"tamam" = "OK";
+"acilamadi" = "Este aparelho não consegue abrir o link.";

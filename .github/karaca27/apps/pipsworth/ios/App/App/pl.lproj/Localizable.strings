@@ -1,0 +1,21 @@
+/* paket/metin-uret.py ile üretilir. Kaynak: paket/metinler.json */
+"yeniden_dene" = "Spróbuj ponownie";
+"hata_baslik" = "Gra się nie otworzyła";
+"hata_govde" = "Coś poszło nie tak. Dotknij Wczytaj ponownie, aby otworzyć grę jeszcze raz.";
+"yeniden_yukle" = "Wczytaj ponownie";
+"kapi_baslik" = "Dla dorosłych";
+"kapi_govde" = "Ten link otwiera się poza grą. Aby przejść dalej, odpowiedz na pytanie.";
+"kapi_magaza" = "Ten krok otwiera część z zakupem pełnej gry. Aby przejść dalej, odpowiedz na pytanie.";
+"kapi_satin_al" = "Ten krok to zakup pełnej gry w sklepie. Aby przejść dalej, odpowiedz na pytanie.";
+"kapi_geri_yukle" = "Ten krok wyszukuje wcześniejszy zakup w sklepie. Aby przejść dalej, odpowiedz na pytanie.";
+"kapi_soru" = "Ile to jest %1$d razy %2$d?";
+"kapi_ipucu" = "Odpowiedź";
+"kapi_yanlis" = "Odpowiedź nie jest poprawna. Odpowiedz na nowe pytanie. Pozostało prób: %1$d";
+"kapi_bos" = "Pole odpowiedzi jest puste. Wpisz odpowiedź.";
+"kapi_bekle_baslik" = "Proszę poczekać";
+"kapi_bekle" = "Trzy odpowiedzi z rzędu były błędne. Po upływie czasu można otworzyć nowe pytanie. Pozostało sekund: %1$d";
+"kapi_bekle_bitti" = "Czas upłynął. Można teraz otworzyć nowe pytanie.";
+"iptal" = "Anuluj";
+"devam" = "Dalej";
+"tamam" = "OK";
+"acilamadi" = "To urządzenie nie może otworzyć linku.";

@@ -1,0 +1,168 @@
+/* Dil seçici. Bütün değerler --ds- tokenlarından gelir. Oyun bu tokenları kendi token dosyasında tanımlar.
+   Odakta çevreyi saran halka yoktur. Gösterge, klavye modunda metnin altındaki kalın çizgidir. */
+.dil-secici {
+  position: relative;
+  display: inline-block;
+  max-inline-size: 100%;
+  font-family: var(--ds-yazi-ailesi);
+  font-size: var(--ds-yazi);
+  color: var(--ds-metin);
+}
+
+.dil-secici-dugme {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-bosluk-kucuk);
+  min-block-size: var(--ds-hedef);
+  min-inline-size: var(--ds-hedef);
+  max-inline-size: 100%;
+  margin: 0;
+  padding-block: var(--ds-bosluk-kucuk);
+  padding-inline: var(--ds-bosluk);
+  border: 0;
+  border-radius: var(--ds-kose);
+  background: var(--ds-yuzey);
+  color: inherit;
+  font: inherit;
+  font-weight: var(--ds-agirlik);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--ds-sure) var(--ds-egri);
+}
+
+.dil-secici-dugme:hover,
+.dil-secici[data-acik] .dil-secici-dugme {
+  background: var(--ds-yuzey-ustu);
+}
+
+.dil-secici-dugme:active {
+  background: var(--ds-yuzey-basili);
+}
+
+.dil-secici-etiket {
+  color: var(--ds-metin-soluk);
+}
+
+.dil-secici-deger {
+  font-weight: var(--ds-agirlik-secili);
+  overflow-wrap: break-word;
+  min-inline-size: 0;
+}
+
+.dil-secici-ok,
+.dil-secici-tik {
+  flex: 0 0 auto;
+  inline-size: var(--ds-simge);
+  block-size: var(--ds-simge);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--ds-cizgi);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dil-secici-ok {
+  transition: transform var(--ds-sure) var(--ds-egri);
+}
+
+.dil-secici[data-acik] .dil-secici-ok {
+  transform: rotate(180deg);
+}
+
+.dil-secici-liste {
+  position: absolute;
+  z-index: var(--ds-katman);
+  inset-block-start: calc(100% + var(--ds-bosluk-kucuk));
+  inset-inline-start: 0;
+  inline-size: max-content;
+  min-inline-size: 100%;
+  max-inline-size: var(--ds-panel-en);
+  max-block-size: var(--ds-panel-boy);
+  margin: 0;
+  padding: var(--ds-bosluk-kucuk);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  border-radius: var(--ds-kose);
+  background: var(--ds-yuzey);
+  box-shadow: var(--ds-golge);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--ds-sure) var(--ds-egri), visibility var(--ds-sure) var(--ds-egri);
+}
+
+.dil-secici[data-yon='yukari'] .dil-secici-liste {
+  inset-block-start: auto;
+  inset-block-end: calc(100% + var(--ds-bosluk-kucuk));
+}
+
+.dil-secici[data-acik] .dil-secici-liste {
+  /* Açılırken görünürlük hemen değişir: odak ilk karede seçeneğe taşınabilir. Kapanırken opaklıkla birlikte söner. */
+  visibility: visible;
+  opacity: 1;
+  transition: opacity var(--ds-sure) var(--ds-egri);
+}
+
+.dil-secici-secenek {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-bosluk);
+  min-block-size: var(--ds-hedef);
+  padding-block: var(--ds-bosluk-kucuk);
+  padding-inline: var(--ds-bosluk);
+  border-radius: var(--ds-kose);
+  font-weight: var(--ds-agirlik);
+  cursor: pointer;
+  transition: background-color var(--ds-sure) var(--ds-egri);
+}
+
+.dil-secici-secenek:hover {
+  background: var(--ds-yuzey-ustu);
+}
+
+.dil-secici-secenek:active {
+  background: var(--ds-yuzey-basili);
+}
+
+.dil-secici-secenek[aria-selected='true'] {
+  font-weight: var(--ds-agirlik-secili);
+}
+
+.dil-secici-tik {
+  visibility: hidden;
+}
+
+.dil-secici-secenek[aria-selected='true'] .dil-secici-tik {
+  visibility: visible;
+}
+
+.dil-secici-dugme:focus,
+.dil-secici-dugme:focus-visible,
+.dil-secici-secenek:focus,
+.dil-secici-secenek:focus-visible,
+.dil-secici-liste:focus {
+  outline: none;
+}
+
+[data-klavye] .dil-secici-dugme:focus-visible .dil-secici-deger,
+[data-klavye] .dil-secici-secenek:focus-visible .dil-secici-ad {
+  text-decoration: underline var(--ds-odak-kalinlik);
+  text-underline-offset: var(--ds-odak-aralik);
+}
+
+@media (forced-colors: active) {
+  [data-klavye] .dil-secici-dugme:focus-visible,
+  [data-klavye] .dil-secici-secenek:focus-visible {
+    outline: 2px solid CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dil-secici-dugme,
+  .dil-secici-ok,
+  .dil-secici-liste,
+  .dil-secici-secenek {
+    transition-duration: var(--ds-sure-azaltilmis);
+  }
+}

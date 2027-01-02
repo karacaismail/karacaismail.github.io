@@ -1,0 +1,21 @@
+/* paket/metin-uret.py ile üretilir. Kaynak: paket/metinler.json */
+"yeniden_dene" = "Riprova";
+"hata_baslik" = "Il gioco non si è aperto";
+"hata_govde" = "Qualcosa è andato storto. Toccate Ricarica per riaprire il gioco.";
+"yeniden_yukle" = "Ricarica";
+"kapi_baslik" = "Per gli adulti";
+"kapi_govde" = "Questo link si apre fuori dal gioco. Per continuare, rispondete alla domanda.";
+"kapi_magaza" = "Questo passaggio apre l'area acquisti del gioco completo. Per continuare, rispondete alla domanda.";
+"kapi_satin_al" = "Questo passaggio acquista il gioco completo nello store. Per continuare, rispondete alla domanda.";
+"kapi_geri_yukle" = "Questo passaggio cerca un acquisto precedente nello store. Per continuare, rispondete alla domanda.";
+"kapi_soru" = "Quanto fa %1$d per %2$d?";
+"kapi_ipucu" = "Risposta";
+"kapi_yanlis" = "La risposta non è corretta. Rispondete alla nuova domanda. Tentativi rimasti: %1$d";
+"kapi_bos" = "Il campo della risposta è vuoto. Scrivete la vostra risposta.";
+"kapi_bekle_baslik" = "Attendete un momento";
+"kapi_bekle" = "Tre risposte di fila erano sbagliate. Potrete aprire una nuova domanda allo scadere del tempo. Secondi rimanenti: %1$d";
+"kapi_bekle_bitti" = "Il tempo è scaduto. Ora potete aprire una nuova domanda.";
+"iptal" = "Annulla";
+"devam" = "Continua";
+"tamam" = "OK";
+"acilamadi" = "Questo dispositivo non può aprire il link.";
