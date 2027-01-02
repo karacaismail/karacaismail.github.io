@@ -159,6 +159,7 @@ function cekimBasladi() {
   // Yeni çekim başlarken eski ileti ekranda kalmaz.
   bildir('')
   if (S.bonus || S.albumde) return
+  window.KG?.begin('poz-kacti')
   S.albumde = true
   albumEkle(SABITLER.PUAN_EKSIK)
   kaydet()
@@ -409,7 +410,45 @@ function kayipHesapla() {
   S.farklar = S.kacan.filter((i) => c[i]).map((i) => farkBul(i, c[i].an)).filter(Boolean)
 }
 
+function cekimOzeti() {
+  const pozlar = S.bonus ? [0, 1, 2, 3] : [0, 1, 2]
+  const steps = []
+  const kadraj = []
+  let zayif = null
+  for (const i of pozlar) {
+    if (i === 3) steps.push('Üç puanı riske atıp martıyı denediniz.')
+    const c = S.d.cekimler[i]
+    if (c?.gecerli) kadraj.push(adi(i))
+    const tepe = c && tepeFarki(S.sahne, i, c.an)
+    const fark = c && !tepe ? farkBul(i, c.an) : null
+    const ms = tepe ? Math.round(tepe.ms) : fark ? (fark.yon === 'erken' ? -fark.ms : fark.ms) : null
+    const an = !c ? 'Süre doldu' : ms === null ? 'Kaçtı' : ms === 0 && tepe ? 'Tepede'
+      : `${tepe ? 'Tepeye' : 'Sıçrayışa'} göre ${Math.abs(ms)} ms ${ms < 0 ? 'erken' : 'geç'}`
+    steps.push(`${adi(i)} · ${c ? Math.round(c.an) + ' ms · ' : ''}${an}${c && !c.gecerli ? ' · Kadraj dışında' : ''}`)
+    const h = c?.yukseklik ?? 0
+    if (!zayif || h < zayif.h) zayif = { i, h, ms }
+  }
+  if (!S.bonus && S.ana) steps.push('Üç puanı aldınız.')
+  let art
+  if (S.ana) {
+    const tuval = document.createElement('canvas')
+    onizlemeCiz(tuval, { sahne: S.sahne, cekimler: fotoCekimler() })
+    art = tuval.toDataURL('image/jpeg', 1 / 2)
+  }
+  const skill = Math.round(100 * (S.netlik?.netlik ?? 0))
+  const tip = zayif.ms === null ? 'Süre dolmadan çizgiyi bir sonraki sütuna taşıyın.'
+    : !zayif.ms ? 'Pozları korumak için aynı çekim ritmini tekrarlayın.'
+    : `${adi(zayif.i)} için çizgiyi biraz daha ${zayif.ms < 0 ? 'geç' : 'erken'} geçirin.`
+  window.KG.finish({
+    slug: 'poz-kacti', scene: kimlik(), context: S.sahne.ad, score: S.puan, unit: 'puan', win: !!S.ana,
+    skill, steps, tip, art,
+    metrics: { 'Üçlü netliği': `%${skill}`, 'Kadraj': kadraj.join(', ') || 'Boş', 'Yıldız': S.netlik?.yildiz ?? 0,
+      'Martı': S.bonus ? S.d.cekimler[3]?.gecerli ? 'Yakalandı' : 'Kaçtı' : 'Denenmedi' }
+  })
+}
+
 function sonucYaz() {
+  if (window.KG && S.faz === 'bitti') cekimOzeti()
   kayit.sonuc = { sahne: kimlik(), ana: (S.ana ?? S.d.cekimler).slice(0, 3), marti: S.bonus ? S.d.cekimler[3] ?? null : null, puan: S.puan, bonus: S.bonus, karar: S.faz === 'karar' }
 }
 

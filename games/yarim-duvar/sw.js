@@ -1,7 +1,7 @@
 // Çevrimdışı çalışan service worker. pwa/sw-uret.mjs bu şablondan sw.js üretir. Elle düzenlemeyin.
 // Önbellek sürümlüdür. Yeni sürüm yalnız bu oyunun eski önbelleklerini siler. Başka oyunlara dokunmaz.
 const ONEK = 'oyun-yarim-duvar-'
-const SURUM = '0.1.0-29eccfc9dd58'
+const SURUM = '0.1.0-479a6e02047a'
 const DOSYALAR = [
   "./",
   "css/oyun.css",
@@ -78,7 +78,9 @@ const DOSYALAR = [
   "simgeler/maskeli-512.png",
   "simgeler/og.png",
   "simgeler/simge-192.png",
-  "simgeler/simge-512.png"
+  "simgeler/simge-512.png",
+  "../gelisim/core.js",
+  "../gelisim/link.css"
 ]
 const AD = ONEK + SURUM
 const KAPSAM = new URL('./', self.location.href)
@@ -105,7 +107,7 @@ self.addEventListener('fetch', (olay) => {
   const istek = olay.request
   if (istek.method !== 'GET') return
   const adres = new URL(istek.url)
-  if (adres.origin !== KAPSAM.origin || !adres.pathname.startsWith(KAPSAM.pathname)) return
+  if (adres.origin !== KAPSAM.origin || (!adres.pathname.startsWith(KAPSAM.pathname) && !DOSYALAR.some(d=>new URL(d,KAPSAM).pathname===adres.pathname))) return
   olay.respondWith(
     caches.open(AD).then(async (kasa) => {
       const hazir = await kasa.match(istek, {ignoreSearch: true})

@@ -1,3 +1,4 @@
+import { rotaOlayi } from './metin/gelisim-tr.mjs';
 // Monster Maze 3D: oyun akışı. Kurallar src/kurallar, görüntü src/sahne, ekranlar src/arayuz içindedir.
 import { LEVELS, bolumDuzeni } from './kurallar/icerik.mjs';
 import { SABIT, yeniDurum, bas, birak, hepsiniBirak, ilerlet, lavDurumu, duvarMi, YONLER } from './kurallar/motor.mjs';
@@ -147,6 +148,7 @@ function bolumBaslat(idx) {
   akis.sira++;
   akis.bolum = idx;
   akis.oyun = yeniDurum(idx);
+  akis.rota = { adim: 0, aralik: 1, noktalar: [[1, 1]], olaylar: [], basladi: false };
   akis.sonSonuc = null;
   ses.ac();
   sahne.bolumKur(idx, bolumDuzeni(idx));
@@ -273,6 +275,7 @@ function canBitti(neden) {
 function olaylariIsle(olaylar) {
   const d = akis.oyun;
   for (const o of olaylar) {
+    rotaOlayi(akis.rota, o, d);
     sahne.olay(o, d, azHareket());
     ipucu.olay(o);
     switch (o.tur) {

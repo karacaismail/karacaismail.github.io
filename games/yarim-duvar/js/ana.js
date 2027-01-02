@@ -559,6 +559,7 @@ function kesimSonu(olaylar) {
   const var_ = (tur) => olaylar.find((x) => x.tur === tur)
   const bitti = var_('kesimBitti')
   const k = o.sonKesim
+  if (!o.hamleler.length) window.KG?.begin('yarim-duvar')
   o.hamleler.push({ x: k.x, y: k.y, eksen: k.eksen, adim: bitti.adim })
   kesimKapat()
 
@@ -676,6 +677,17 @@ function bolumBitti() {
   kaydet()
   gostergeGuncelle()
   // Sonuç ve odak hemen gelir. Kapanma efekti pencerenin arkasında sürer, hiçbir şey onu beklemez.
+  const tahta = o.gunluk ? `Günlük ${o.gunluk.tarih} · ${o.gunluk.sira + 1}` : `Bölüm ${o.bolum}`
+  window.KG?.finish({
+    slug: 'yarim-duvar', context: tahta + (kayit.ayar.rahat ? ' · Rahat' : ''),
+    score: s.puan, unit: 'puan', win: s.gecildi,
+    skill: Math.round(T.gelisim.alan * Math.min(1, s.yuzde / s.hedef) + T.gelisim.tugla * s.tugla / O.enCokTugla),
+    metrics: { 'Alan (%)': s.yuzde, 'Hedef (%)': s.hedef, 'Kesim': o.hamleler.length,
+      'Yıkılan': s.yikilan, 'Kesim başına alan (%)': +(s.yuzde / Math.max(1, o.hamleler.length)).toFixed(1) },
+    steps: o.hamleler.map((h, i) => `${i + 1}. ${h.eksen === 'y' ? 'Yatay' : 'Dikey'} (${h.x}, ${h.y}) · ${h.adim} adım`),
+    tip: s.yikilan ? 'Top yaklaşırken duvarı erken bırakın ve karşı uçtan tamamlayın.'
+      : 'Daha az kesim için topların aynı tarafta toplanmasını bekleyin.',
+  })
   sonucAc(s)
 }
 

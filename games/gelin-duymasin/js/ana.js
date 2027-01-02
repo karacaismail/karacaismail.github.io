@@ -8,7 +8,7 @@ import {
   kalanHak, cevrilenler, sonZincir, EN_COK_CEVIRME
 } from '../kural/oyun.mjs'
 import { ESIKLER, YILDIZ_EN_COK, yildiz, sonrakiEsik, toplamYildiz } from '../kural/hedefler.mjs'
-import { duranUclar } from '../kural/uclar.mjs'
+import { duranUclar, fisiltiOzeti } from '../kural/uclar.mjs'
 import { ANAHTAR, YEDEK_ANAHTAR, kayitCoz, kayitKur, rekorIsle } from '../kural/kayit.mjs'
 import { salonuKur, hucreCiz, yildizlar, yonAdi, ZARF } from './cizim.js'
 import { sesMotoru } from './ses.js'
@@ -311,6 +311,7 @@ function sonucuGoster(sessiz = false) {
   sucluGorunur = true
   mesaj = ''
   bitis = z.gelinDuydu ? -1 : yildiz(salonNo, z.sonuc)
+  window.KG?.finish(fisiltiOzeti(oyun, z, AD, cevrilenler(oyun), salon(), Math.max(0, bitis)))
   // Ses ve titreşim tokenları çizimden önce okunur. Sonra okunursa tarayıcı stili iki kez hesaplar.
   if (!z.gelinDuydu && !sessiz) his.bitis(bitis)
   ciz()
@@ -404,6 +405,7 @@ function cevirUygula(i, yeniYon) {
 function fisildaUygula(i) {
   const r = fisilda(planaDon(oyun), i)
   if (!r.tamam) return
+  window.KG?.begin('gelin-duymasin')
   durdur()
   oyun = r.oyun
   yenidenOnce = null

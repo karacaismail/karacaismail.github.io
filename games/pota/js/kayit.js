@@ -169,6 +169,9 @@ function kosuCoz(veri) {
     durum,
     sonTasId: tamSayi(veri.sonTasId, 0, 0),
     kullanilanAtis: tamSayi(veri.kullanilanAtis, 0, 0),
+    dalgaAtislari: Array.isArray(veri.dalgaAtislari) ? veri.dalgaAtislari.slice(-100).filter(duzNesneMi).map(a => ({
+      x: a.x === null ? null : tamSayi(a.x, 50, 0, 100), oz: tamSayi(a.oz, 0, 0), zincir: tamSayi(a.zincir, 0, 0)
+    })) : [],
     sarsmaHakki: tamSayi(veri.sarsmaHakki, 1, 0, 9),
     sonKivilcim: tamSayi(veri.sonKivilcim, 0, 0),
     tamTorba,
@@ -242,6 +245,7 @@ export function oyunaUygula(oyun, kosu, ilerleme) {
   oyun.durum = kosu.durum;
   oyun.sonTasId = Math.max(kosu.sonTasId, maksTasId);
   oyun.kullanilanAtis = kosu.kullanilanAtis;
+  oyun.dalgaAtislari = kosu.dalgaAtislari || [];
   oyun.sarsmaHakki = kosu.sarsmaHakki;
   oyun.sonKivilcim = kosu.sonKivilcim;
   if (kosu.tamTorba) oyun.tamTorba = kosu.tamTorba.map((t) => ({ ...t }));
@@ -307,6 +311,10 @@ export function kayitVerisiUret(oyun, ayar, ilerleme) {
     durum: oyun.durum,
     sonTasId: oyun.sonTasId,
     kullanilanAtis: oyun.kullanilanAtis,
+    // Devam kaydı atışı durgun açar. Atış sırasında kapanırsa o ana kadarki kazanımı da koru.
+    dalgaAtislari: oyun.aktifAtis
+      ? [...oyun.dalgaAtislari, { x: oyun.atisKonumu, oz: oyun.sonAtisOz, zincir: oyun.zincirAdimi }]
+      : oyun.dalgaAtislari,
     kalanAtis: oyun.kalanAtis,
     sarsmaHakki: oyun.sarsmaHakki,
     enYuksekTekAtis: guncelIlerleme.enYuksekTekAtis,

@@ -29,6 +29,11 @@ const NEDEN_SES = { kabuk: 'sonduKabuk', tavan: 'sonduTavan', yansima: 'sonduYan
 
 let kayit = depo.oku()
 let d = null
+let atisGecmisi = []
+function adimEkle(metin) {
+  atisGecmisi.push(metin)
+  if (atisGecmisi.length > T.gelisim.adimSiniri) atisGecmisi.shift()
+}
 let duraklat = false
 let az = false
 let sonKare = 0
@@ -94,6 +99,7 @@ function hareketUygula() {
 
 function kaydet() {
   kayit.devam = d && d.faz !== 'bitti' ? K.disaAktar(d) : null
+  if (kayit.devam) kayit.devam.atisGecmisi = atisGecmisi.slice()
   if (!depo.yaz(kayit) && !kayitUyarisi) {
     kayitUyarisi = true
     // Daha yeni sürümün kaydı varsa üstüne yazılmaz. Bu ayrı söylenir.
@@ -176,6 +182,7 @@ function yeniOyun(sec = {}) {
   kayit.oyunSayisi++
   clearTimeout(sonucZamanlayici)
   d = K.yeniKosu({ tohum, mod, rahat })
+  atisGecmisi = []
   cizim.efektSifirla()
   girdi.hedef = null
   girdi.yon = 0
@@ -197,6 +204,18 @@ function yeniOyun(sec = {}) {
 }
 
 function bittiIsle() {
+  const gunluk = d.mod === 'gunluk'
+  const hedef = gunluk ? S.GUNLUK_DUVAR : S.USTA_DUVAR
+  const i = d.istat
+  window.KG?.finish({
+    slug: 'kor-sekmesi', context: (gunluk ? `Günlük ${d.tohum}` : 'Koşu') + (d.rahat ? ' · Rahat' : ''),
+    score: d.puan, unit: 'puan', win: gunluk ? d.tamamlandi : d.ustaGecildi,
+    skill: Math.round(T.gelisim.duvar * Math.min(1, d.isaretler.length / hedef) + T.gelisim.atis * i.atis / Math.max(1, i.firlatma)),
+    metrics: { 'Geçilen duvar': d.isaretler.length, 'Kor atışı': i.atis, 'Kaçan top': i.kacan, 'Öz': i.atisOz,
+      'En uzun zincir': i.enUzunAtis, 'Atış başına öz': +(i.atisOz / Math.max(1, i.atis)).toFixed(1) },
+    steps: atisGecmisi,
+    tip: i.kacan ? 'Çubuğu topun ineceği yere erken taşıyın.' : 'Kor atışından önce aynı çizgideki özleri ısıtın.',
+  })
   const sonucBilgi = rekorYaz()
   kaydet()
   ses.cal(d.tamamlandi ? 'duvar' : 'bitti')
@@ -227,6 +246,7 @@ function olaylariIsle() {
         kayitGerek = true
         break
       case 'firlat':
+        if (d.istat.firlatma === 1 && d.top.sekme === 0) window.KG?.begin('kor-sekmesi')
         ses.cal('firlat')
         // Yalnız yeni top sayılır. Duran topun yeniden fırlatılışı sayılmaz.
         if (d.top.sekme === 0) kayit.ogrenme.firlat++
@@ -307,6 +327,7 @@ function olaylariIsle() {
         duyur(M.duyuru.guc(M.gucAdi[e.guc], M.gucEtki[e.guc]))
         break
       case 'sondu': {
+        adimEkle(`Kor atışı · ${e.oz} öz · ${e.zincir} zincir · ${e.puan} puan`)
         // Atış karnesi: sonuç görünür yazılır. Aynı yerden daha iyisi varsa o da söylenir.
         ses.cal(NEDEN_SES[e.neden] ?? 'sonduTavan')
         const enIyi = e.enIyiOz ?? 0
@@ -317,6 +338,7 @@ function olaylariIsle() {
         break
       }
       case 'kacti':
+        adimEkle('Top kaçtı')
         ses.cal('kacti')
         sonKacti = true
         titret(T.titresim.kacti, kayit.ayar.titresim)
@@ -331,6 +353,7 @@ function olaylariIsle() {
         bantGoster(M.bant.tekAtis(S.PUAN_TEK_ATIS))
         break
       case 'duvar-bitti':
+        adimEkle(`${e.no}. duvar · ${e.top} top · ${e.isaret} işaret`)
         ses.cal('duvar')
         titret(T.titresim.duvar, kayit.ayar.titresim)
         // Top ekonomisi oyunun içinde görünür: biten duvar bir top verir.
@@ -1095,6 +1118,7 @@ addEventListener('pagehide', kaydet)
 const eski = depo.devamiKur(kayit.devam)
 if (eski) {
   d = eski
+  if (Array.isArray(eski.atisGecmisi)) atisGecmisi = eski.atisGecmisi.slice(-T.gelisim.adimSiniri).filter(x => typeof x === 'string' && x.length <= T.gelisim.metinSiniri)
   girdi.hedef = d.cubukX
   if (d.faz === 'ucus' || d.faz === 'kor') menuAc(true)
   if (d.faz === 'nisan') {

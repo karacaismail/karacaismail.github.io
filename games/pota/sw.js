@@ -1,7 +1,7 @@
 // Çevrimdışı çalışan service worker. pwa/sw-uret.mjs bu şablondan sw.js üretir. Elle düzenlemeyin.
 // Önbellek sürümlüdür. Yeni sürüm yalnız bu oyunun eski önbelleklerini siler. Başka oyunlara dokunmaz.
 const ONEK = 'oyun-pota-'
-const SURUM = '0.1.0-4e14eb1db3ad'
+const SURUM = '0.1.0-96452048f78d'
 const DOSYALAR = [
   "./",
   "css/sahne.css",
@@ -12,6 +12,7 @@ const DOSYALAR = [
   "diller/en.json",
   "diller/es.json",
   "diller/fr.json",
+  "diller/gelisim-tr.mjs",
   "diller/hi.json",
   "diller/id.json",
   "diller/it.json",
@@ -73,8 +74,11 @@ const DOSYALAR = [
   "simgeler/favicon.ico",
   "simgeler/favicon.svg",
   "simgeler/maskeli-512.png",
+  "simgeler/paylasim.png",
   "simgeler/simge-192.png",
-  "simgeler/simge-512.png"
+  "simgeler/simge-512.png",
+  "../gelisim/core.js",
+  "../gelisim/link.css"
 ]
 const AD = ONEK + SURUM
 const KAPSAM = new URL('./', self.location.href)
@@ -101,7 +105,7 @@ self.addEventListener('fetch', (olay) => {
   const istek = olay.request
   if (istek.method !== 'GET') return
   const adres = new URL(istek.url)
-  if (adres.origin !== KAPSAM.origin || !adres.pathname.startsWith(KAPSAM.pathname)) return
+  if (adres.origin !== KAPSAM.origin || (!adres.pathname.startsWith(KAPSAM.pathname) && !DOSYALAR.some(d=>new URL(d,KAPSAM).pathname===adres.pathname))) return
   olay.respondWith(
     caches.open(AD).then(async (kasa) => {
       const hazir = await kasa.match(istek, {ignoreSearch: true})

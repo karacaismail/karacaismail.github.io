@@ -11,7 +11,7 @@ import { dilKur } from '../kabuk/dil.mjs';
 import { dilSeciciKur } from '../kabuk/dil-secici.mjs';
 import { swKaydet } from '../kabuk/pwa-kayit.mjs';
 import { platformKur } from '../kabuk/platform.mjs';
-import { M, metinSec } from './metin.js';
+import { M, metinSec, bavulOzeti } from './metin.js';
 
 // Giriş, döngü ve kayıt sabitleri. Hiçbiri görsel geçiş süresi ya da eğrisi değildir.
 // Bu dosyada başka sayı sabiti yoktur. Liste test/tokenlar.test.mjs içinde sayılıdır.
@@ -431,6 +431,7 @@ function birakEylem() {
     return;
   }
   sonBirakma = simdi;
+  if (durum.hamleler.length === 1) window.KG?.begin('bir-corap-daha');
   depo.geri = null; // yeni turda ilk eşya bırakıldı. Silinen tur artık geri gelmez.
   nisanX = K.nisanSinirla(durum, nisanX);
   aralikYenile();
@@ -479,6 +480,12 @@ function fermuarEylem(suruklendi, otomatik = false) {
   const sinir = K.fermuarSiniri(durum);
   const sonuc = K.fermuarCek(durum);
   if (!sonuc) return;
+  if (window.KG) {
+    const slug = 'bir-corap-daha';
+    const context = `Bavul ${durum.tohum} · ${durum.kv}`;
+    const onceki = window.KG.get?.(slug)?.runs?.findLast(t => t.context === context);
+    window.KG.finish({ slug, context, ...bavulOzeti(durum, K, otomatik, onceki) });
+  }
   // Sonuç hemen kesinleşir ve kaydedilir. Animasyon yalnız görüntüdür.
   // En iyi sonuç bu eşya sırasına aittir. Patlayan turun teselli puanı en iyi sonuç sayılmaz.
   const kayitli = depo.enIyiler[durum.tohum] || null;

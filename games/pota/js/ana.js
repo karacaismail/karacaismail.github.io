@@ -1,3 +1,4 @@
+import { dalgaGelisiminiKaydet } from '../diller/gelisim-tr.mjs';
 // Pota sahnesi: etkileşim, işaretçi iptali, güvenli yerel kayıt, öğretici ve yardımcı teknoloji bildirimleri.
 // Ekran metinleri js/metinler.js içindedir. Giriş, sunucu, reklam ve izleme yoktur.
 import './klavye.js';
@@ -858,6 +859,8 @@ function olaylariIsle() {
   let atisBitti = false;
   while (oyun.olaylar.length > 0) {
     const olay = oyun.olaylar.shift();
+    if ((olay.tur === 'birak' || olay.tur === 'sarsma') && !oyun.dalgaAtislari.length) window.KG?.begin('pota');
+    if (olay.tur === 'dalga_tamam' || olay.tur === 'kayip') dalgaGelisiminiKaydet(oyun, olay.tur === 'dalga_tamam');
     if (olay.tur === 'atis_sonu') {
       atisBitti = true;
       if (olay.oz <= 0) {

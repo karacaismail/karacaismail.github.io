@@ -903,7 +903,7 @@ function yerlestir(durum, p) {
   durum.evre = 'nisan';
   const tahmin = kapanisTahmini(durum);
   const oncekiPuan = durum.gecmis.length ? durum.gecmis[durum.gecmis.length - 1] : null;
-  durum.gecmis.push({ puan: tahmin.puan, patlar: tahmin.patlar });
+  durum.gecmis.push({ puan: tahmin.puan, patlar: tahmin.patlar, oran });
   durum.olaylar.push({ tur: 'oturdu', oran, artis: tahmin.patlar || (oncekiPuan && oncekiPuan.patlar) ? 0 : tahmin.puan - (oncekiPuan ? oncekiPuan.puan : 0) });
   // Eşik olayı tur boyunca en çok bir kez gelir: gerilim geri inmez.
   if (onceOran < p.catlamaEsigi && oran >= p.catlamaEsigi && oran <= 1) durum.olaylar.push({ tur: 'esik', oran });

@@ -1,6 +1,6 @@
 # Karaca Games
 
-Choose from 12 games and play right in your browser.
+Choose from 27 games and play right in your browser.
 
 - [Tiny Hotel](https://karacaismail.github.io/games/en/tiny-hotel/) Match each guest’s outfit and put their item nearby.
 - [Two Little Friends](https://karacaismail.github.io/games/en/two-little-friends/) Take turns holding the switches. Collect both stars and reach the door.
@@ -14,5 +14,20 @@ Choose from 12 games and play right in your browser.
 - [Yarım Duvar](https://karacaismail.github.io/games/yarim-duvar/) Hold the button to build a wall. If the ball touches the wet wall it falls, and when you let go the wall dries. (Early version)
 - [Kenardan](https://karacaismail.github.io/games/kenardan/) Flick a row or a column from the edge of the tray. Neighbouring stones of the same colour go, and the rest pile up that way. (Early version)
 - [Kor Sekmesi](https://karacaismail.github.io/games/kor-sekmesi/) Bounce the ball off the paddle five times and break the shells. On the fifth bounce it turns to ember and pierces the cores. (Early version)
+- [Kapak](https://karacaismail.github.io/games/kapak/) Flick the caps into one another and flip them all face up. (Early version · In Turkish)
+- [Ben Keserim Sen Seç](https://karacaismail.github.io/games/ben-keserim-sen-sec/) Divide the field fairly. Your score comes from the least happy sibling. (Early version · In Turkish)
+- [Arık](https://karacaismail.github.io/games/arik/) Dig channels to share water among the fields. (Early version · In Turkish)
+- [Martı Cemil](https://karacaismail.github.io/games/marti-cemil/) Toss sesame bread to the flock. Keep an eye on the hungriest gull. (Early version · In Turkish)
+- [Yufka](https://karacaismail.github.io/games/yufka/) Roll the dough across the tray without tearing it. (Early version · In Turkish)
+- [Yeni Sildim](https://karacaismail.github.io/games/yeni-sildim/) Mop the floor and keep footprints off the wet tiles. (Early version · In Turkish)
+- [Müsait Bir Yerde](https://karacaismail.github.io/games/musait-bir-yerde/) Slide the minibus to drop each passenger near their door. (Early version · In Turkish)
+- [Halay Başı](https://karacaismail.github.io/games/halay-basi/) Lead the dance and watch the swinging end of the line. (Early version · In Turkish)
+- [Damdan Dama](https://karacaismail.github.io/games/damdan-dama/) Keep your flock together to recruit birds above the rooftops. (Early version · In Turkish)
+- [Mandal](https://karacaismail.github.io/games/mandal/) Stretch the line to launch laundry onto the sunny clothesline. (Early version · In Turkish)
+- [Topu Kesti](https://karacaismail.github.io/games/topu-kesti/) Knock down the targets while keeping the windows intact. (Early version · In Turkish)
+- [Askıda Çay](https://karacaismail.github.io/games/askida-cay/) Balance the swinging tray to serve tea without spilling it. (Early version · In Turkish)
+- [Üç Tel](https://karacaismail.github.io/games/uc-tel/) Lay wires along your arrow paths. Bounce your last shot off them. (Early version · In Turkish)
+- [Buzdan İz](https://karacaismail.github.io/games/buzdan-iz/) Cross your comet trail to claim areas of the sky. (Early version · In Turkish)
+- [Sığmadım](https://karacaismail.github.io/games/sigmadim/) Eat to grow but leave enough room to get back out. (Early version · In Turkish)
 
 karacahanismail@gmail.com

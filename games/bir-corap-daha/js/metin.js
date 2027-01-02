@@ -181,3 +181,29 @@ export function metinSec(dil) {
     enIyiYeni: (n) => t('enIyi') + ' ✓ · ' + once(n), enIyiSonuc: rekor, duyuruSonucPuan: puan, duyuruTeselli: puan
   });
 }
+
+// Kayıtlı eski yerleşimlerde ara gerilim ölçülmediyse sayı uydurma.
+export function bavulOzeti(d, K, otomatik, onceki) {
+  const s = d.sonuc;
+  const en = K.enIyiDurma(d);
+  const yuzde = oran => `%${Math.round(100 * oran)}`;
+  const steps = d.hamleler.map((x, i) => {
+    const g = d.gecmis[i];
+    const konum = yuzde(x / K.BAVUL.genislik);
+    const gerilim = Number.isFinite(g?.oran) ? ` · Gerilim ${yuzde(g.oran)}` : '';
+    const eski = onceki?.path?.[i];
+    const yer = eski ? ` · Önceki turda soldan ${yuzde(eski[0])}` : '';
+    return `${K.ESYALAR[d.sira[i]].ad} · Soldan ${konum}${yer}${gerilim}${g ? g.patlar ? ' · Taştı' : ` · Kapatırsanız ${g.puan} puan` : ''}`;
+  });
+  steps.push(otomatik ? 'Bavul taştı. Fermuar zorlanınca bavul patladı.' : s.patladi ? 'Fermuarı çektiniz, bavul patladı.' : 'Fermuarı kapattınız.');
+  const tavan = d.govdeler.reduce((puan, g) => puan + K.ESYALAR[g.tur].puan, 0);
+  return {
+    score: s.puan, unit: 'puan', win: !s.patladi,
+    skill: s.patladi ? 0 : Math.min(100, Math.round(s.verim * s.puan / tavan)), steps,
+    path: d.govdeler.map((g, i) => [d.hamleler[i] / K.BAVUL.genislik, Math.max(0, Math.min(1, g.y / K.BAVUL.derinlik))]),
+    metrics: { "Gerilim": yuzde(s.oran), "Verim": `%${s.verim}`, 'Eşya': s.esyaSayisi, 'Çatlak': s.catlaklar.length,
+      'En iyi durak': en ? `${en.esya}. eşya · ${en.puan} puan` : 'Yok', 'Taşıran': s.tasiran || 'Yok' },
+    tip: en && (s.patladi || en.puan > s.puan) ? `${en.esya}. eşyadan sonra kapatırsanız ${en.puan} puan alırsınız.`
+      : s.catlaklar.length ? 'Kırılgan eşyaların üstüne ağır eşya koymayın.' : 'Sıradaki eşyayı bırakmadan önce gerilim tahminini kontrol edin.'
+  };
+}

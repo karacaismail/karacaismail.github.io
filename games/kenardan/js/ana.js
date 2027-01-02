@@ -445,6 +445,7 @@ function hamleYap(hamle) {
     return false
   }
   o.durum = r.durum
+  if (!o.hamleler.length) window.KG?.begin('kenardan')
   o.hamleler.push(hamle)
   o.yedek = null
   o.yonKipi = false
@@ -508,6 +509,18 @@ function hamleYap(hamle) {
 function bitir(s, gecikme = 0) {
   o.bitti = true
   o.sonSonuc = s
+  const yonler = { '>': 'sağa', '<': 'sola', v: 'aşağı', '^': 'yukarı' }
+  const giden = o.durum.giden
+  window.KG?.finish({
+    slug: 'kenardan', context: o.tur === 'bolum' ? `Bölüm ${bolumNo()}` : `Günlük ${o.kimlik}`,
+    score: s.puan, unit: 'puan', win: s.centik > 0,
+    skill: Math.round(T.gelisim.tas * giden / Math.max(1, giden + s.kalan) + T.gelisim.centik * s.centik),
+    metrics: { 'Fiske': s.kullanilan, 'Kalan taş': s.kalan, 'Çentik': s.centik,
+      'Fiske başına taş': +(giden / Math.max(1, s.kullanilan)).toFixed(1), 'Usta hedefi': s.usta },
+    steps: o.hamleler.map((h, i) => `${i + 1}. ${h[0] === 'S' ? 'Satır' : 'Sütun'} ${h.slice(1, -1)} · ${yonler[h.at(-1)]}`),
+    tip: s.kalan ? 'Son taşları yalnız bırakmamak için aynı renkteki grupları yan yana getirin.'
+      : 'Fiske sayısını düşürmek için ilk hamlede daha büyük bir grup oluşturmayı deneyin.',
+  })
   o.yonKipi = false
   const k = karne()
   if (!o.sayildi) {

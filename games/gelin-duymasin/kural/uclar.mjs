@@ -21,3 +21,26 @@ export function duranUclar({ tur, yon }, z) {
   }
   return uclar
 }
+
+// Her adımda gerçek göndereni koru. Gevezenin dalları tek sıra değildir.
+export function fisiltiOzeti(oyun, z, ad, cevrilen, salon, yildiz) {
+  const ok = ['↑', '→', '↓', '←']
+  const plan = cevrilen.map(i => `${ad[i]} ${ok[oyun.ilkYon[i]]} → ${ok[oyun.yon[i]]}`)
+  const steps = [plan.length ? `Plan · ${plan.join(', ')}` : 'Plan · İlk yönler korundu.']
+  for (const { kim, kimden, yon } of z.adimlar) {
+    steps.push(kimden < 0 ? `İlk fısıltı · ${ad[kim]}` : `${ad[kimden]} ${ok[yon]} ${ad[kim]}`)
+  }
+  if (z.gelinDuydu) steps.push(`${ad[z.suclu]} ${ok[z.sucluYon]} Gelin`)
+  const uc = duranUclar(oyun, z).find(u => u.neden !== 'sir-kupu')
+  const score = Math.max(0, z.sonuc)
+  return {
+    slug: 'gelin-duymasin', context: salon.ad, score, unit: 'kişi', win: !z.gelinDuydu,
+    skill: Math.round(100 * score / salon.enIyi), steps,
+    metrics: { 'İlk kişi': ad[oyun.fisilti], 'Yönü değişen': plan.length, 'Duyan davetli': z.adimlar.length,
+      'Suçlu': z.gelinDuydu ? ad[z.suclu] : 'Yok', 'Yıldız': yildiz },
+    tip: z.gelinDuydu ? `${ad[z.suclu]} için gelini görüş alanının dışında bırakan bir yön seçin.`
+      : score === salon.enIyi ? 'Aynı sayıya farklı bir başlangıçla ulaşmayı deneyin.'
+      : uc ? `${ad[uc.kim]} için henüz duymayan bir komşuya giden yönü deneyin.`
+      : 'Sır küpünden önceki kişiyi başka bir komşuya çevirin.'
+  }
+}

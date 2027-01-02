@@ -16,6 +16,7 @@ const dondur = (x) => {
 }
 
 export const T = dondur({
+  gelisim: { tas: 70, centik: 10 },
   // Prosedürel ses. Süreler saniye, frekanslar Hz. Tek dizi: beş sesli sol dizisi, iki oktav.
   ses: {
     ana: 0.55,

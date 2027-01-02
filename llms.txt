@@ -159,6 +159,21 @@ GitHub Pages ile yayınlanan sayfalar. Listede taslaklar, denemeler ve başka ma
 - [Yarım Duvar](https://karacaismail.github.io/games/yarim-duvar/): Düğmeyi basılı tutun ve duvarı örün. Top ıslak duvara değerse duvar yıkılır, bırakınca duvar kurur. Erken sürüm.
 - [Kenardan](https://karacaismail.github.io/games/kenardan/): Bir sırayı ya da sütunu kenardan fiskeleyin. Aynı renkli komşu taşlar gider, kalan taşlar o yöne yığılır. Erken sürüm.
 - [Kor Sekmesi](https://karacaismail.github.io/games/kor-sekmesi/): Topu çubukla beş kez sektirin ve kabukları kırın. Beşinci sekmede top kor olur ve özleri deler. Erken sürüm.
+- [Kapak](https://karacaismail.github.io/games/kapak/): Kapakları birbirine çarptırın. Hepsini yüzü yukarı çevirmeye çalışın. Erken sürüm.
+- [Ben Keserim Sen Seç](https://karacaismail.github.io/games/ben-keserim-sen-sec/): Tarlayı kardeşler arasında bölüştürün. Puanı en az sevinen belirler. Erken sürüm.
+- [Arık](https://karacaismail.github.io/games/arik/): Kanalları kazın ve suyu tarlalara paylaştırın. Erken sürüm.
+- [Martı Cemil](https://karacaismail.github.io/games/marti-cemil/): Simit atarak sürüyü doyurun. En aç martıyı gözden kaçırmayın. Erken sürüm.
+- [Yufka](https://karacaismail.github.io/games/yufka/): Hamuru yırtmadan incecik açarak siniye yayın. Erken sürüm.
+- [Yeni Sildim](https://karacaismail.github.io/games/yeni-sildim/): Zemini silin. Islak yerlere basanlar yeni izler bırakır. Erken sürüm.
+- [Müsait Bir Yerde](https://karacaismail.github.io/games/musait-bir-yerde/): Dolmuşu kaydırıp yolcuları kapılarına yakın indirin. Erken sürüm.
+- [Halay Başı](https://karacaismail.github.io/games/halay-basi/): Mendili yönlendirin. Halay uzadıkça kuyruğun savrulmasını hesaba katın. Erken sürüm.
+- [Damdan Dama](https://karacaismail.github.io/games/damdan-dama/): Güvercinleri birlikte uçurun. Dağınık sürülerden kuşları yanınıza katın. Erken sürüm.
+- [Mandal](https://karacaismail.github.io/games/mandal/): İpi gerip bırakın. Çamaşırı güneşli ipe ulaştırın. Erken sürüm.
+- [Topu Kesti](https://karacaismail.github.io/games/topu-kesti/): Camları koruyarak topla hedefleri düşürün. Erken sürüm.
+- [Askıda Çay](https://karacaismail.github.io/games/askida-cay/): Sallanan tepsiyi dengeleyin ve çayı dökmeden servis edin. Erken sürüm.
+- [Üç Tel](https://karacaismail.github.io/games/uc-tel/): Okların izinden teller kurun. Son atışınızı tellerden sektirin. Erken sürüm.
+- [Buzdan İz](https://karacaismail.github.io/games/buzdan-iz/): Kuyruklu yıldızın izini keserek gökyüzünde alan kapatın. Erken sürüm.
+- [Sığmadım](https://karacaismail.github.io/games/sigmadim/): Yedikçe büyüyün. Çıkışa sığacak kadar yer bırakın. Erken sürüm.
 
 ## Diğer ürünlerim
 

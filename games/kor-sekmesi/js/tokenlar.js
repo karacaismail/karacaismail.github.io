@@ -16,6 +16,7 @@ const dondur = (x) => {
 }
 
 export const T = dondur({
+  gelisim: { duvar: 75, atis: 25, adimSiniri: 100, metinSiniri: 120 },
   aci: { yarimTur: 180 },
   // Tuval keskinliği ve Canvas yazısının alt sınırı (CSS px).
   // yaziYenile: kök yazı boyutu bu kadar karede bir yeniden okunur.

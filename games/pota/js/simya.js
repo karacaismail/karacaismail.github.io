@@ -243,6 +243,7 @@ export function kivilcimBonusuYuzde(kivilcim) {
 }
 
 function dalgaHazirla(oyun) {
+  oyun.dalgaAtislari = [];
   const kip = dalgaBilgisi(oyun.dalga);
   oyun.kip = kip;
   oyun.hedefOz = oyun.oncekiHedef + hedefOzHesapla(oyun.dalga);
@@ -309,6 +310,8 @@ export function oyunOlustur({ tohum = 20270101, ocakKivilcimi = 0, enYuksekDalga
     durum: 'oyun',
     sonTasId: 0,
     kullanilanAtis: 0,
+    dalgaAtislari: [],
+    atisKonumu: null,
     kalanAtis: 7,
     sarsmaHakki: 1,
     sarsmaSarsinti: 0,
@@ -410,6 +413,7 @@ export function tasBirak(oyun, hedefX = oyun.nisanX) {
   const siradaki = oyun.torba.shift();
   oyun.kalanAtis = oyun.torba.length;
   oyun.kullanilanAtis += 1;
+  oyun.atisKonumu = Math.round((sinirliX + 0.3) / 0.6 * 100);
   oyun.aktifAtis = true;
   oyun.atisBekleme = 0.26;
   oyun.durgunSayac = 0;
@@ -435,6 +439,7 @@ export function potayiSars(oyun) {
   if (oyun.durum !== 'oyun' || oyun.sarsmaHakki <= 0 || oyun.taslar.length === 0) return false;
   if (oyun.aktifAtis) atisiBitir(oyun, false);
   oyun.sarsmaHakki -= 1;
+  oyun.atisKonumu = null;
   oyun.sarsmaSarsinti = 1.0;
   oyun.aktifAtis = true;
   oyun.durgunSayac = 0;
@@ -653,6 +658,8 @@ function atisiBitir(oyun, tasmaDenetle = true) {
   oyun.sonTamamlananAtisOz = oyun.sonAtisOz;
   oyun.sonTamamlananZincir = oyun.zincirAdimi;
   if (oyun.zincirAdimi > (oyun.dalgaEnUzunZincir || 0)) oyun.dalgaEnUzunZincir = oyun.zincirAdimi;
+  // Önizleme kopyasının asıl oyuna atış eklememesi için yeni dizi oluştur.
+  oyun.dalgaAtislari = [...oyun.dalgaAtislari, { x: oyun.atisKonumu, oz: oyun.sonAtisOz, zincir: oyun.zincirAdimi }];
   oyun.olaylar.push({ tur: 'atis_sonu', oz: oyun.sonAtisOz, zincir: oyun.zincirAdimi });
 
   if (tasmaDenetle) {

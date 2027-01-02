@@ -7,6 +7,7 @@ import { hucreAnahtari, lavDurumu } from '../kurallar/motor.mjs';
 const HUCRE = { EN_AZ: 3, EN_COK: 7, INCELEME: 24 };
 
 export function haritaKur({ tuval, kutu, yonDugmeleri }) {
+  const izler = new WeakMap();
   const anaBaglam = tuval.getContext('2d');
   let renk = null;
   let hucre = 5;
@@ -113,6 +114,20 @@ export function haritaKur({ tuval, kutu, yonDugmeleri }) {
       c2.beginPath(); c2.arc(d.exitC * s + s / 2, d.exitR * s + s / 2, s / 2, 0, Math.PI * 2); c2.stroke();
     }
 
+    // A hollow diamond tracks the same step of the personal best. Respect the fog.
+    if (!izler.has(d)) izler.set(d, window.KG?.get('monster-maze-3d').best['Bölüm ' + (d.idx + 1)]);
+    const iz = izler.get(d);
+    if (iz?.path?.length && iz.score > 0) {
+      const i = Math.min(iz.path.length - 1, Math.round(d.adimSayisi * (iz.path.length - 1) / iz.score));
+      const [x,y] = iz.path[i];
+      const c = Math.round(x * (d.cols - 1)), r = Math.round(y * (d.rows - 1));
+      if (gorunur(c,r) && (c !== d.px || r !== d.py)) {
+        const a = (c + .5) * s, b = (r + .5) * s;
+        c2.save(); c2.strokeStyle = renk.oyuncu; c2.lineWidth = Math.max(1,s/5);
+        c2.beginPath(); c2.moveTo(a,b-s/2); c2.lineTo(a+s/2,b); c2.lineTo(a,b+s/2); c2.lineTo(a-s/2,b);
+        c2.closePath(); c2.stroke(); c2.restore();
+      }
+    }
     c2.fillStyle = renk.oyuncu;
     c2.beginPath(); c2.arc(d.px * s + s / 2, d.py * s + s / 2, s * 0.7, 0, Math.PI * 2); c2.fill();
   }

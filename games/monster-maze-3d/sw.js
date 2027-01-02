@@ -1,7 +1,7 @@
 // Çevrimdışı çalışan service worker. pwa/sw-uret.mjs bu şablondan sw.js üretir. Elle düzenlemeyin.
 // Önbellek sürümlüdür. Yeni sürüm yalnız bu oyunun eski önbelleklerini siler. Başka oyunlara dokunmaz.
 const ONEK = 'oyun-monster-maze-3d-'
-const SURUM = '0.0.0-fa03694b6246'
+const SURUM = '0.0.0-d5cd055bd82f'
 const DOSYALAR = [
   "./",
   "diller/ar.json",
@@ -77,6 +77,7 @@ const DOSYALAR = [
   "src/kurallar/icerik.mjs",
   "src/kurallar/kayit.mjs",
   "src/kurallar/motor.mjs",
+  "src/metin/gelisim-tr.mjs",
   "src/metin/metin.mjs",
   "src/metin/tr.mjs",
   "src/portre/Alev.png",
@@ -93,7 +94,9 @@ const DOSYALAR = [
   "vendor/outfit/outfit-latin-ext-wght-normal.woff2",
   "vendor/outfit/outfit-latin-wght-normal.woff2",
   "vendor/three/LICENSE",
-  "vendor/three/three.module.min.js"
+  "vendor/three/three.module.min.js",
+  "../gelisim/core.js",
+  "../gelisim/link.css"
 ]
 const AD = ONEK + SURUM
 const KAPSAM = new URL('./', self.location.href)
@@ -120,7 +123,7 @@ self.addEventListener('fetch', (olay) => {
   const istek = olay.request
   if (istek.method !== 'GET') return
   const adres = new URL(istek.url)
-  if (adres.origin !== KAPSAM.origin || !adres.pathname.startsWith(KAPSAM.pathname)) return
+  if (adres.origin !== KAPSAM.origin || (!adres.pathname.startsWith(KAPSAM.pathname) && !DOSYALAR.some(d=>new URL(d,KAPSAM).pathname===adres.pathname))) return
   olay.respondWith(
     caches.open(AD).then(async (kasa) => {
       const hazir = await kasa.match(istek, {ignoreSearch: true})
