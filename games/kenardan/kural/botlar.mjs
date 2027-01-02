@@ -209,6 +209,58 @@ export const oyuncuSecici = (yanilma, derinlik = 1) => (d, adaylar, rnd) => {
   return sec(liste, rnd);
 };
 
+// ---------- Geri alma kullanan oyuncu ----------
+
+// Adayın bir hamle sonraki puanı. Küçük olan iyidir. Boşalan tahta en iyisidir.
+export const adayPuani = (a) => (kalanTas(a.sonraki) === 0 ? -1 : tahtaPuani(a.sonraki));
+
+// Oyundaki "Geri alın" düğmesini kullanan oyuncu modeli. Deneme başına "hak" kadar geri alır (oyunda 3).
+// İki durumda geri alır:
+//   1. Tur geçemeden bittiyse. Son hamleyi geri alır ve başka hamle dener (sonuç yaprağındaki "Son hamleyi geri alın").
+//   2. İsteğe bağlı: yaptığı hamle, görebildiği en iyi hamleden kötü bir tahta bıraktıysa. Bunu "farkEtme" olasılığıyla fark eder.
+//      Varsayılan 0'dır: model yalnız birinci durumu kullanır. O zaman aynı tohumda geri almayan modelin geçtiği her oyunu geçer.
+// Geri alınan hamle fiske harcamaz (oyundaki gibi) ve aynı tahtada yeniden seçilmez.
+// hak 0 iken oyna() ile aynı oyunu oynar. Bu bir bot modelidir. İnsan ölçümü değildir.
+// Döner: { durum, hamleler, geriAlma (kullanılan hak) }
+export function geriAlarakOyna(durum, secici, rnd, secenek = {}) {
+  const hak = secenek.hak ?? 3;
+  const farkEtme = secenek.farkEtme ?? 0;
+  let kalan = hak;
+  let d = durum;
+  let yasak = new Set();
+  const yol = [];
+  const yigin = [];
+  for (let tur = 0; ; tur++) {
+    if (kalanTas(d) === 0) break;
+    let adaylar = hamleler(d);
+    if (yasak.size) adaylar = adaylar.filter((a) => !yasak.has(hamleMetni(a.yon, a.sira)));
+    if (!adaylar.length) {
+      if (kalanTas(d) > d.izin && kalan > 0 && yigin.length) {
+        const onceki = yigin.pop();
+        yasak = onceki.yasak;
+        yasak.add(yol.pop());
+        d = onceki.durum;
+        kalan--;
+        continue;
+      }
+      break;
+    }
+    const s = secici(d, adaylar, rnd, tur);
+    if (!s) break;
+    const ad = hamleMetni(s.yon, s.sira);
+    if (farkEtme > 0 && kalan > 0 && adaylar.length > 1) {
+      let en = Infinity;
+      for (const a of adaylar) { const p = adayPuani(a); if (p < en) en = p; }
+      if (adayPuani(s) > en && rnd.tam(1000) < farkEtme * 1000) { yasak.add(ad); kalan--; continue; }
+    }
+    yigin.push({ durum: d, yasak });
+    yol.push(ad);
+    d = s.sonraki;
+    yasak = new Set();
+  }
+  return { durum: d, hamleler: yol, geriAlma: hak - kalan };
+}
+
 // Işın araması. Önce kalan taşı, sonra fiske sayısını en aza indirir.
 // secenek: genislik (64), yonler (izinli yönler), enFazla (fiske sınırı), agirlik,
 // erkenDur (ışındaki bütün tahtalar çıkmazsa aramayı keser. Sonuç değişmez, yalnız boşa arama kısalır).

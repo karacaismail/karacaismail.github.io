@@ -19,7 +19,8 @@ export const T = dondur({
   aci: { yarimTur: 180 },
   // Tuval keskinliği ve Canvas yazısının alt sınırı (CSS px).
   // yaziYenile: kök yazı boyutu bu kadar karede bir yeniden okunur.
-  tuval: { dprEnCok: 3, yaziEnAz: 14, yaziYenile: 20 },
+  // Kesirli tuval ölçeğinde piksel yuvarlamasından sonra da 14 px sınırını korur.
+  tuval: { dprEnCok: 3, yaziEnAz: 15, yaziYenile: 20 },
 
   // Girdi. Hızlar dünya birimi / sn.
   oyun: {
@@ -35,13 +36,22 @@ export const T = dondur({
     nisanAdim: 5, // duran topta yön düğmesine klavyeyle basışta çubuk adımı
     ipucuTekrar: 3, // ipucu ilk üç topta ve ilk üç kor atışta görünür
     gucIpucuTekrar: 2, // güç ipucu ilk iki güç alınana kadar görünür
-    kuralIpucuSure: 5, // öz topu geri itince kural ipucunun kaldığı süre (sn)
+    ipucuEnAz: 2.5, // bir ipucu en az bu kadar saniye görünür: satır okunmadan değişmez
+    bantSatir: 2, // olay başlığında aynı anda görünen satır
+    bantKuyruk: 4, // sırada bekleyebilen başlık sayfası
+    uzunZincir: 5, // zincir bu adımdan sonra ses ve titreşim deseni değişir
   },
+  // Ölçüm: test kancasının tuttuğu hesap süresi örneği sayısı.
+  olcum: { ornek: 240 },
   // Nişan. Açılar derece.
   nisan: {
     oluBolge: 12, // topun bu kadar üstünden aşağısı açı seçmez
     histerezis: 3.2, // çentik yarısı 2,5 derecedir
     topDokunma: 30, // kora dokunup atma alanının yarıçapı
+    yansimaCeza: 6, // dokunmayla seçimde yansımadan sonraki yol parçasının ödediği pay (birim)
+    yapisma: 1.5, // fare: komşu çentiğe geçmek için gereken uzaklık farkı (birim)
+    surukleOran: 0.5, // dokunma: yatay sürüklemede birim başına derece. Bütün aralık 280 birimdir
+    surukleEsik: 6, // bu kadar birimden kısa kayma sürükleme sayılmaz
     ic: 16,
     dis: 26,
     disBuyuk: 31,
@@ -60,6 +70,14 @@ export const T = dondur({
   // Fırlatış yolu ve iniş işareti. Ölçüler dünya birimi.
   yol: { kalinlik: 2, desen: [1, 6], uc: 3.5 },
   inis: { yaricap: 9, kalinlik: 2, cizgiBoy: 26, desen: [3, 4], nabiz: 0.18 },
+  // Fırlatış planı: duran topta iniş işareti. son: son hazırlık fırlatışı, kor buradan atılır (dolu göz ve üç çentik).
+  plan: { yaricap: 7, kalinlik: 2, cizgiBoy: 14, sonYaricap: 5.5, sonHale: 20, sonIc: 12, sonDis: 22, sonAci: 30, sonKalinlik: 2.5 },
+  // Açı cetveli: nişanda sahnenin üstünde, her çentiğin sabit yeri vardır. Ölçüler dünya birimi.
+  cetvel: { orta: 22, boy: 8, boyBuyuk: 14, boySecili: 24, kalin: 1.5, kalinSecili: 4, ucgen: 6, ucgenPay: 4 },
+  // Duvar hedefi: sahnenin üst sol köşesinde yazı, sağda top gözleri. Ölçüler dünya birimi.
+  hedef: { kenar: 8, orta: 20, goz: 4.5, gozAra: 14, kalinlik: 1.5, fazla: 3, fazlaGoz: 2 },
+  // Tav işareti: ısınan özün üstündeki çift çentik ve parlak çerçeve.
+  tav: { hale: 20, kalinlik: 2 },
 
   // Süreler (sn).
   sure: { parlama: 0.28, cubukNabiz: 0.18 },
@@ -111,6 +129,14 @@ export const T = dondur({
     firlatYol: 0.7,
     inis: 0.9,
     inisCizgi: 0.45,
+    plan: 0.75,
+    planSon: 0.95,
+    planHale: 0.45,
+    cetvel: 0.55,
+    cetvelZemin: 0.5,
+    hedef: 0.9,
+    hedefSonuk: 0.45,
+    tavHale: 0.6,
   },
 
   // Parçacıklar. hiz birim / sn, omur sn, boy birim. kalkis: yukarı doğru ilk itiş.
@@ -119,6 +145,7 @@ export const T = dondur({
     yercekimi: 380,
     kabuk: { adet: 7, hiz: 95, omur: 0.55, boy: 3.2, kalkis: 40, kare: true },
     oz: { adet: 14, hiz: 190, omur: 0.6, boy: 2.6, kalkis: 30 },
+    tav: { adet: 6, hiz: 70, omur: 0.45, boy: 2.2, kalkis: 60 },
     duman: { adet: 8, hiz: 45, omur: 0.8, boy: 4.5, kalkis: 70 },
     kacti: { adet: 10, hiz: 120, omur: 0.6, boy: 3, kalkis: 160 },
     senlik: { adet: 26, hiz: 230, omur: 1, boy: 2.8, kalkis: 90 },
@@ -127,6 +154,12 @@ export const T = dondur({
   halka: {
     enAzKalinlik: 0.6,
     red: { r0: 8, r1: 24, sure: 0.28, kalinlik: 2.5 },
+    tav: { r0: 6, r1: 30, sure: 0.4, kalinlik: 3 },
+    // Kor sönmesi: neden başına ayrı biçim. Kabuk dar ve kalın, tavan geniş ve ince, yansıma iç içe iki halka.
+    sonduKabuk: { r0: 6, r1: 20, sure: 0.32, kalinlik: 5 },
+    sonduTavan: { r0: 10, r1: 64, sure: 0.5, kalinlik: 1.5 },
+    sonduYansima: { r0: 4, r1: 30, sure: 0.45, kalinlik: 3 },
+    sonduYansimaIc: { r0: 2, r1: 16, sure: 0.45, kalinlik: 3 },
     oz: { r0: 8, r1: 36, sure: 0.4, kalinlik: 3 },
     guc: { r0: 10, r1: 70, sure: 0.7, kalinlik: 4 },
     sekme: { r0: 10, r1: 44, sure: 0.35, kalinlik: 3 },
@@ -188,7 +221,32 @@ export const T = dondur({
         { tur: 'sine', gam: 12, sure: 0.25, kazanc: 0.12, gecikme: 0.08 },
         { tur: 'sine', gam: 14, sure: 0.4, kazanc: 0.12, gecikme: 0.16 },
       ],
-      sondu: [{ gurultu: true, f: 600, f2: 160, q: 0.6, sure: 0.3, kazanc: 0.14 }],
+      // Soğuk top özü ısıttı: sıcak, yükselen kısa ses.
+      tav: [
+        { tur: 'sine', f: 392, f2: 587, sure: 0.16, kazanc: 0.12 },
+        { tur: 'triangle', f: 784, sure: 0.1, kazanc: 0.05, gecikme: 0.05 },
+      ],
+      // Zincirin beşinci adımından sonra: aynı gam, üstüne parlak bir kat.
+      ozUzun: [
+        { tur: 'sine', gam: 5, sure: 0.34, kazanc: 0.2 },
+        { tur: 'triangle', gam: 5, kat: 2, sure: 0.22, kazanc: 0.1 },
+        { tur: 'sine', gam: 5, kat: 3, sure: 0.16, kazanc: 0.06, gecikme: 0.03 },
+        { gurultu: true, f: 4200, q: 1.5, sure: 0.05, kazanc: 0.12 },
+      ],
+      // Kor sönmesi, neden başına ayrı ses. Kabuk: tok çarpma. Tavan: yukarı süzülen tıslama. Yansıma: iki kısa tık. Ocak: alçalan uğultu.
+      sonduKabuk: [
+        { gurultu: true, f: 420, f2: 140, q: 1.1, sure: 0.18, kazanc: 0.22 },
+        { tur: 'sine', f: 160, f2: 90, sure: 0.16, kazanc: 0.1 },
+      ],
+      sonduTavan: [{ gurultu: true, f: 900, f2: 2600, q: 0.6, sure: 0.32, kazanc: 0.12 }],
+      sonduYansima: [
+        { tur: 'sine', f: 1320, sure: 0.06, kazanc: 0.08 },
+        { tur: 'sine', f: 990, sure: 0.08, kazanc: 0.08, gecikme: 0.09 },
+        { gurultu: true, f: 700, f2: 200, q: 0.7, sure: 0.2, kazanc: 0.08, gecikme: 0.09 },
+      ],
+      sonduOcak: [{ tur: 'sawtooth', f: 180, f2: 70, sure: 0.3, kazanc: 0.08 }],
+      // Seçilemeyen dokunuş: kısa, alçak uyarı.
+      aciYok: [{ tur: 'triangle', f: 220, sure: 0.09, kazanc: 0.1 }],
       kacti: [{ tur: 'sawtooth', f: 220, f2: 62, sure: 0.4, kazanc: 0.1 }],
       ekTop: [
         { tur: 'triangle', gam: 7, sure: 0.12, kazanc: 0.12, gecikme: 0.12 },
@@ -208,9 +266,11 @@ export const T = dondur({
     },
   },
   // Titreşim desenleri (ms): titre, dur, titre.
-  titresim: { hafif: [8], sekme: [14], nisan: [20, 40, 30], kor: [30], kacti: [40, 50, 40], duvar: [16, 50, 16, 50, 30] },
+  // tav: özün ısındığı an. zincir: zincirin beşinci adımından sonraki her öz.
+  titresim: { hafif: [8], tav: [12], sekme: [14], zincir: [10, 24, 16], nisan: [20, 40, 30], kor: [30], kacti: [40, 50, 40], duvar: [16, 50, 16, 50, 30] },
   // Kayıt denetimi: sayaçların kabul edilen üst sınırı.
-  depo: { sayacTavan: 100000000 },
+  // gunlukGecmis: Günün Duvarı için tutulan sonuç sayısı. isaretTavan: bir koşudaki kor işareti toplamının üst sınırı.
+  depo: { sayacTavan: 100000000, gunlukGecmis: 7, isaretTavan: 100000 },
 })
 
 // --- CSS tokenlarını okuma ---------------------------------------------------------

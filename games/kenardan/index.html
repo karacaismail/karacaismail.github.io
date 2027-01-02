@@ -1,28 +1,62 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f3ebdd">
 <meta name="description" content="Kenardan: bir sırayı kaydırın, fiske kenardan girsin, bütün taşlar o yöne yığılsın. Tepsiyi en az fiskeyle boşaltın.">
+<meta name="application-name" content="Kenardan">
+<meta name="apple-mobile-web-app-title" content="Kenardan">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kenardan">
+<meta property="og:description" content="Bir sırayı kaydırın, taşlar o yöne yığılsın. Tepsiyi en az fiskeyle boşaltın.">
+<meta property="og:image" content="simgeler/paylasim.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="yukleme-hatasi" content="Oyun açılamadı. Sayfayı yenileyin. The game could not load. Reload the page.">
 <title>Kenardan</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="simgeler/favicon.ico" sizes="48x48">
+<link rel="icon" href="simgeler/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="simgeler/apple-touch-icon.png">
 <link rel="preload" href="fonts/outfit.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="css/tokenlar.css">
+<link rel="stylesheet" href="kabuk/guvenli-alan.css">
+<link rel="stylesheet" href="kabuk/dil-secici.css">
 <link rel="stylesheet" href="css/oyun.css">
 </head>
 <body>
+<!-- Ekran metni burada yazılmaz. data-m (metin), data-m-ad (erişilebilir ad) ve data-m-liste (liste) anahtarları js/metin.js içindeki M nesnesini gösterir. -->
 <main id="oyun">
-  <h1 class="gorunmez">Kenardan</h1>
+  <h1 class="gorunmez" data-m="ad"></h1>
 
   <header id="ust">
-    <button type="button" id="bolumAc" class="dugme dugme-baslik" aria-haspopup="dialog" aria-describedby="bolumAcYardim"><span class="dugme-metin" id="bolumAdi">Bölüm 1</span></button>
-    <span id="bolumAcYardim" class="gorunmez">Bölüm listesini açar.</span>
-    <dl id="sayaclar">
-      <div class="sayac"><dt>Fiske</dt><dd id="fiskeSayi">0</dd></div>
-      <div class="sayac"><dt>Taş</dt><dd id="tasSayi">0</dd></div>
-      <div class="sayac"><dt>Usta</dt><dd id="ustaSayi">0</dd></div>
-    </dl>
-    <button type="button" id="menuAc" class="dugme dugme-simge" aria-haspopup="dialog" aria-label="Duraklatın ve menüyü açın">
+    <button type="button" id="bolumAc" class="dugme dugme-baslik" aria-haspopup="dialog" aria-describedby="bolumAcYardim"><span class="dugme-metin" id="bolumAdi"></span></button>
+    <span id="bolumAcYardim" class="gorunmez" data-m="ekran.bolumAcYardim"></span>
+    <div id="sayaclar">
+      <p class="sayac" id="sayacFiske">
+        <span class="sayac-gorunen" aria-hidden="true">
+          <span class="sayac-ust"><span class="sayac-ad" data-m="sayac.fiske"></span><span class="sayac-sayi" id="fiskeHarcanan"></span></span>
+          <span class="sayac-alt" id="fiskeUsta"></span>
+          <span class="sayac-alt" id="fiskeKalan"></span>
+        </span>
+        <span class="gorunmez" id="sayacFiskeTam"></span>
+      </p>
+      <p class="sayac" id="sayacTas">
+        <span class="sayac-gorunen" aria-hidden="true">
+          <span class="sayac-ust"><span class="sayac-ad" data-m="sayac.tas"></span><span class="sayac-sayi" id="tasSayi"></span></span>
+          <span class="sayac-alt" id="tasIzin"></span>
+          <span class="sayac-alt" id="tasFark"></span>
+        </span>
+        <span class="gorunmez" id="sayacTasTam"></span>
+      </p>
+    </div>
+    <button type="button" id="menuAc" class="dugme dugme-simge" aria-haspopup="dialog" data-m-ad="ekran.menuAc">
       <span class="dugme-metin"><svg class="simge" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14M16 5v14"/></svg></span>
     </button>
   </header>
@@ -30,99 +64,98 @@
   <p id="durumSatiri"></p>
   <p id="canli" class="gorunmez" role="status" aria-live="polite" aria-atomic="true"></p>
 
-  <div id="tahta" tabindex="0" role="application" aria-label="Oyun tahtası" aria-describedby="tahtaYardim">
+  <div id="tahta" dir="ltr" tabindex="0" role="application" aria-describedby="tahtaYardim">
     <canvas id="tuval" aria-hidden="true"></canvas>
   </div>
-  <p id="tahtaYardim" class="gorunmez">Ok tuşlarıyla bir hücre seçin. Boşluk tuşu yön seçimini açar. Bir ok tuşu yönü önizler. Enter tuşu yollar. Esc tuşu vazgeçer. Odak tahtadayken Z geri alır, R baştan alır, P duraklatır, İ hamle gösterir.</p>
+  <p id="tahtaYardim" class="gorunmez" data-m="ekran.tahtaYardim"></p>
 
   <div id="alt">
     <div id="eylemler">
-      <button type="button" id="geriAl" class="dugme"><span class="dugme-metin">Geri alın</span></button>
-      <button type="button" id="yeniden" class="dugme"><span class="dugme-metin">Baştan alın</span></button>
-      <button type="button" id="bitir" class="dugme" hidden><span class="dugme-metin">Burada bitirin</span></button>
-      <button type="button" id="ipucu" class="dugme" hidden><span class="dugme-metin">Hamle gösterin</span></button>
+      <button type="button" id="geriAl" class="dugme"><span class="dugme-metin" data-m="ekran.geriAl"></span></button>
+      <button type="button" id="yeniden" class="dugme"><span class="dugme-metin" data-m="ekran.yeniden"></span></button>
+      <button type="button" id="bitir" class="dugme" hidden><span class="dugme-metin" data-m="ekran.bitir"></span></button>
+      <button type="button" id="ipucu" class="dugme" hidden><span class="dugme-metin" data-m="ekran.ipucu"></span></button>
     </div>
-    <div id="yonler" role="group" aria-label="Kaydırma yönü" hidden>
-      <button type="button" class="dugme dugme-simge" data-yon="&lt;" aria-pressed="false" aria-label="Sola kaydırın"><span class="dugme-metin"><svg class="simge" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></button>
-      <button type="button" class="dugme dugme-simge" data-yon="^" aria-pressed="false" aria-label="Yukarı kaydırın"><span class="dugme-metin"><svg class="simge" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></button>
-      <button type="button" class="dugme dugme-simge" data-yon="v" aria-pressed="false" aria-label="Aşağı kaydırın"><span class="dugme-metin"><svg class="simge" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></button>
-      <button type="button" class="dugme dugme-simge" data-yon="&gt;" aria-pressed="false" aria-label="Sağa kaydırın"><span class="dugme-metin"><svg class="simge" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
-      <button type="button" id="yonVazgec" class="dugme"><span class="dugme-metin">Vazgeçin</span></button>
+    <div id="yonler" dir="ltr" role="group" data-m-ad="ekran.yonler" hidden>
+      <button type="button" class="dugme dugme-simge" data-yon="&lt;" aria-pressed="false"><span class="dugme-metin"><svg class="simge" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></button>
+      <button type="button" class="dugme dugme-simge" data-yon="^" aria-pressed="false"><span class="dugme-metin"><svg class="simge" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></button>
+      <button type="button" class="dugme dugme-simge" data-yon="v" aria-pressed="false"><span class="dugme-metin"><svg class="simge" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></button>
+      <button type="button" class="dugme dugme-simge" data-yon="&gt;" aria-pressed="false"><span class="dugme-metin"><svg class="simge" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+      <button type="button" id="yonVazgec" class="dugme"><span class="dugme-metin" data-m="ekran.vazgec"></span></button>
     </div>
   </div>
 
   <section id="sonuc" aria-labelledby="sonucBaslik" hidden>
     <div class="sonuc-ust">
       <h2 id="sonucBaslik"></h2>
-      <button type="button" id="sonucBak" class="dugme" aria-expanded="true" aria-controls="sonucGovde"><span class="dugme-metin">Tahtaya bakın</span></button>
+      <button type="button" id="sonucBak" class="dugme" aria-expanded="true" aria-controls="sonucGovde"><span class="dugme-metin"></span></button>
     </div>
     <div id="sonucGovde">
       <p id="sonucAciklama"></p>
-      <div class="sonuc-ozet">
-        <div class="centik-kutu">
-          <div id="centikler" class="centikler" aria-hidden="true"><span class="centik"></span><span class="centik"></span><span class="centik"></span></div>
-          <p id="centikYazi"></p>
-        </div>
-        <p class="sonuc-puan"><strong id="sonucPuan"></strong> <span id="sonucRekor"></span></p>
-      </div>
+      <p id="sonucHedef"></p>
+      <p id="sonucOzet" class="sonuc-ozet"><span id="centikler" class="centikler" aria-hidden="true"><span class="centik"></span><span class="centik"></span><span class="centik"></span></span><span id="centikYazi"></span><strong id="sonucPuan"></strong><span id="sonucRekor"></span></p>
       <div class="sonuc-dugmeler">
         <button type="button" id="sonucBirincil" class="dugme dugme-birincil dugme-buyuk"><span class="dugme-metin"></span></button>
-        <button type="button" id="sonucTekrar" class="dugme"><span class="dugme-metin">Yeniden oynayın</span></button>
-        <button type="button" id="sonucGeri" class="dugme"><span class="dugme-metin">Son hamleyi geri alın</span></button>
-        <button type="button" id="sonucGec" class="dugme"><span class="dugme-metin">Bu bölümü geçin</span></button>
+        <button type="button" id="sonucTekrar" class="dugme"><span class="dugme-metin"></span></button>
+        <button type="button" id="sonucGeri" class="dugme"><span class="dugme-metin" data-m="ekran.sonucGeri"></span></button>
+        <button type="button" id="sonucGec" class="dugme"><span class="dugme-metin" data-m="ekran.sonucGec"></span></button>
       </div>
     </div>
   </section>
 </main>
 
 <dialog id="menu" aria-labelledby="menuBaslik">
-  <h2 id="menuBaslik">Duraklatıldı</h2>
+  <h2 id="menuBaslik" data-m="ekran.menuBaslik"></h2>
   <div class="pencere-dugmeler">
-    <button type="button" id="menuKapat" class="dugme dugme-birincil dugme-buyuk"><span class="dugme-metin">Devam edin</span></button>
-    <button type="button" id="menuBolumler" class="dugme"><span class="dugme-metin">Bölümler</span></button>
-    <button type="button" id="menuGunluk" class="dugme"><span class="dugme-metin">Günün tepsisi</span></button>
+    <button type="button" id="menuKapat" class="dugme dugme-birincil dugme-buyuk"><span class="dugme-metin" data-m="ekran.devam"></span></button>
+    <button type="button" id="menuBolumler" class="dugme"><span class="dugme-metin" data-m="ekran.bolumler"></span></button>
+    <button type="button" id="menuGunluk" class="dugme"><span class="dugme-metin" data-m="gunluk"></span></button>
+  </div>
+  <div id="guncelleme" class="pencere-satir" hidden>
+    <p id="guncellemeNot" class="pencere-not" data-m="guncelleme.hazir"></p>
+    <button type="button" id="guncelle" class="dugme"><span class="dugme-metin" data-m="guncelleme.yenile"></span></button>
   </div>
 
-  <h3>Ayarlar</h3>
+  <h3 data-m="ekran.ayarlar"></h3>
+  <div id="dilYeri"></div>
   <div class="anahtarlar">
-    <button type="button" id="ayarSes" class="anahtar" role="switch" aria-checked="true"><span class="anahtar-yazi"><span class="dugme-metin">Ses</span></span><span class="anahtar-yol" aria-hidden="true"><span class="anahtar-top"></span></span></button>
-    <button type="button" id="ayarTitresim" class="anahtar" role="switch" aria-checked="true" aria-describedby="titresimNot"><span class="anahtar-yazi"><span class="dugme-metin">Titreşim</span><span id="titresimNot" class="anahtar-not"></span></span><span class="anahtar-yol" aria-hidden="true"><span class="anahtar-top"></span></span></button>
-    <button type="button" id="ayarHareket" class="anahtar" role="switch" aria-checked="false" aria-describedby="hareketNot"><span class="anahtar-yazi"><span class="dugme-metin">Az hareket</span><span id="hareketNot" class="anahtar-not">Parçacık ve sarsıntı kapanır.</span></span><span class="anahtar-yol" aria-hidden="true"><span class="anahtar-top"></span></span></button>
+    <button type="button" id="ayarSes" class="anahtar" role="switch" aria-checked="true"><span class="anahtar-yazi"><span class="dugme-metin" data-m="ekran.ses"></span></span><span class="anahtar-yol" aria-hidden="true"><span class="anahtar-top"></span></span></button>
+    <button type="button" id="ayarTitresim" class="anahtar" role="switch" aria-checked="true" aria-describedby="titresimNot"><span class="anahtar-yazi"><span class="dugme-metin" data-m="ekran.titresim"></span><span id="titresimNot" class="anahtar-not"></span></span><span class="anahtar-yol" aria-hidden="true"><span class="anahtar-top"></span></span></button>
+    <button type="button" id="ayarHareket" class="anahtar" role="switch" aria-checked="false" aria-describedby="hareketNot"><span class="anahtar-yazi"><span class="dugme-metin" data-m="ekran.azHareket"></span><span id="hareketNot" class="anahtar-not" data-m="ekran.azHareketNot"></span></span><span class="anahtar-yol" aria-hidden="true"><span class="anahtar-top"></span></span></button>
   </div>
 
-  <h3>Rahat oyun</h3>
-  <p class="pencere-not">Bu ayarlar çentiklerinizi azaltmaz.</p>
+  <h3 data-m="ekran.rahat"></h3>
+  <p class="pencere-not" data-m="ekran.rahatNot"></p>
   <div class="anahtarlar">
-    <button type="button" id="ayarGeriAl" class="anahtar" role="switch" aria-checked="false" aria-describedby="geriAlNot"><span class="anahtar-yazi"><span class="dugme-metin">Sınırsız geri alma</span><span id="geriAlNot" class="anahtar-not">Kapalıyken her denemede 3 hak vardır.</span></span><span class="anahtar-yol" aria-hidden="true"><span class="anahtar-top"></span></span></button>
-    <button type="button" id="ayarOnizleme" class="anahtar" role="switch" aria-checked="false" aria-describedby="onizlemeNot"><span class="anahtar-yazi"><span class="dugme-metin">Kayma önizlemesi</span><span id="onizlemeNot" class="anahtar-not">Taşların nereye yığılacağını gösterir.</span></span><span class="anahtar-yol" aria-hidden="true"><span class="anahtar-top"></span></span></button>
-    <button type="button" id="ayarTekBasis" class="anahtar" role="switch" aria-checked="false" aria-describedby="tekBasisNot"><span class="anahtar-yazi"><span class="dugme-metin">Tek basışla yollama</span><span id="tekBasisNot" class="anahtar-not">Yön düğmesi önizlemeden yollar.</span></span><span class="anahtar-yol" aria-hidden="true"><span class="anahtar-top"></span></span></button>
+    <button type="button" id="ayarGeriAl" class="anahtar" role="switch" aria-checked="false" aria-describedby="geriAlNot"><span class="anahtar-yazi"><span class="dugme-metin" data-m="ekran.sinirsiz"></span><span id="geriAlNot" class="anahtar-not" data-m="ekran.sinirsizNot"></span></span><span class="anahtar-yol" aria-hidden="true"><span class="anahtar-top"></span></span></button>
+    <button type="button" id="ayarOnizleme" class="anahtar" role="switch" aria-checked="false" aria-describedby="onizlemeNot"><span class="anahtar-yazi"><span class="dugme-metin" data-m="ekran.onizleme"></span><span id="onizlemeNot" class="anahtar-not" data-m="ekran.onizlemeNot"></span></span><span class="anahtar-yol" aria-hidden="true"><span class="anahtar-top"></span></span></button>
+    <button type="button" id="ayarTekBasis" class="anahtar" role="switch" aria-checked="false" aria-describedby="tekBasisNot"><span class="anahtar-yazi"><span class="dugme-metin" data-m="ekran.tekBasis"></span><span id="tekBasisNot" class="anahtar-not" data-m="ekran.tekBasisNot"></span></span><span class="anahtar-yol" aria-hidden="true"><span class="anahtar-top"></span></span></button>
   </div>
 
-  <h3>Nasıl oynanır</h3>
-  <ul class="kurallar">
-    <li>Bir sırayı ya da sütunu bir yöne kaydırın.</li>
-    <li>Fiske o kenardan girer ve ilk taşa değer.</li>
-    <li>Aynı renkli komşu taşlar birlikte gider. En az 2 taş gerekir.</li>
-    <li>Sonra bütün taşlar o yöne yığılır.</li>
-    <li>Her kaydırma 1 fiske harcar. Fiskeniz bitince tur biter.</li>
-    <li>Tek taşa değen fiske taş götürmez. Yalnız tahtayı kaydırır ve yine 1 fiske harcar.</li>
-    <li>Usta sayısı, bilinen en az fiske sayısıdır.</li>
-    <li>Çentik: 1 geçtiniz. 2 tepsi boş. 3 usta sayısını tutturdunuz.</li>
-  </ul>
-  <h3>Klavye</h3>
-  <ul class="kurallar">
-    <li>Ok tuşları hücre seçer. Boşluk yön seçimini açar.</li>
-    <li>Ok tuşu yönü önizler. Enter yollar. Esc vazgeçer.</li>
-    <li>Odak tahtadayken: Z geri alır. R baştan alır. P duraklatır. İ hamle gösterir.</li>
-    <li>R ile baştan alırsanız Z bunu geri alır.</li>
-  </ul>
-  <p class="pencere-not">Kayıt yalnız bu cihazda durur.</p>
+  <h3 data-m="ekran.nasil"></h3>
+  <ul class="kurallar" data-m-liste="ekran.kurallar"></ul>
+  <h3 data-m="ekran.klavye"></h3>
+  <ul class="kurallar" data-m-liste="ekran.klavyeListe"></ul>
+  <p id="kayitNot" class="pencere-not"></p>
+  <div class="pencere-dugmeler">
+    <button type="button" id="paylas" class="dugme"><span class="dugme-metin" data-m="kabuk.paylas"></span></button>
+    <a id="gizlilikAc" class="dugme" href="gizlilik.html"><span class="dugme-metin" data-m="gizlilik.baslik"></span></a>
+  </div>
+  <p id="paylasNot" class="pencere-not" role="status" aria-live="polite"></p>
+</dialog>
+
+<dialog id="cikis" aria-labelledby="cikisSoru">
+  <h2 id="cikisSoru" data-m="cikis.soru"></h2>
+  <div class="pencere-dugmeler">
+    <button type="button" id="cikisHayir" class="dugme dugme-birincil dugme-buyuk"><span class="dugme-metin" data-m="cikis.hayir"></span></button>
+    <button type="button" id="cikisEvet" class="dugme"><span class="dugme-metin" data-m="cikis.evet"></span></button>
+  </div>
 </dialog>
 
 <dialog id="bolumler" aria-labelledby="bolumlerBaslik">
   <div class="pencere-ust">
-    <h2 id="bolumlerBaslik">Bölümler</h2>
-    <button type="button" id="bolumlerKapat" class="dugme"><span class="dugme-metin">Kapatın</span></button>
+    <h2 id="bolumlerBaslik" data-m="ekran.bolumler"></h2>
+    <button type="button" id="bolumlerKapat" class="dugme"><span class="dugme-metin" data-m="ekran.kapat"></span></button>
   </div>
   <p id="bolumToplam" class="pencere-not"></p>
   <button type="button" id="gunlukAc" class="dugme dugme-gunluk"><span class="dugme-metin" id="gunlukAd"></span><span id="gunlukNot" class="anahtar-not"></span></button>

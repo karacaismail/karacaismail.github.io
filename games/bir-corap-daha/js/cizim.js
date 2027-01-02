@@ -2,14 +2,16 @@
 // Renk, yazı, saydamlık, çizgi ve işaret ölçüleri css/tokenlar.css içindeki tokenlardan gelir.
 // Buradaki oranlar yalnız şekil verisidir: silüet noktaları ve dünya birimindeki bavul geometrisi.
 // Çizim saati ve fizik sayacını bilmez. Hareketli her değer js/hareket.js içinden hazır gelir:
-// g.gecis.kabuk (0..1, eğriden geçmiş), g.gecis.sarsintiFaz (0..1) ve g.esneme (eşya kimliği -> 0..1).
-import { BAVUL, ESYALAR, yariOlcu, siradaki, doluMu, enAzArtis, kapanisKaresi } from './kural.js';
+// g.gecis.kabuk ve g.gecis.vurgu (0..1, eğriden geçmiş), g.gecis.sarsintiFaz (0..1) ve g.esneme (eşya kimliği -> 0..1).
+// Ekrana yazılan her metin js/metin.js içinden gelir.
+import { BAVUL, ESYALAR, yariOlcu, siradaki, doluMu, kapanisKaresi, gerilim, catlamaEsigi, tasmaCizgisi } from './kural.js';
+import { M } from './metin.js';
 import { tokenOku } from './tokenlar.js';
 
 const RENK_ADLARI = [
   'x-zemin', 'x-izgara', 'x-govde-ic', 'x-kabuk', 'x-siluet', 'x-cizgi', 'x-dolgu-yumusak', 'x-dolgu-orta',
   'x-dolgu-sert', 'x-uyari', 'x-tehlike', 'x-metin', 'x-metin-ikincil', 'x-fermuar', 'x-fermuar-kol',
-  'x-kilavuz', 'x-olcer-iz', 'x-olcer-dolu', 'x-olcer-hayalet'
+  'x-kilavuz', 'x-olcer-iz', 'x-olcer-dolu', 'x-olcer-hayalet', 'x-sikisma', 'x-vurgu'
 ];
 
 const DUNYA = { sol: -11, sag: 111, ust: -58, alt: 61 };
@@ -56,13 +58,14 @@ export function cizimOlustur(canvas) {
     olcu.esnemeOran = t.sayi('x-esneme-oran');
     olcu.kabukAciBas = t.sayi('x-kabuk-aci-bas');
     olcu.kabukAciSon = t.sayi('x-kabuk-aci-son');
+    olcu.vurguKalinlik = t.sayi('x-vurgu-kalinlik');
     yaziBoy.kucuk = t.uzunluk('yazi-kucuk');
     yaziBoy.olcer = t.uzunluk('x-yazi-olcer');
     yaziBoy.govde = t.uzunluk('yazi-govde');
     agirlik.orta = t.sayi('agirlik-orta');
     agirlik.kalin = t.sayi('agirlik-kalin');
-    for (const ad of ['soluk', 'bekleyen', 'ikinci', 'arka', 'etkin']) saydam[ad] = t.sayi(`x-saydam-${ad}`);
-    for (const ad of ['yumusak', 'gergin', 'dis', 'hayalet', 'kilavuz']) kesik[ad] = t.dizi(`x-kesik-${ad}`);
+    for (const ad of ['soluk', 'bekleyen', 'ikinci', 'arka', 'etkin', 'vurgu', 'aralik']) saydam[ad] = t.sayi(`x-saydam-${ad}`);
+    for (const ad of ['yumusak', 'gergin', 'dis', 'hayalet', 'kilavuz', 'sikisma']) kesik[ad] = t.dizi(`x-kesik-${ad}`);
     yazi = t.metin('yazi-ailesi') || 'sans-serif';
   }
 
@@ -293,7 +296,7 @@ export function cizimOlustur(canvas) {
     }
   }
 
-  function bavulCiz(oran, faz, sars) {
+  function bavulCiz(oran, esik, faz, sars, vurgu) {
     const W = BAVUL.genislik;
     const H = BAVUL.derinlik;
     ctx.save();
@@ -311,9 +314,9 @@ export function cizimOlustur(canvas) {
       ctx.stroke();
     }
     // kabuk
-    ctx.strokeStyle = renk[oran > 1 ? 'x-tehlike' : oran >= BAVUL.catlamaEsigi ? 'x-uyari' : 'x-kabuk'];
+    ctx.strokeStyle = renk[oran > 1 ? 'x-tehlike' : oran >= esik ? 'x-uyari' : 'x-kabuk'];
     ctx.lineWidth = olcu.kalin;
-    ctx.setLineDash(oran >= BAVUL.catlamaEsigi && oran <= 1 ? kesik.gergin : []);
+    ctx.setLineDash(oran >= esik && oran <= 1 ? kesik.gergin : []);
     ctx.beginPath();
     duvarYolu(0, oran, -1, faz, sars);
     ctx.quadraticCurveTo(ex(0), ey(H), ex(5), ey(H));
@@ -322,6 +325,35 @@ export function cizimOlustur(canvas) {
     ctx.stroke();
     ctx.beginPath();
     duvarYolu(W, oran, 1, faz, sars);
+    ctx.stroke();
+    if (vurgu > 0) {
+      // Eşik geçildi: kabuk kısa süre parlar. Değer merkezi geçişten gelir.
+      ctx.setLineDash([]);
+      ctx.globalAlpha = saydam.vurgu * vurgu;
+      ctx.strokeStyle = renk['x-vurgu'];
+      ctx.lineWidth = olcu.vurguKalinlik;
+      ctx.beginPath();
+      duvarYolu(0, oran, -1, faz, 0);
+      ctx.quadraticCurveTo(ex(0), ey(H), ex(5), ey(H));
+      ctx.lineTo(ex(W - 5), ey(H));
+      ctx.quadraticCurveTo(ex(W), ey(H), ex(W), ey(H - 5));
+      ctx.stroke();
+      ctx.beginPath();
+      duvarYolu(W, oran, 1, faz, 0);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Taşma çizgisi: bu çizgiyi aşan eşya kapanışta sıkışır ve gerilimi artırır.
+  function sikismaCizgisiCiz(y) {
+    ctx.save();
+    ctx.strokeStyle = renk['x-sikisma'];
+    ctx.lineWidth = olcu.ince;
+    ctx.setLineDash(kesik.sikisma);
+    ctx.beginPath();
+    ctx.moveTo(ex(0), ey(y));
+    ctx.lineTo(ex(BAVUL.genislik), ey(y));
     ctx.stroke();
     ctx.restore();
   }
@@ -442,13 +474,13 @@ export function cizimOlustur(canvas) {
   const olcerUstu = () => Math.min(ey(DUNYA.alt), yer.bolge.top + yer.bolge.height - olcu.seritAlt) + olcu.b2;
   const seritUstu = () => olcerUstu() - olcu.centikUzun - olcu.kil;
 
-  function olcerCiz(oran, hayalet) {
+  function olcerCiz(oran, esik, aralik, vurgu, tahmin) {
     const x0 = ex(0);
     const L = BAVUL.genislik * yer.olcek;
     const boy = olcu.olcerBoy;
     const y0 = olcerUstu();
     const sinirX = x0 + L / OLCER_SINIRI;
-    const esikX = x0 + (L * BAVUL.catlamaEsigi) / OLCER_SINIRI;
+    const esikX = x0 + (L * esik) / OLCER_SINIRI;
     const doluL = (Math.min(oran, OLCER_SINIRI) / OLCER_SINIRI) * L;
     ctx.save();
     // Saçılan eşya ölçerin üstüne binmesin diye şerit zeminle kapatılır.
@@ -456,7 +488,7 @@ export function cizimOlustur(canvas) {
     ctx.fillRect(yer.bolge.left, seritUstu(), yer.bolge.width, yer.bolge.top + yer.bolge.height - seritUstu());
     ctx.fillStyle = renk['x-olcer-iz'];
     ctx.fillRect(x0, y0, L, boy);
-    const durumRengi = oran > 1 ? 'x-tehlike' : oran >= BAVUL.catlamaEsigi ? 'x-uyari' : 'x-olcer-dolu';
+    const durumRengi = oran > 1 ? 'x-tehlike' : oran >= esik ? 'x-uyari' : 'x-olcer-dolu';
     ctx.fillStyle = renk[durumRengi];
     ctx.fillRect(x0, y0, doluL, boy);
     // Desen: gergin bölgede çapraz tarama, sınır üstünde kafes.
@@ -464,13 +496,32 @@ export function cizimOlustur(canvas) {
     ctx.lineWidth = olcu.ince;
     if (doluL > esikX - x0) tarama(esikX, y0, Math.min(doluL, sinirX - x0) - (esikX - x0), boy, olcu.taramaAdim, false);
     if (doluL > sinirX - x0) tarama(sinirX, y0, doluL - (sinirX - x0), boy, olcu.taramaAdim, true);
-    // Sıradaki eşyanın en az katkısı: kesik çizgili kutu.
-    if (hayalet > 0 && oran < OLCER_SINIRI) {
-      const hL = Math.min((hayalet / OLCER_SINIRI) * L, L - doluL);
+    // Sıradaki eşyanın katkısı aralıktır. Kesik kutu en az artışı gösterir.
+    // Soluk uzantı en çok artışa kadar gider ve ucunda düz bir çizgi vardır.
+    if (aralik && oran < OLCER_SINIRI) {
+      const kalan = L - doluL;
+      const azL = Math.min((aralik.enAz / OLCER_SINIRI) * L, kalan);
+      const cokL = Math.min((aralik.enCok / OLCER_SINIRI) * L, kalan);
       ctx.strokeStyle = renk['x-olcer-hayalet'];
       ctx.setLineDash(kesik.hayalet);
-      ctx.strokeRect(x0 + doluL, y0 + olcu.kil, hL, boy - olcu.kil - olcu.kil);
+      if (cokL > azL) {
+        ctx.globalAlpha = saydam.aralik;
+        ctx.strokeRect(x0 + doluL + azL, y0 + olcu.kil, cokL - azL, boy - olcu.kil - olcu.kil);
+        ctx.globalAlpha = saydam.tam;
+      }
+      if (azL > 0) ctx.strokeRect(x0 + doluL, y0 + olcu.kil, azL, boy - olcu.kil - olcu.kil);
       ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(x0 + doluL + cokL, y0 - olcu.centikKisa);
+      ctx.lineTo(x0 + doluL + cokL, y0 + boy + olcu.centikKisa);
+      ctx.stroke();
+    }
+    if (vurgu > 0) {
+      // Eşik geçildi: ölçerin altında kısa süre bir çizgi parlar.
+      ctx.globalAlpha = saydam.vurgu * vurgu;
+      ctx.fillStyle = renk['x-vurgu'];
+      ctx.fillRect(x0, y0 + boy, L, olcu.vurguKalinlik);
+      ctx.globalAlpha = saydam.tam;
     }
     // Eşik çentikleri: çatlama eşiği kısa, patlama sınırı uzun ve kalın.
     ctx.strokeStyle = renk['x-metin'];
@@ -484,14 +535,14 @@ export function cizimOlustur(canvas) {
     ctx.moveTo(sinirX, y0 - olcu.centikUzun);
     ctx.lineTo(sinirX, y0 + boy + olcu.centikUzun);
     ctx.stroke();
-    const sozcuk = oran > 1 ? 'Taşıyor' : oran >= BAVUL.catlamaEsigi ? 'Gergin' : 'Rahat';
+    const sozcuk = M.gerilimSozu(oran > 1 ? 'tasiyor' : oran >= esik ? 'gergin' : 'rahat');
     metin(
-      `Gerilim %${Math.round(oran * 100)} · ${sozcuk}`,
+      M.olcerYazi(Math.round(oran * 100), sozcuk) + (tahmin == null ? '' : M.ok(tahmin)),
       x0,
       y0 + boy + olcu.b4,
       'olcer',
-      oran >= BAVUL.catlamaEsigi ? 'kalin' : 'orta',
-      oran > 1 ? 'x-tehlike' : oran >= BAVUL.catlamaEsigi ? 'x-uyari' : 'x-metin',
+      oran >= esik ? 'kalin' : 'orta',
+      oran > 1 ? 'x-tehlike' : oran >= esik ? 'x-uyari' : 'x-metin',
       'left',
       L
     );
@@ -509,7 +560,7 @@ export function cizimOlustur(canvas) {
     let x = b.left + b.width - olcu.b3;
     for (let i = iki.length - 1; i >= 0; i--) {
       const e = iki[i];
-      const puanYazi = `+${e.puan}`;
+      const puanYazi = M.esyaPuani(e.puan);
       ctx.font = yaziTipi('kucuk', 'orta');
       const pw = ctx.measureText(puanYazi).width;
       metin(puanYazi, x, y, 'kucuk', 'orta', 'x-metin-ikincil', 'right');
@@ -522,8 +573,8 @@ export function cizimOlustur(canvas) {
       x -= hw * 2 + olcu.b3;
     }
     ctx.font = yaziTipi('kucuk', 'orta');
-    if (x - ctx.measureText('Sıradaki').width > b.left + olcu.b2) {
-      metin('Sıradaki', x, y, 'kucuk', 'orta', 'x-metin-ikincil', 'right');
+    if (x - ctx.measureText(M.siradaki).width > b.left + olcu.b2) {
+      metin(M.siradaki, x, y, 'kucuk', 'orta', 'x-metin-ikincil', 'right');
     }
   }
 
@@ -592,13 +643,15 @@ export function cizimOlustur(canvas) {
     }
     ctx.stroke();
 
-    const oran = d.basinc / BAVUL.dayanim;
+    const oran = gerilim(d);
+    const esik = catlamaEsigi(d);
+    const vurgu = 1 - g.gecis.vurgu; // hareket azaltmada geçiş hemen biter, vurgu görünmez
     const patlama = d.evre === 'patladi' && g.sahne !== 'kapaniyor';
     const kapaniyor = g.fermuarF > 0 && !patlama;
     const kare = kapaniyor ? kapanisKaresi(d, g.fermuarF) : null;
 
     if (patlama) patlakBavulCiz(g.gecis.kabuk);
-    else bavulCiz(oran, g.gecis.sarsintiFaz, g.sarsinti);
+    else bavulCiz(oran, esik, g.gecis.sarsintiFaz, g.sarsinti, vurgu);
 
     sonTasiran = null;
     sonKutular = [];
@@ -640,6 +693,8 @@ export function cizimOlustur(canvas) {
     }
     if (tasiran) tasiranCiz(tasiran, g.guvenliUst);
 
+    if (!patlama && !kapaniyor && tasmaCizgisi(d) > 0) sikismaCizgisiCiz(tasmaCizgisi(d));
+
     if (!patlama) {
       // kapak çizgisinin üstünde kalan kısım sıkışacak: çizgi eşyaların üstünden geçer
       const etkin = g.sahne === 'oyun' && d.govdeler.length > 0;
@@ -667,11 +722,11 @@ export function cizimOlustur(canvas) {
       // Puan etiketi eşyanın üstünde durur. Üstte yer yoksa yanına geçer.
       const ustY = ey(cy - hh) - olcu.b3;
       if (ustY - olcu.b2 >= yer.bolge.top + olcu.seritUst) {
-        metin(`+${el.puan}`, ex(g.nisanX), ustY, 'govde', 'kalin', 'x-metin', 'center');
+        metin(M.esyaPuani(el.puan), ex(g.nisanX), ustY, 'govde', 'kalin', 'x-metin', 'center');
       } else {
         const sagda = g.nisanX < BAVUL.genislik / 2;
         const yanX = ex(g.nisanX + (sagda ? 1 : -1) * (hw + 3)) + (sagda ? 1 : -1) * olcu.b4;
-        metin(`+${el.puan}`, yanX, ey(cy), 'govde', 'kalin', 'x-metin', sagda ? 'left' : 'right');
+        metin(M.esyaPuani(el.puan), yanX, ey(cy), 'govde', 'kalin', 'x-metin', sagda ? 'left' : 'right');
       }
       if (g.klavyeNisan || g.tutulan === 'esya') {
         // yön okları: eşya sağa sola gezdirilir
@@ -694,7 +749,7 @@ export function cizimOlustur(canvas) {
     }
 
     if (g.sahne === 'oyun' || g.sahne === 'kapaniyor') onizlemeCiz(d);
-    olcerCiz(oran, g.sahne === 'oyun' && el && !doluMu(d) ? enAzArtis(d) / BAVUL.dayanim : 0);
+    olcerCiz(oran, esik, g.sahne === 'oyun' ? g.aralik : null, vurgu, g.tahmin);
   }
 
   function fermuarKolu(f = 0) {

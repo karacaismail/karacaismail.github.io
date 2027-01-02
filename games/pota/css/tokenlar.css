@@ -49,11 +49,35 @@
   --sahne-odak-kalinlik: 0.25rem;
 
   --ilerleme-yukseklik: 0.5rem;
-  --dugme-min-boy: 2.5rem;
+  --dugme-min-boy: 2.75rem;
+  --simge-boy: 1.25rem;
+  --sahne-yukseklik: clamp(12.75rem, 52dvh, 32rem);
+  --sahne-yukseklik-panel: clamp(12.75rem, 28dvh, 32rem);
+  --sahne-yukseklik-yatay: calc(100dvh - 1.5rem);
+  --sahne-en-az: 12.75rem;
+  --olcu-genislik: 68rem;
+  --olcu-sayfa: 40rem;
+
+  /* Çentikli ekran güvenli alanı: değerler kabuk/guvenli-alan.css içindeki --ga- tokenlarından gelir.
+     O dosya env(safe-area-inset-*) ve Capacitor değerlerini okur. */
+  --guvenli-ust: var(--ga-ust, 0px);
+  --guvenli-sag: var(--ga-sag, 0px);
+  --guvenli-alt: var(--ga-alt, 0px);
+  --guvenli-sol: var(--ga-sol, 0px);
+
+  /* Ayarlar ve çıkış pencereleri */
+  --pencere-en: 26rem;
+  --perde: rgba(8, 6, 14, 0.72);
+  --liste-boy: min(50dvh, 18rem);
+  --katman-liste: 10;
+  --cizgi-simge: 2;
+  --sure-azaltilmis: 0.01ms;
 
   --iz-arka: #16121f;
   --golge-panel: 0 12px 30px rgba(4, 2, 10, 0.52);
   --golge-dugme: 0 4px 14px rgba(4, 2, 10, 0.36);
+  --yuzey-bildirim: rgba(17, 14, 23, 0.86);
+  --yildiz-bos: #8f82a3;
 
   /* Canvas Pota ve Element Merkezi Renk Tokenları */
   --pota-hazne-ust: #29203a;
@@ -79,6 +103,10 @@
   --pota-ocak-dis: rgba(23, 19, 32, 0);
   --pota-sivi-ust: rgba(242, 170, 60, 0.22);
   --pota-sivi-alt: rgba(255, 110, 64, 0.38);
+  /* Usta Sınavı: yoğun, soğuk kıvam */
+  --pota-ocak-sinav: rgba(92, 225, 214, 0.2);
+  --pota-sivi-sinav-ust: rgba(92, 225, 214, 0.3);
+  --pota-sivi-sinav-alt: rgba(159, 122, 234, 0.5);
 
   --el-kor: #ff7847;
   --el-kor-vurgu: #ffd29d;
@@ -112,4 +140,30 @@
   --sure-hizli: 160ms;
   --sure-orta: 240ms;
   --gecikme-sifir: 0ms;
+
+  /* Dil seçicinin (kabuk/dil-secici.css) okuduğu tokenlar */
+  --ds-yazi-ailesi: var(--yazi-ailesi);
+  --ds-yazi: var(--yazi-govde);
+  --ds-agirlik: var(--agirlik-normal);
+  --ds-agirlik-secili: var(--agirlik-kalin);
+  --ds-metin: var(--metin-birincil);
+  --ds-metin-soluk: var(--metin-ikincil);
+  --ds-yuzey: var(--yuzey-dugme);
+  --ds-yuzey-ustu: var(--yuzey-dugme-uzeri);
+  --ds-yuzey-basili: var(--yuzey-dugme-basili);
+  --ds-golge: var(--golge-panel);
+  --ds-kose: var(--kose-orta);
+  --ds-bosluk: var(--bosluk-3);
+  --ds-bosluk-kucuk: var(--bosluk-2);
+  --ds-hedef: var(--dugme-min-boy);
+  --ds-simge: var(--simge-boy);
+  --ds-cizgi: var(--cizgi-simge);
+  --ds-panel-en: 100%;
+  --ds-panel-boy: var(--liste-boy);
+  --ds-katman: var(--katman-liste);
+  --ds-sure: var(--sure-hizli);
+  --ds-sure-azaltilmis: var(--sure-azaltilmis);
+  --ds-egri: var(--egri-varsayilan);
+  --ds-odak-kalinlik: var(--odak-kalinlik);
+  --ds-odak-aralik: var(--odak-ofset);
 }

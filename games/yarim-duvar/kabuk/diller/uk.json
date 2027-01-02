@@ -1,0 +1,21 @@
+{
+  "kabuk.dil.etiket": "Мова",
+  "kabuk.dil.sec": "Виберіть мову",
+  "kabuk.cikis.soru": "Бажаєте вийти з гри?",
+  "kabuk.cikis.evet": "Вийти",
+  "kabuk.cikis.hayir": "Залишитися",
+  "kabuk.guncelleme.hazir": "Нова версія готова.",
+  "kabuk.guncelleme.yenile": "Оновити",
+  "kabuk.cevrimdisi": "Немає мережі. Гра все одно працює.",
+  "kabuk.paylas": "Поділитися",
+  "kabuk.kopyalandi": "Скопійовано до буфера обміну.",
+  "kabuk.duraklatildi": "Гру призупинено.",
+  "kabuk.geri": "Повернутися до гри",
+  "kabuk.gizlilik.baslik": "Конфіденційність",
+  "kabuk.gizlilik.ozet": "Ця гра не збирає ваших даних.",
+  "kabuk.gizlilik.kayit": "Ваш прогрес зберігається лише на цьому пристрої.",
+  "kabuk.gizlilik.ag": "Гра не надсилає даних в інтернет.",
+  "kabuk.gizlilik.reklam": "У грі немає реклами, відстеження та аналітики.",
+  "kabuk.gizlilik.silme": "Щоб видалити прогрес, видаліть застосунок або дані сайту.",
+  "kabuk.gizlilik.iletisim": "Маєте запитання? Напишіть нам: {adres}"
+}

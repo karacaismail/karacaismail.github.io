@@ -39,11 +39,20 @@ export function fisilda(o, i) {
 
 export const sonZincir = o => (o.fisilti === null ? null : zincir(o, o.fisilti))
 
-// Önce fısıltıyı, sonra çevirmeleri birer birer geri alır.
+// Sonuç kipinden plan kipine döner. Eski fısıltı geçmişe yazılır, böylece Geri al onu geri getirir.
+// Geçmişte fısıltı kaydı ['f', hücre] biçimindedir. Çevirme kaydı [hücre, önceki yön] olarak kalır.
+export const FISILTI_KAYDI = 'f'
+export function planaDon(o) {
+  if (o.fisilti === null) return o
+  return { ...o, fisilti: null, gecmis: [...o.gecmis, [FISILTI_KAYDI, o.fisilti]] }
+}
+
+// Önce fısıltıyı, sonra çevirmeleri birer birer geri alır. Fısıltı kaydına gelince eski sonucu geri getirir.
 export function geriAl(o) {
   if (o.fisilti !== null) return { ...o, fisilti: null }
   if (!o.gecmis.length) return o
   const [i, once] = o.gecmis[o.gecmis.length - 1]
+  if (i === FISILTI_KAYDI) return { ...o, fisilti: once, gecmis: o.gecmis.slice(0, -1) }
   const yon = [...o.yon]
   yon[i] = once
   return { ...o, yon, gecmis: o.gecmis.slice(0, -1) }
@@ -62,7 +71,9 @@ export function iceAktar(salon, veri) {
   const donerMi = i => o.tur[i] === NORMAL || o.tur[i] === GEVEZE
   if (!veri || !Array.isArray(veri.yon) || veri.yon.length !== HUCRE || !veri.yon.every(yonMu)) return null
   if (!Array.isArray(veri.gecmis) || veri.gecmis.length > 500) return null
-  if (!veri.gecmis.every(g => Array.isArray(g) && g.length === 2 && Number.isInteger(g[0]) && donerMi(g[0]) && yonMu(g[1]))) return null
+  const kisiMi = i => Number.isInteger(i) && o.tur[i] !== undefined && o.tur[i] !== BOS && o.tur[i] !== GELIN
+  const cevirmeMi = g => Number.isInteger(g[0]) && donerMi(g[0]) && yonMu(g[1])
+  if (!veri.gecmis.every(g => Array.isArray(g) && g.length === 2 && (cevirmeMi(g) || (g[0] === FISILTI_KAYDI && kisiMi(g[1]))))) return null
   const aday = { ...o, yon: [...veri.yon], gecmis: veri.gecmis.map(g => [...g]), fisilti: null }
   if (cevrilenler(aday).some(i => !donerMi(i)) || kalanHak(aday) < 0) return null
   if (veri.fisilti !== null) {

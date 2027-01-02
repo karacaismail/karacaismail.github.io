@@ -10,6 +10,14 @@ let sesAcik = true
 let titresimAcik = true
 let orme = null
 let sonSekme = 0
+// Test günlüğü: yalnız ?test=1 ile açılır. Hangi sesin ve titreşimin istendiğini tutar, ses çıkarmaz.
+let gunluk = null
+
+export function gunlukAc() {
+  gunluk = { orme: null, titresim: [], cal: [] }
+}
+
+export const gunlukOku = () => gunluk
 
 export function ayarla({ ses, titresim }) {
   sesAcik = !!ses
@@ -17,7 +25,23 @@ export function ayarla({ ses, titresim }) {
   if (!sesAcik) ormeDur()
 }
 
-export const titresimVar = () => typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function'
+// Platform köprüsü (kabuk/platform.mjs). Yerel uygulamada titreşim Haptics eklentisiyle çalar.
+// Köprü yoksa ya da tarayıcıdaysa navigator.vibrate kullanılır: desenler orada olduğu gibi çalar.
+let kopru = null
+const yerelTur = new Map()
+for (const [ad, desen] of Object.entries(T.titresim)) {
+  const tur = T.titresimTuru[ad]
+  if (Array.isArray(tur)) desen.forEach((d, i) => yerelTur.set(d, tur[i]))
+  else yerelTur.set(desen, tur)
+}
+
+export function kopruBagla(platform) {
+  kopru = platform
+}
+
+const yerelde = () => !!kopru && kopru.yerel
+const webTitresimVar = () => typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function'
+export const titresimVar = () => yerelde() || webTitresimVar()
 
 /** Ses bağlamı ilk kullanıcı hareketinde kurulur. Tarayıcı bunu ister. */
 export function uyandir() {
@@ -84,8 +108,19 @@ function gurultu(sure, { kazanc = S.kazanc, merkez = S.gurultuMerkez, gecikme = 
 
 const dizi = (notalar, { sure, ara, tur, kazanc }) => notalar.forEach((f, i) => ton(f, sure, { tur, kazanc, gecikme: i * ara }))
 
-/** Tutarken süren örme sesi. oran: duvarın ne kadarının örüldüğü (0 ile 1). */
-export function ormeSur(oran, tehlike) {
+/**
+ * Örme sesinin hedefi. oran: duvarın ne kadarının örüldüğü (0 ile 1). kademe: tehlike kademesi (0 ile 3).
+ * Frekans ve kazanç kademeyle tekdüze artar: top yaklaştıkça ses incelir ve yükselir.
+ */
+export function ormeHedefi(oran, kademe) {
+  const k = S.orme.kademe[Math.min(Math.max(kademe, 0), S.orme.kademe.length - 1)]
+  return { frekans: k.frekans + oran * S.orme.aralik, kazanc: k.kazanc }
+}
+
+/** Tutarken süren örme sesi. Ses kapalıysa hiçbir şey çalmaz: kademe bilgisi ekranda ve titreşimde sürer. */
+export function ormeSur(oran, kademe) {
+  const hedef = ormeHedefi(oran, kademe)
+  if (gunluk) gunluk.orme = { ...hedef, kademe, uygulandi: sesAcik }
   if (!sesAcik || !baglam) return
   try {
     if (!orme) {
@@ -99,9 +134,8 @@ export function ormeSur(oran, tehlike) {
       orme = { o, g }
     }
     const t = baglam.currentTime
-    const hedef = (tehlike ? S.orme.tehlike : S.orme.taban) + oran * S.orme.aralik
-    orme.o.frequency.setTargetAtTime(hedef, t, S.orme.yumusama)
-    orme.g.gain.setTargetAtTime(tehlike ? S.orme.tehlikeKazanc : S.orme.kazanc, t, S.orme.yumusama)
+    orme.o.frequency.setTargetAtTime(hedef.frekans, t, S.orme.yumusama)
+    orme.g.gain.setTargetAtTime(hedef.kazanc, t, S.orme.yumusama)
   } catch {
     orme = null
   }
@@ -121,7 +155,14 @@ export function ormeDur() {
 
 /** desen: js/tokenlar.js içindeki T.titresim desenlerinden biri. */
 export function titret(desen) {
-  if (!titresimAcik || !titresimVar()) return
+  const calinir = titresimAcik && titresimVar()
+  if (gunluk) gunluk.titresim.push({ desen: [...desen], calindi: calinir })
+  if (!calinir) return
+  if (yerelde()) {
+    // Yerel çağrı olmazsa köprü tarayıcı yedeğini kendisi dener. Sonuç beklenmez: oyun titreşimi beklemez.
+    kopru.titret(yerelTur.get(desen) || T.titresimTuru.bas)
+    return
+  }
   try {
     navigator.vibrate(desen)
   } catch {
@@ -129,7 +170,7 @@ export function titret(desen) {
   }
 }
 
-export const cal = {
+const sesler = {
   bas: () => ton(S.bas.frekans, S.bas.sure, S.bas),
   nisan: () => ton(S.nisan.frekans, S.nisan.sure, S.nisan),
   yon: () => ton(S.yon.frekans, S.yon.sure, S.yon),
@@ -160,3 +201,14 @@ export const cal = {
   olmadi: () => dizi(S.olmadi.notalar, S.olmadi),
   dugme: () => ton(S.dugme.frekans, S.dugme.sure, S.dugme),
 }
+
+/** Ses çağrıları. Test günlüğü açıksa çağrılan sesin adı da tutulur. */
+export const cal = Object.fromEntries(
+  Object.entries(sesler).map(([ad, islev]) => [
+    ad,
+    (...girdi) => {
+      if (gunluk) gunluk.cal.push(ad)
+      islev(...girdi)
+    },
+  ])
+)

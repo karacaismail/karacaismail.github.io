@@ -12,8 +12,8 @@ const KENAR = K.kenar
 const martili = (veri) => veri.cekimler.length > SABITLER.HEDEFLER.length
 
 /** Aynı sahneyi açan bağlantı. Alt yolda da çalışır. */
-export function baglanti(kimlik) {
-  const u = new URL(location.href)
+export function baglanti(kimlik, taban = location.href) {
+  const u = new URL(taban)
   u.search = ''
   u.hash = ''
   u.searchParams.set('sahne', kimlik)
@@ -58,7 +58,7 @@ function kartTuvali(veri) {
   c.fillStyle = R.kontur
   c.fillText(M.oyun.toLocaleUpperCase('tr'), KENAR, y + K.markaY)
   c.font = yaziTipi(K.altYaziPx, '--agirlik-orta')
-  c.fillText(M.kart.altYazi(veri.sahne.ad), KENAR, y + K.altYaziY)
+  c.fillText(M.kart.altYazi(M.sahneAd(veri.sahne.kimlik)), KENAR, y + K.altYaziY)
   c.font = yaziTipi(K.aciklamaPx, '--agirlik-govde')
   c.fillText(martili(veri) ? M.kart.dort : M.kart.uc, KENAR, y + K.aciklamaY)
   // Üç renk şeridi
@@ -97,7 +97,17 @@ function indir(blob, ad) {
  * Görseli ve bağlantıyı paylaşır. Destek yoksa görseli indirir ve bağlantıyı kopyalar.
  * Sonuç: { yol: 'paylasildi' | 'iptal' | 'indirildi', kopya, url }
  */
-export async function gonder(veri) {
+export async function gonder(veri, platform = null) {
+  const sahneAdi = M.sahneAd(veri.sahne.kimlik)
+  // Yerel pakette sayfa adresi cihazın içindedir. Paylaşılan bağlantı oyunun yayın adresidir.
+  // Sistem paylaşım penceresi metni ve bağlantıyı taşır. Görsel yerel pakette gönderilmez.
+  if (platform && platform.yerel) {
+    const s = await platform.paylas({ baslik: M.gonder.baslik, metin: M.gonder.metin(sahneAdi), url: baglanti(veri.sahne.kimlik, T.yayin.adres) })
+    if (s === 'yerel' || s === 'web') return { yol: 'paylasildi', kopya: false, url: '' }
+    if (s === 'vazgecildi') return { yol: 'iptal', kopya: false, url: '' }
+    if (s === 'pano') return { yol: 'kopya', kopya: true, url: '' }
+    throw new Error('paylasim')
+  }
   const url = baglanti(veri.sahne.kimlik)
   const ad = `poz-kacti-${veri.sahne.kimlik}.png`
   const blob = await kartBlob(veri)
@@ -107,7 +117,7 @@ export async function gonder(veri) {
   } catch {}
   if (dosya && typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({ files: [dosya] })) {
     try {
-      await navigator.share({ files: [dosya], title: M.gonder.baslik, text: M.gonder.metin(veri.sahne.ad), url })
+      await navigator.share({ files: [dosya], title: M.gonder.baslik, text: M.gonder.metin(sahneAdi), url })
       return { yol: 'paylasildi', kopya: false, url }
     } catch (e) {
       if (e && e.name === 'AbortError') return { yol: 'iptal', kopya: false, url }

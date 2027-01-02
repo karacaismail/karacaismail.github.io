@@ -62,8 +62,12 @@ ul {
   outline: none;
 }
 
+/* Uzun birleşik kelimeler (Almanca, Rusça) kutudan taşmaz: dilin kuralıyla hecelenir, olmazsa kelime kırılır. */
 .dugme-metin {
   display: inline-block;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  hyphens: auto;
   padding-bottom: var(--odak-bosluk);
   border-bottom: var(--odak-kalinlik) solid var(--saydam);
 }
@@ -90,7 +94,7 @@ ul {
   max-width: var(--oyun-en-cok);
   min-height: 100vh;
   min-height: 100dvh;
-  padding: max(var(--kenar-payi), env(safe-area-inset-top)) max(var(--kenar-payi), env(safe-area-inset-right)) max(var(--kenar-payi), env(safe-area-inset-bottom)) max(var(--kenar-payi), env(safe-area-inset-left));
+  padding: var(--pay-ust) var(--pay-sag) var(--pay-alt) var(--pay-sol);
 }
 
 #ust {
@@ -100,30 +104,94 @@ ul {
   gap: var(--b-2);
 }
 
+/* Sayaç öbeği hedefi yanında taşır: üstte büyük sayı, altında hedef ve hedefe uzaklık.
+   Fiske öbeği: harcanan, usta sayısı, kalan. Taş öbeği: kalan, izin, izne uzaklık. */
+/* Başlık düğmesi dar tutulur: uzun ad ("Günün tepsisi") iki satıra kırılır, sayaçlar tek satırda kalır.
+   Metin çok büyüyünce öğeler alt alta iner: düğme, sayaçlar, duraklatma. */
+#bolumAc {
+  flex: 0 1 auto;
+  max-width: var(--baslik-dugme-en);
+}
+
+/* Uzun sayaçlı dillerde bölüm başlığı daha geniş olabilir. */
+#bolumAc:is(:lang(de), :lang(fr), :lang(es), :lang(it), :lang(pt), :lang(nl), :lang(pl), :lang(ro), :lang(el), :lang(ru), :lang(uk), :lang(sv), :lang(id)) {
+  max-width: var(--baslik-dugme-uzun);
+}
+
+#menuAc {
+  margin-inline-start: auto;
+}
+
 #sayaclar {
   display: flex;
-  flex: 1;
+  flex: 1 0 auto;
+  max-width: 100%;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: var(--b-3);
+  gap: var(--b-1) var(--b-2);
 }
 
 .sayac {
   min-width: var(--dokunma);
-  text-align: center;
 }
 
-.sayac dt {
+.sayac-gorunen {
+  display: grid;
+  justify-items: center;
+  line-height: var(--satir-sik);
+}
+
+.sayac-ust {
+  display: flex;
+  align-items: baseline;
+  gap: var(--b-1);
+}
+
+.sayac-ad {
   color: var(--metin-ikincil);
   font-size: var(--yazi-kucuk);
   font-weight: var(--agirlik-orta);
   letter-spacing: var(--harf-arasi-etiket);
 }
 
-.sayac dd {
+.sayac-sayi {
   font-size: var(--yazi-sayi);
   font-weight: var(--agirlik-kalin);
   line-height: var(--satir-tek);
   font-variant-numeric: tabular-nums;
+}
+
+.sayac-alt {
+  color: var(--metin-ikincil);
+  font-size: var(--yazi-kucuk);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* En uzun yazı görünmeden yer tutar (js/ana.js data-genis-a ve data-genis-b yazar). Sayaç eni tur boyunca değişmez. */
+.sayac-sayi::after,
+.sayac-alt::before,
+.sayac-alt::after {
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: var(--agirlik-kalin);
+}
+
+.sayac-alt::before {
+  content: attr(data-genis-a);
+}
+
+.sayac-sayi::after,
+.sayac-alt::after {
+  content: attr(data-genis-b);
+}
+
+/* Eşik geçildi: yazı değişir ve kalınlaşır. Renk tek ipucu değildir. */
+.sayac-alt[data-vurgu] {
+  color: var(--metin);
+  font-weight: var(--agirlik-kalin);
 }
 
 #durumSatiri {
@@ -157,21 +225,25 @@ ul {
   min-height: var(--dokunma);
 }
 
-/* Dikeyde satırlar açık yazılır: inik sonuç yaprağı alt satırı #alt ile paylaşır. */
+/* Dikeyde satır ve sütun açık yazılır: sonuç yaprağı aynı hücreleri paylaşır, öbür öğeleri yana itmez. */
 #ust {
   grid-row: ust-sira;
+  grid-column: 1;
 }
 
 #durumSatiri {
   grid-row: durum-sira;
+  grid-column: 1;
 }
 
 #tahta {
   grid-row: tahta-sira;
+  grid-column: 1;
 }
 
 #alt {
   grid-row: alt-sira;
+  grid-column: 1;
 }
 
 #eylemler,
@@ -189,6 +261,7 @@ ul {
   justify-content: center;
   gap: var(--b-1);
   min-width: var(--dokunma);
+  max-width: 100%;
   min-height: var(--dokunma);
   padding: 0 var(--b-3);
   border: 0;
@@ -202,6 +275,12 @@ ul {
   cursor: pointer;
   touch-action: manipulation;
   transition: background-color var(--sure-hizli) var(--egri), color var(--sure-hizli) var(--egri), opacity var(--sure-hizli) var(--egri);
+}
+
+/* Bağlantı da düğme görünümü taşır: alt çizgi yalnız odak göstergesidir. */
+a.dugme {
+  text-decoration: none;
+  text-align: center;
 }
 
 .dugme:hover {
@@ -264,25 +343,27 @@ ul {
   stroke-linejoin: round;
 }
 
-/* ---------- Sonuç yaprağı ---------- */
+/* ---------- Sonuç yaprağı ----------
+   Yaprak ızgaranın bir öğesidir: durum satırından alt satıra kadar uzanır ve alta yaslanır.
+   Başlık satırı bu alanın dışındadır. Yaprak hiçbir ölçüde bölüm ve duraklatma düğmesini örtemez.
+   Metin büyüyünce yaprak kendi içinde kaymaz: ızgara uzar, sayfa tek yönde kayar. */
 #sonuc {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  grid-row: durum-sira / -1;
+  grid-column: 1;
+  align-self: end;
+  z-index: 1;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--b-2);
-  padding: var(--b-4) var(--b-4) max(var(--b-4), env(safe-area-inset-bottom));
+  margin: 0 calc(-1 * var(--pay-sag)) calc(-1 * var(--pay-alt)) calc(-1 * var(--pay-sol));
+  padding: var(--b-3) max(var(--b-4), var(--ga-sag)) max(var(--b-3), var(--ga-alt)) max(var(--b-4), var(--ga-sol));
   border-radius: var(--kose-3) var(--kose-3) 0 0;
   background: var(--yuzey);
   box-shadow: var(--golge-yaprak);
-  max-height: 100%;
-  overflow-y: auto;
   animation: yaprak-gir var(--sure-orta) var(--egri);
 }
 
-.sonuc-ust,
-.sonuc-ozet {
+.sonuc-ust {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -292,21 +373,20 @@ ul {
 
 #sonucGovde {
   display: grid;
-  gap: var(--b-2);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--b-1);
 }
 
-/* İnik yaprak: dikey ekranda akışa girer ve alt satırda durur. Tahtayı ve sayaçları örtmez. */
+/* İnik yaprak: dikey ekranda alt satırda durur. Tahtayı ve sayaçları örtmez. */
 @media (orientation: portrait) {
   #sonuc[data-inik] {
-    position: static;
     grid-row: alt-sira;
-    grid-column: 1;
-    max-height: none;
+    align-self: auto;
+    margin: 0;
     padding: 0;
     border-radius: 0;
     background: var(--saydam);
     box-shadow: none;
-    overflow: visible;
     animation: none;
   }
 
@@ -316,28 +396,46 @@ ul {
 }
 
 #sonucBaslik {
+  min-width: 0;
+  max-width: 100%;
   font-size: var(--yazi-baslik);
   font-weight: var(--agirlik-kalin);
   line-height: var(--satir-tek);
 }
 
-.centik-kutu {
+/* Sıradaki hedef: yaprağın tek vurgulu cümlesi. */
+#sonucHedef {
+  font-weight: var(--agirlik-kalin);
+}
+
+.sonuc-ozet {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--b-2);
+  gap: var(--b-1) var(--b-3);
   color: var(--metin-ikincil);
   font-size: var(--yazi-kucuk);
 }
 
+#sonucRekor:empty {
+  display: none;
+}
+
+#sonucPuan {
+  color: var(--metin);
+  font-size: var(--yazi-govde);
+  font-weight: var(--agirlik-kalin);
+  font-variant-numeric: tabular-nums;
+}
+
 .centikler {
   display: flex;
-  gap: var(--b-2);
+  gap: var(--b-1);
 }
 
 .centik {
-  width: var(--centik-buyuk-en);
-  height: var(--centik-buyuk-boy);
+  width: var(--centik-en);
+  height: var(--centik-boy);
   border-radius: var(--kose-tam);
   background: var(--centik-bos);
   transform: rotate(var(--centik-egim));
@@ -348,20 +446,11 @@ ul {
   background: var(--centik-dolu);
 }
 
-.sonuc-puan strong {
-  font-size: var(--yazi-sayi);
-  font-weight: var(--agirlik-kalin);
-  margin-right: var(--b-2);
-}
-
-.sonuc-puan span {
-  color: var(--metin-ikincil);
-}
-
 .sonuc-dugmeler {
   display: flex;
   flex-wrap: wrap;
   gap: var(--b-2);
+  margin-top: var(--b-1);
 }
 
 .sonuc-dugmeler .dugme {
@@ -373,10 +462,12 @@ ul {
 }
 
 /* ---------- Pencereler ---------- */
+/* Pencere güvenli alanın içinde ortalanır: çentik ve sistem çubukları pencereyi örtmez. */
 dialog {
+  inset: var(--ga-ust) var(--ga-sag) var(--ga-alt) var(--ga-sol);
   width: var(--pencere-en);
-  max-width: var(--pencere-en-cok);
-  max-height: var(--pencere-boy-en-cok);
+  max-width: calc(var(--pencere-en-cok) - var(--ga-sol) - var(--ga-sag));
+  max-height: calc(var(--pencere-boy-en-cok) - var(--ga-ust) - var(--ga-alt));
   margin: auto;
   padding: var(--b-4);
   border: 0;
@@ -434,6 +525,21 @@ dialog h3 {
   flex-basis: 100%;
 }
 
+/* Güncelleme satırı: kısa not ve tek düğme. Dar pencerede düğme alta iner. */
+.pencere-satir {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--b-2);
+  margin-top: var(--b-3);
+}
+
+#paylasNot {
+  margin-top: var(--b-2);
+  color: var(--metin);
+}
+
 .pencere-not {
   color: var(--metin-ikincil);
   font-size: var(--yazi-kucuk);
@@ -445,12 +551,14 @@ dialog h3 {
 
 .kurallar {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--b-2);
-  padding-left: var(--b-5);
+  padding-inline-start: var(--b-5);
 }
 
 .anahtarlar {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--b-1);
   margin-top: var(--b-2);
 }
@@ -469,7 +577,7 @@ dialog h3 {
   background: var(--saydam);
   color: var(--metin);
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   touch-action: manipulation;
   transition: background-color var(--sure-hizli) var(--egri);
@@ -481,9 +589,18 @@ dialog h3 {
 
 .anahtar-yazi {
   flex: 1 1 var(--anahtar-yazi-taban);
+  min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: start;
+  overflow-wrap: break-word;
+  hyphens: auto;
   font-weight: var(--agirlik-orta);
+}
+
+.anahtar-yazi > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .anahtar-not {
@@ -524,15 +641,41 @@ dialog h3 {
   transform: translateX(var(--anahtar-yol));
 }
 
+/* Sağdan sola dilde anahtarın topu öbür yöne kayar. */
+[dir='rtl'] .anahtar[aria-checked='true'] .anahtar-top {
+  transform: translateX(calc(-1 * var(--anahtar-yol)));
+}
+
+/* Dil seçici ayarların ilk satırıdır. Liste pencerenin içinde açılır ve pencereyle birlikte kayar. */
+#dilYeri {
+  margin-top: var(--b-2);
+}
+
+/* Seçici öbür ayar satırları gibi pencerenin enini kaplar. Metin büyüyünce etiket, değer ve ok alt alta iner. */
+#dilYeri .dil-secici {
+  display: block;
+}
+
+#dilYeri .dil-secici-dugme {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+#dilYeri .dil-secici-deger {
+  flex: 1 1 auto;
+}
+
 /* ---------- Bölüm listesi ---------- */
 .dugme-gunluk {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: start;
   width: 100%;
   margin-top: var(--b-3);
   padding: var(--b-2) var(--b-3);
   font-size: var(--yazi-govde);
-  text-align: left;
+  text-align: start;
 }
 
 #bolumNot {
@@ -546,15 +689,19 @@ dialog h3 {
 
 .perde-izgara {
   display: grid;
-  grid-template-columns: repeat(var(--bolum-sutun), minmax(var(--bolum-dugme), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--bolum-dugme-en), 100%), 1fr));
   gap: var(--b-2);
 }
 
+/* Bölüm düğmesi: üstte numara ve çentikler, altında kişisel en iyi ve usta sayısı. */
 .bolum-dugme {
   display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
   justify-items: center;
+  align-items: center;
   align-content: center;
-  gap: var(--b-1);
+  gap: var(--b-1) var(--b-2);
   min-height: var(--bolum-dugme);
   padding: var(--b-1);
   border: 0;
@@ -594,9 +741,17 @@ dialog h3 {
   gap: var(--b-1);
 }
 
-.bolum-centik .centik {
-  width: var(--centik-en);
-  height: var(--centik-boy);
+.bolum-not {
+  grid-column: 1 / -1;
+  font-size: var(--yazi-kucuk);
+  font-weight: var(--agirlik-orta);
+  line-height: var(--satir-sik);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Kilitli bölümde çentik yoktur: numara iki sütunu kaplar ve ortada durur. */
+.bolum-dugme[aria-disabled='true'] .dugme-metin {
+  grid-column: 1 / -1;
 }
 
 .bolum-dugme[aria-current='true'] .centik:not([data-dolu]) {
@@ -605,6 +760,44 @@ dialog h3 {
 
 .bolum-dugme[aria-disabled='true'] .bolum-centik {
   display: none;
+}
+
+/* ---------- Gizlilik sayfası: tek sütun, okuma genişliğinde ---------- */
+.sayfa-govde {
+  align-items: start;
+}
+
+.sayfa {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--b-4);
+  justify-items: start;
+  width: 100%;
+  max-width: var(--oyun-en-cok);
+  padding: calc(var(--pay-ust) + var(--b-5)) calc(var(--pay-sag) + var(--b-4)) calc(var(--pay-alt) + var(--b-5)) calc(var(--pay-sol) + var(--b-4));
+}
+
+.sayfa > * {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.sayfa h1 {
+  font-size: var(--yazi-baslik);
+  font-weight: var(--agirlik-kalin);
+  line-height: var(--satir-tek);
+}
+
+.sayfa p:empty {
+  display: none;
+}
+
+/* Dikey tablet: tahta büyür, metin boyu aynı kalır. */
+@media (orientation: portrait) {
+  #oyun {
+    max-width: var(--tablet-en);
+  }
 }
 
 /* ---------- Hareket ---------- */
@@ -684,12 +877,13 @@ dialog h3 {
     display: none;
   }
 
-  /* Yatayda sonuç panelin içinde durur: başlığı ve tahtayı örtmez. Kapsayan kutu ızgara alanıdır. */
+  /* Yatayda sonuç panelin içinde, başlığın altında durur: başlığı ve tahtayı örtmez. */
   #sonuc {
     grid-row: durum-start / -1;
     grid-column: ust;
-    bottom: auto;
-    top: 0;
+    align-self: start;
+    margin: 0;
+    padding: var(--b-4);
     border-radius: var(--kose-3);
   }
 }

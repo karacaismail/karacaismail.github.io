@@ -47,6 +47,8 @@ body {
   grid-template-rows: auto minmax(var(--oyun-alani-en-az), var(--pay-esit)) auto;
   grid-template-areas: 'ust' 'salon' 'alt';
   min-height: var(--ekran-boy);
+  /* Güvenli alan: çentik, köşe ve sistem çubukları. Değerler kabuk/guvenli-alan.css içinden gelir. */
+  padding: var(--ga-ust) var(--ga-sag) var(--ga-alt) var(--ga-sol);
 }
 
 .ust {
@@ -57,14 +59,37 @@ body {
   justify-content: space-between;
   gap: var(--bosluk-1) var(--bosluk-3);
   padding: var(--bosluk-1) var(--bosluk-2);
-  padding-left: max(var(--bosluk-2), env(safe-area-inset-left));
-  padding-right: max(var(--bosluk-2), env(safe-area-inset-right));
 }
 
-.salon-adi {
+.salon-baslik {
   margin: 0;
   font-size: var(--yazi-baslik);
+  line-height: var(--satir-yuksekligi);
+}
+
+/* Salon adı bir düğmedir ve salon panelini açar. Çizgi simgesi liste olduğunu gösterir. */
+.dugme-salon {
+  display: flex;
+  align-items: center;
+  gap: var(--bosluk-2);
+  padding: var(--bosluk-1) var(--bosluk-3);
+  font-size: var(--yazi-baslik);
   font-weight: var(--agirlik-kalin);
+  text-align: start;
+}
+
+.simge {
+  display: block;
+  flex: var(--esne-sabit);
+  width: var(--simge-boy);
+  height: var(--simge-boy);
+}
+
+.simge-cizgi {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--cizgi-simge);
+  stroke-linecap: round;
 }
 
 .haklar {
@@ -126,7 +151,7 @@ body {
 .olcek {
   display: grid;
   place-items: center;
-  color: var(--metin);
+  color: var(--metin-duvar);
   font-size: var(--yazi-kucuk);
   font-weight: var(--agirlik-orta);
   line-height: var(--satir-siki);
@@ -174,6 +199,11 @@ body {
   touch-action: pan-y;
 }
 
+/* Duyan kişinin karosu ışıklanır. Anlamı yine açık göz ve koyu gövde taşır. */
+.hucre.duydu::before {
+  background: var(--zemin-karo-duydu);
+}
+
 /* Seçili: beyaz karo ve gölge. Odak göstergesinden farklıdır. */
 .davetli.secili::before {
   z-index: var(--katman-karo-secili);
@@ -200,6 +230,8 @@ body {
   height: var(--olcu-tam);
   overflow: visible;
   pointer-events: none;
+  /* Her davetli kendi katmanında çizilir. Duyma hareketi salonun kalanını yeniden boyatmaz. */
+  will-change: transform;
 }
 
 .yon-grup {
@@ -242,7 +274,9 @@ body {
 .duydu .agiz-sakin,
 .ok,
 .zarf-isaret,
-.suclu-isaret {
+.suclu-isaret,
+.durdu-isaret,
+.uc-sekil {
   display: none;
 }
 
@@ -252,8 +286,31 @@ body {
 .anlat-sag .ok-sag,
 .anlat-sol .ok-sol,
 .cevrildi .zarf-isaret,
-.suclu .suclu-isaret {
+.suclu .suclu-isaret,
+.durdu .durdu-isaret,
+[data-uc-on='duvar'] .uc-on .uc-duvar,
+[data-uc-on='bos'] .uc-on .uc-bos,
+[data-uc-on='duymus'] .uc-on .uc-duymus,
+[data-uc-sag='duvar'] .uc-sag .uc-duvar,
+[data-uc-sag='bos'] .uc-sag .uc-bos,
+[data-uc-sag='duymus'] .uc-sag .uc-duymus,
+[data-uc-sol='duvar'] .uc-sol .uc-duvar,
+[data-uc-sol='bos'] .uc-sol .uc-bos,
+[data-uc-sol='duymus'] .uc-sol .uc-duymus {
   display: block;
+}
+
+/* Haberin durduğu uç. Duvar düz çubuk, boş yer kesik halka, zaten duymuş ortası dolu halkadır. */
+.uc-duvar,
+.uc-bos,
+.uc-halka {
+  fill: var(--isaret);
+  stroke: var(--isaret-cizgi);
+  stroke-width: var(--cizgi-uc);
+}
+
+.uc-bos {
+  stroke-dasharray: var(--kesik-uc);
 }
 
 .ok,
@@ -337,19 +394,93 @@ body {
 .alt {
   grid-area: alt;
   display: grid;
+  grid-template-columns: minmax(0, var(--pay-esit));
   gap: var(--bosluk-1);
   padding: var(--bosluk-1) var(--bosluk-2) var(--bosluk-2);
-  padding-left: max(var(--bosluk-2), env(safe-area-inset-left));
-  padding-right: max(var(--bosluk-2), env(safe-area-inset-right));
-  padding-bottom: max(var(--bosluk-2), env(safe-area-inset-bottom));
 }
 
-.durum-satir {
+/* İki satır: durum (ne oldu) ve hedef (yıldız, rekor, ipucu). Yer hep ayrılır, salon oynamaz. */
+.bilgi {
+  contain: layout;
+  display: grid;
+  align-content: start;
+  gap: var(--bosluk-ince);
+  min-height: calc(var(--yazi-govde) * var(--satir-yuksekligi) * var(--bilgi-satir) + var(--bosluk-ince));
+}
+
+.durum-satir,
+.hedef-satir {
   margin: 0;
   min-height: calc(var(--yazi-govde) * var(--satir-yuksekligi));
   font-size: var(--yazi-govde);
-  font-weight: var(--agirlik-orta);
   text-align: center;
+}
+
+.durum-satir {
+  font-weight: var(--agirlik-orta);
+}
+
+.hedef-satir {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bosluk-ince) var(--bosluk-2);
+  color: var(--metin-ikincil);
+}
+
+/* Yıldız: kazanılan dolu, eksik olan kesik çizgili ve boştur. Fark yalnız renk değildir. */
+.yildizlar {
+  display: inline-flex;
+  flex: var(--esne-sabit);
+  gap: var(--bosluk-ince);
+  align-items: center;
+}
+
+.yildiz {
+  display: block;
+  width: var(--yildiz-boy);
+  height: var(--yildiz-boy);
+  overflow: visible;
+}
+
+.yildiz-sekil {
+  fill: none;
+  stroke: var(--metin-ikincil);
+  stroke-width: var(--cizgi-yildiz);
+  stroke-linejoin: round;
+  stroke-dasharray: var(--kesik-yildiz);
+}
+
+.yildiz.dolu .yildiz-sekil {
+  fill: var(--yildiz);
+  stroke: var(--yildiz);
+  stroke-dasharray: none;
+}
+
+/* Bitiş kademesi: yıldız sayısı kadar parlama. Üç yıldızda duyanlar da sevinir. Kutu boyutu değişmez. */
+@keyframes parlama {
+  50% { transform: scale(var(--olcek-parlama)); }
+}
+
+@keyframes kutlama {
+  50% { transform: scale(var(--olcek-kutlama)); }
+}
+
+[data-bitis='1'] .hedef-satir .yildiz.dolu {
+  animation: parlama var(--sure-orta) var(--egri-varsayilan) var(--gecikme-sifir) var(--tekrar-bitis-1);
+}
+
+[data-bitis='2'] .hedef-satir .yildiz.dolu {
+  animation: parlama var(--sure-orta) var(--egri-varsayilan) var(--gecikme-sifir) var(--tekrar-bitis-2);
+}
+
+[data-bitis='3'] .hedef-satir .yildiz.dolu {
+  animation: parlama var(--sure-orta) var(--egri-varsayilan) var(--gecikme-sifir) var(--tekrar-bitis-3);
+}
+
+[data-bitis='3'] .duydu .kisi {
+  animation: kutlama var(--sure-vurgu) var(--egri-varsayilan) var(--gecikme-sifir) var(--tekrar-bitis-3);
 }
 
 /* Eşit yuvalar. Her kipte üç düğme görünür, bu yüzden yuvalar yer değiştirmez. */
@@ -413,6 +544,189 @@ body {
   cursor: default;
 }
 
+/* Salon paneli. Kapalıyken görünmez ve etkisizdir. Açılış ve kapanış aynı eğriyle oynar. */
+.panel {
+  position: fixed;
+  inset: 0;
+  z-index: var(--katman-panel);
+  display: grid;
+  place-items: center;
+  padding: max(var(--bosluk-2), var(--ga-ust)) max(var(--bosluk-2), var(--ga-sag)) max(var(--bosluk-2), var(--ga-alt)) max(var(--bosluk-2), var(--ga-sol));
+  background: var(--perde);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--sure-orta) var(--egri-varsayilan) var(--gecikme-sifir),
+    visibility var(--sure-orta) var(--egri-varsayilan) var(--gecikme-sifir);
+}
+
+/* Açılırken görünürlük beklemez, böylece odak hemen panele geçer. Kapanırken perde solunca gizlenir. */
+.panel[data-acik] {
+  opacity: var(--gorunur);
+  visibility: visible;
+  transition: opacity var(--sure-orta) var(--egri-varsayilan) var(--gecikme-sifir);
+}
+
+.panel-kutu {
+  display: grid;
+  grid-template-columns: minmax(0, var(--pay-esit));
+  gap: var(--bosluk-2);
+  width: min(var(--olcu-tam), var(--panel-en));
+  max-height: var(--olcu-tam);
+  padding: var(--bosluk-3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--kose-orta);
+  background: var(--yuzey-panel);
+  box-shadow: var(--golge-panel);
+  transform: translateY(var(--panel-kayma));
+  transition: transform var(--sure-orta) var(--egri-varsayilan) var(--gecikme-sifir);
+}
+
+.panel[data-acik] .panel-kutu {
+  transform: none;
+}
+
+.panel-ust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bosluk-2);
+}
+
+.panel-baslik,
+.panel-alt-baslik {
+  margin: 0;
+  font-size: var(--yazi-baslik);
+  font-weight: var(--agirlik-kalin);
+}
+
+.panel-toplam {
+  margin: 0;
+}
+
+.salon-listesi {
+  display: grid;
+  gap: var(--bosluk-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Salon satırı: ad ve yıldızlar üstte, rekor altta. Dar ekranda yıldızlar alta iner. */
+.salon-sec {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bosluk-ince) var(--bosluk-2);
+  width: var(--olcu-tam);
+  padding: var(--bosluk-1) var(--bosluk-3);
+  text-align: start;
+}
+
+.salon-sec-ad {
+  display: flex;
+  align-items: center;
+  gap: var(--bosluk-1);
+}
+
+.salon-sec-rekor {
+  flex: var(--esne-tam);
+  color: var(--metin-ikincil);
+  font-size: var(--yazi-kucuk);
+  font-weight: var(--agirlik-normal);
+}
+
+/* Açık salon: üçgen işaret, kalın ad ve açık yüzey. Odak göstergesinden farklıdır. */
+.imlec {
+  display: none;
+  flex: var(--esne-sabit);
+  width: var(--imlec-boy);
+  height: var(--imlec-boy);
+}
+
+.imlec-sekil {
+  fill: currentColor;
+}
+
+.salon-sec[aria-current] {
+  background: var(--yuzey-secili);
+  font-weight: var(--agirlik-kalin);
+}
+
+.salon-sec[aria-current] .imlec {
+  display: block;
+}
+
+/* Sağdan sola dillerde imleç okuma yönüne döner. */
+[dir='rtl'] .imlec {
+  transform: scaleX(var(--ters));
+}
+
+.ayarlar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--olcu-tam), var(--ayar-en-az-en)), var(--pay-esit)));
+  gap: var(--bosluk-2);
+}
+
+/* Dil seçici kabuktan gelir. Burada yalnız yeri belirlenir: satırın tamamını kaplar. */
+.dil-yeri {
+  grid-column: var(--sutun-tam);
+  min-width: 0;
+}
+
+.dil-yeri .dil-secici {
+  display: grid;
+}
+
+/* Düğme görünümlü bağlantı: gizlilik sayfası ve oyuna dönüş. */
+.baglanti {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  text-decoration: none;
+}
+
+.panel-durum {
+  margin: 0;
+  color: var(--metin-ikincil);
+}
+
+.panel-durum:empty {
+  display: none;
+}
+
+/* Çıkış onayı panelin üstünde durur. */
+.panel-onay {
+  z-index: var(--katman-onay);
+}
+
+/* Gizlilik sayfası: tek sütun, okunur satır uzunluğu. */
+.sayfa {
+  display: grid;
+  grid-template-columns: minmax(0, var(--pay-esit));
+  gap: var(--bosluk-3);
+  justify-items: start;
+  width: min(var(--olcu-tam), var(--sayfa-en));
+  margin: 0 auto;
+  padding: calc(var(--bosluk-3) + var(--ga-ust)) calc(var(--bosluk-3) + var(--ga-sag)) calc(var(--bosluk-3) + var(--ga-alt)) calc(var(--bosluk-3) + var(--ga-sol));
+}
+
+.sayfa p,
+.sayfa-baslik {
+  margin: 0;
+  overflow-wrap: anywhere;
+  max-width: var(--olcu-tam);
+  min-width: 0;
+}
+
+.sayfa-baslik {
+  font-size: var(--yazi-baslik);
+  font-weight: var(--agirlik-kalin);
+}
+
 /* Klavye odağı: düğme metninin altında kalın çizgi. */
 [data-klavye] .dugme:focus-visible .dugme-metin {
   text-decoration: underline;
@@ -430,9 +744,9 @@ body {
 
   .salon-alan {
     position: sticky;
-    top: 0;
+    top: var(--ga-ust);
     align-self: start;
-    height: var(--ekran-boy);
+    height: calc(var(--ekran-boy) - var(--ga-ust) - var(--ga-alt));
   }
 
   .alt {
@@ -444,12 +758,22 @@ body {
   .hucre::before,
   .yon-grup,
   .govde,
-  .dugme {
+  .dugme,
+  .panel,
+  .panel[data-acik],
+  .panel-kutu {
     transition-duration: var(--sure-aninda);
   }
 
+  .panel-kutu {
+    transform: none;
+  }
+
+  /* Bitiş hareketi kalkar. Yıldız sayısı ve sonuç metinde kalır. */
   [data-ipucu] .davetli .kisi,
   .duydu .kisi,
+  [data-bitis] .duydu .kisi,
+  [data-bitis] .hedef-satir .yildiz.dolu,
   .suclu .kisi,
   .sarsil .kisi,
   .haklar.sarsil {
@@ -462,7 +786,8 @@ body {
     outline: var(--odak-zorunlu) solid var(--odak);
   }
 
-  .dugme {
+  .dugme,
+  .panel-kutu {
     border: var(--kenar-ince) solid var(--kenar-zorunlu);
   }
 }

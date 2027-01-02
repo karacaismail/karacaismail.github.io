@@ -1,6 +1,7 @@
 // Sahne çizimi. Kural bilgisini kural.mjs verir. Renkler tokenlardan okunur.
 // Dünya birimi prototiple aynıdır: fotoğraf alanı 600 birim genişliktedir, yer çizgisi y = 413.
 import { gorunum, jump, karakter, pencereler, SABITLER, MARTI } from '../kural/kural.mjs'
+import { kademe } from '../kural/netlik.mjs'
 // Arayüz değerleri (etiket, çizgi, saydamlık, tempo) js/tokenlar.js içindedir.
 // Bu dosyada sayı yalnız şekil verisi bölgelerinde durur: orası illüstrasyonun koordinatlarıdır.
 // Bölgelerin listesi ve gerekçesi test/token-denetim.mjs içindedir.
@@ -94,7 +95,7 @@ const etiketBoyu = (px) => px + E.dikeyDolgu
 function enGenisEtiket(px) {
   let en = 0
   for (const m of [...M.adlar, ...M.meslekler]) en = Math.max(en, yaziEni(m, px))
-  for (const m of [...M.meslekler, M.etiket.havada, M.etiket.yerde, M.etiket.bos, M.etiket.kacti, M.etiket.yanlis, M.sn(E.enGenisAnMs) + ' sn']) en = Math.max(en, yaziEni(m, px) + simgeEni(px))
+  for (const m of [...M.meslekler, ...M.kademe, M.etiket.havada, M.etiket.yerde, M.etiket.bos, M.etiket.kacti, M.etiket.yanlis, M.sure(E.enGenisAnMs)]) en = Math.max(en, yaziEni(m, px) + simgeEni(px))
   return en + E.dolgu * 2
 }
 
@@ -160,14 +161,24 @@ export function yerlesimHesapla(W, H, ust, alt) {
 
 // --- Arka plan -------------------------------------------------------------------
 // <cizim-verisi: sahne>
-function arkaPlan(v, sus, vapurX, az) {
+// katman verilmezse bütün arka plan sırayla çizilir (kartpostal böyle çizilir).
+// 'zemin': gök rengi. 'gok': güneş, bulut ve kuşlar. 'sabit': kıyı, köprü, su zemini ve iskele. 'su': parıltı ve vapur.
+// 'zemin' ve 'sabit' hiç hareket etmez. Oyun ekranı onları bir kez çizer ve her karede hazır görüntüyü basar.
+function arkaPlan(v, sus, vapurX, az, katman = null) {
   c.lineJoin = c.lineCap = 'round'
+  const zemin = !katman || katman === 'zemin'
+  const gok = !katman || katman === 'gok'
+  const sabit = !katman || katman === 'sabit'
+  const su = !katman || katman === 'su'
+  if (zemin) {
   const gokUst = Math.min(0, v.y0)
   const g = c.createLinearGradient(0, gokUst, 0, 350)
   g.addColorStop(0, R['gok-ust'])
   g.addColorStop(0.8, R['gok-orta'])
   g.addColorStop(1, R['gok-alt'])
   kutu(v.x0, gokUst, v.x1 - v.x0, 400 - gokUst, 0, g)
+  }
+  if (gok) {
   // Sarı ışık
   const isik = az ? 0 : Math.sin(sus / TEMPO.gunes) * 3
   elips(465, 102, 86 + isik, 86 + isik, saydam('gunes', A.gunesHale))
@@ -187,6 +198,8 @@ function arkaPlan(v, sus, vapurX, az) {
     yol(`M-10 ${-4 + kanat} Q-4 -5 0 1 Q4 -5 11 ${-3 + kanat}`, null, R.kus, 3)
     c.restore()
   })
+  }
+  if (sabit) {
   // Tepeler, evler, kule, köprü
   yol('M0 233 Q77 185 153 221 T349 248 Q435 213 600 200 V340 H0Z', R.tepe)
   if (v.x0 < 0) kutu(v.x0, 233, -v.x0 + 1, 110, 0, R.tepe)
@@ -220,6 +233,8 @@ function arkaPlan(v, sus, vapurX, az) {
   // Turkuaz su ve parıltı
   kutu(v.x0, 275, v.x1 - v.x0, 125, 0, R.su)
   kutu(v.x0, 275, v.x1 - v.x0, 14, 0, saydam('su-koyu', A.suKoyu))
+  }
+  if (su) {
   for (let k = Math.floor(v.x0 / 600); k <= Math.floor(v.x1 / 600); k++) {
     for (let j = 0; j < 30; j++) {
       const faz = sus / TEMPO.su + j * 1.9
@@ -254,6 +269,8 @@ function arkaPlan(v, sus, vapurX, az) {
   for (let j = -51; j < 55; j += 11) kutu(j, -22, 7, 7, 1, R['vapur-cam'])
   cizgi(-65, 7, 66, 7, R['vapur-su'], 3)
   c.restore()
+  }
+  if (!sabit) return
   // İskele
   kutu(v.x0, 379, v.x1 - v.x0, Math.max(130, v.y1 - 379), 0, R.iskele)
   kutu(v.x0, 374, v.x1 - v.x0, 9, 0, R['iskele-kenar'])
@@ -551,11 +568,17 @@ function etiketCiz(Y, e) {
   let tx = x + E.dolgu
   const oy = y + boy / 2
   if (e.tur === 'iyi') {
-    c.save()
-    c.translate(tx + simge * E.simgeMerkez, oy)
-    c.scale(px / E.yildizOran, px / E.yildizOran)
-    yol(YILDIZ, R.yildiz)
-    c.restore()
+    // Kademe şekille de ayrışır: çok net yıldız, net dolu daire, kıl payı içi boş halka.
+    const mx = tx + simge * E.simgeMerkez
+    if (e.kademe === 2) elips(mx, oy, px * E.noktaOran, px * E.noktaOran, R.yildiz)
+    else if (e.kademe === 1) elips(mx, oy, px * E.halkaOran, px * E.halkaOran, null, R.yildiz, E.halkaKalinlik)
+    else {
+      c.save()
+      c.translate(mx, oy)
+      c.scale(px / E.yildizOran, px / E.yildizOran)
+      yol(YILDIZ, R.yildiz)
+      c.restore()
+    }
     tx += simge
   } else if (e.tur === 'kotu') {
     const r = px * E.carpiOran
@@ -568,7 +591,54 @@ function etiketCiz(Y, e) {
   c.textAlign = 'left'
   c.textBaseline = 'middle'
   c.fillText(e.metin, tx, oy + px * E.yaziKayma)
-  return { metin: e.metin, tur: e.tur, x0: x, y0: y, x1: x + en, y1: y + boy, px }
+  return { metin: e.metin, tur: e.tur, kademe: e.kademe ?? null, x0: x, y0: y, x1: x + en, y1: y + boy, px }
+}
+
+// --- Sabit katman ------------------------------------------------------------------
+// Kıyı, köprü, su zemini ve iskele hiç değişmez. Boyut değişene kadar bir kez ayrı tuvale çizilir.
+let sabit = null
+let sabitSayac = 0
+/** Sabit katmanın kaç kez yeniden çizildiği. Test ve ölçüm içindir. */
+export const sabitKatmanSayisi = () => sabitSayac
+
+// Gökteki hareketli şekiller ile kıyıdaki sabit şekiller yalnız bu satır aralığında üst üste gelebilir.
+// Aralığın üstünde sabit şekil, altında hareketli gök şekli yoktur.
+const ORTUSME = T.katman
+
+/**
+ * Hareket etmeyen arka planı hazırlar. Boyut ya da ölçek değişince yeniden çizer.
+ * tam: gök rengi ile sabit şekiller, bütün ekran, saydamsız.
+ * gokSerit: örtüşme aralığında yalnız gök rengi. onSerit: aynı aralıkta yalnız sabit şekiller.
+ * Karede sıra: tam, gokSerit, hareketli gök, onSerit. Sonuç tek parça çizimle aynı sıradadır.
+ */
+function sabitKatman(Y, dpr, v) {
+  const pw = Math.max(1, Math.round(Y.W * dpr))
+  const ph = Math.max(1, Math.round(Y.H * dpr))
+  const anahtar = [pw, ph, dpr, Y.ox, Y.oy, Y.s].join(' ')
+  if (!sabit || sabit.anahtar !== anahtar) {
+    const y0 = Math.max(0, Math.min(ph, Math.floor((Y.oy + ORTUSME.ortusmeUst * Y.s) * dpr)))
+    const y1 = Math.max(y0, Math.min(ph, Math.ceil((Y.oy + ORTUSME.ortusmeAlt * Y.s) * dpr)))
+    const asil = c
+    const hazirla = (eski, boy, kay, katmanlar) => {
+      const tuval = eski || document.createElement('canvas')
+      // Boyut ataması tuvali de temizler.
+      tuval.width = pw
+      tuval.height = Math.max(1, boy)
+      c = tuval.getContext('2d')
+      c.setTransform(dpr, 0, 0, dpr, 0, -kay)
+      c.translate(Y.ox, Y.oy)
+      c.scale(Y.s, Y.s)
+      for (const k of katmanlar) arkaPlan(v, 0, 0, true, k)
+      return tuval
+    }
+    const tam = hazirla(sabit && sabit.tam, ph, 0, ['zemin', 'sabit'])
+    const gokSerit = hazirla(sabit && sabit.gokSerit, y1 - y0, y0, ['zemin'])
+    const onSerit = hazirla(sabit && sabit.onSerit, y1 - y0, y0, ['sabit'])
+    c = asil
+    sabit = { tam, gokSerit, onSerit, y0, boy: y1 - y0, anahtar }
+    sabitSayac++
+  }
+  return sabit
 }
 
 let sonOlcu = null
@@ -583,11 +653,6 @@ export function ciz(ctx, g) {
   c = ctx
   const Y = g.yer
   const s = Y.s
-  c.setTransform(g.dpr, 0, 0, g.dpr, 0, 0)
-  c.clearRect(0, 0, Y.W, Y.H)
-  c.save()
-  c.translate(Y.ox, Y.oy)
-  c.scale(s, s)
   const v = { x0: -Y.ox / s, x1: (Y.W - Y.ox) / s, y0: -Y.oy / s, y1: (Y.H - Y.oy) / s }
   const sahne = g.sahne
   const tekirSahne = sahne.kimlik === 'tekir'
@@ -603,7 +668,7 @@ export function ciz(ctx, g) {
   const etiketler = []
   const satir = g.dort ? Y.satir4 : Y.satir3
   const etiketY = (i) => Y.etiketY + (i % satir) * Y.satirBoy
-  const olcu = { etiketler: [], isaret: null, marti: null, yuzler: [], cizgiOnde: false }
+  const olcu = { etiketler: [], isaret: null, marti: null, yuzler: [], canli: [], cizgiOnde: false }
   const ekranKutu = (x0, y0, x1, y1) => ({ x0: Y.ox + x0 * s, y0: Y.oy + y0 * s, x1: Y.ox + x1 * s, y1: Y.oy + y1 * s })
   // Başlık ve şerit sahnenin üstündeyse çizgi onların arasında kalır.
   const cizgiUst = (Y.ust - Y.oy) / s
@@ -615,7 +680,35 @@ export function ciz(ctx, g) {
     const k = karakter(sahne, i)
     if (k.tek) vapurX = (i + 0.5) * l + (an - k.p) * T.vapur.hiz
   }
-  arkaPlan(v, g.sus, vapurX, g.az)
+  const sahneDonusumu = () => {
+    c.setTransform(g.dpr, 0, 0, g.dpr, 0, 0)
+    c.save()
+    c.translate(Y.ox, Y.oy)
+    c.scale(s, s)
+  }
+  if (g.kagit || g.tekParca) {
+    c.setTransform(g.dpr, 0, 0, g.dpr, 0, 0)
+    c.clearRect(0, 0, Y.W, Y.H)
+    sahneDonusumu()
+    arkaPlan(v, g.sus, vapurX, g.az)
+  } else {
+    // Hazır katman saydamsızdır ve bütün tuvali kaplar. Ayrıca silmek gerekmez.
+    const katman = sabitKatman(Y, g.dpr, v)
+    c.setTransform(1, 0, 0, 1, 0, 0)
+    c.globalCompositeOperation = 'copy'
+    c.drawImage(katman.tam, 0, 0)
+    c.globalCompositeOperation = 'source-over'
+    if (katman.boy) c.drawImage(katman.gokSerit, 0, katman.y0)
+    sahneDonusumu()
+    arkaPlan(v, g.sus, vapurX, g.az, 'gok')
+    if (katman.boy) {
+      c.save()
+      c.setTransform(1, 0, 0, 1, 0, 0)
+      c.drawImage(katman.onSerit, 0, katman.y0)
+      c.restore()
+    }
+    arkaPlan(v, g.sus, vapurX, g.az, 'su')
+  }
 
   // Vizör: fotoğraf alanının dışı hafifçe kararır.
   if (!g.kagit) {
@@ -721,12 +814,15 @@ export function ciz(ctx, g) {
     if (g.kagit) continue
     // Etiketler
     const ad = tekirSahne ? M.meslekler[i] : M.adlar[i]
-    if (donuk) {
-      // Donmuş yüzün kutusu. Martı önizlemesi bu kutuya girmez.
-      const yukari = Math.max(0, hal.h) * SICRAMA
+    {
+      // Yüzün kutusu. Donmuş yüz "yuzler", hareketli yüz "canli" listesine girer.
+      // Martı önizlemesi ve ekran ipuçları bu kutulara girmez.
+      const yukari = Math.max(0, hal.sahte || hal.gecerli ? hal.h : 0) * SICRAMA
       const [ustB, altB] = tekirSahne ? [(yukari + YUZ.ust) * SEPET.olcek + SEPET.agiz, (yukari + YUZ.alt) * SEPET.olcek + SEPET.agiz] : [yukari + YUZ.ust, yukari + YUZ.alt]
-      olcu.yuzler.push(ekranKutu(x - YUZ.yari * z, YER - ustB * z, x + YUZ.yari * z, YER - altB * z))
+      ;(donuk ? olcu.yuzler : olcu.canli).push(ekranKutu(x - YUZ.yari * z, YER - ustB * z, x + YUZ.yari * z, YER - altB * z))
     }
+    // Geçerli çekimin kademesi: etiketin yazısı ve simgesi bunu taşır.
+    const kd = q && !canli ? kademe(sahne, i, q.an) : 0
     const e = { x: Y.ox + x * s, y: etiketY(i), tur: 'ad', metin: ad }
     if (canli) {
       const havada = hal.gecerli
@@ -734,10 +830,12 @@ export function ciz(ctx, g) {
       e.metin = hal.sahte ? M.etiket.yanlis : tekirSahne ? (havada ? ad : M.etiket.bos) : havada ? M.etiket.havada : M.etiket.yerde
     } else if (bitti) {
       e.tur = q && q.gecerli ? 'iyi' : 'kotu'
-      e.metin = q ? M.sn(q.an) + ' sn' : M.etiket.kacti
+      e.metin = q ? M.sure(q.an) : M.etiket.kacti
+      e.kademe = kd
     } else if (q) {
       e.tur = q.gecerli ? 'iyi' : 'kotu'
-      e.metin = q.gecerli ? (tekirSahne ? ad : M.etiket.havada) : hal.sahte ? M.etiket.yanlis : tekirSahne ? M.etiket.bos : M.etiket.yerde
+      e.metin = q.gecerli ? M.kademe[kd] : hal.sahte ? M.etiket.yanlis : tekirSahne ? M.etiket.bos : M.etiket.yerde
+      e.kademe = kd
     }
     // Sıradaki hedefi etiketi gösterir. Sıçrayışın tepesine ek işaret binmez.
     if (!bitti && g.faz !== 'karar' && !g.bonus && i === g.cekimler.length && g.incele === null) e.hedef = true
@@ -761,7 +859,7 @@ export function ciz(ctx, g) {
           const p = martiKonum(tt, kx, z)
           cizgi(p.x, p.y - MT.isaretBoy, p.x, p.y + MT.isaretBoy, R.kontur, MT.isaretKalinlik)
           // Süre etiketi yolun üstünde durur. Donmuş pozların üstüne inmez.
-          if (tt && tt % MT.etiketAra === 0) etiketler.push({ x: Y.ox + p.x * s, y: Y.oy + (p.y - MT.isaretBoy) * s - E.yolBosluk - etiketBoyu(Y.yaziPx), tur: 'yazi', metin: M.sn(tt, 0) + ' sn' })
+          if (tt && tt % MT.etiketAra === 0) etiketler.push({ x: Y.ox + p.x * s, y: Y.oy + (p.y - MT.isaretBoy) * s - E.yolBosluk - etiketBoyu(Y.yaziPx), tur: 'yazi', metin: M.sure(tt, 0) })
         }
         // Poz alanı: martı bu çerçevenin içindeyken geçerlidir.
         c.save()
@@ -790,7 +888,8 @@ export function ciz(ctx, g) {
         const u = (g.sus - flas.bas) / sure('flas')
         if (u < 1) kutu(3 * l, v.y0, l, v.y1 - v.y0, 0, saydam('sari-isik', A.flas * (1 - egri(u))))
       }
-      if (!g.kagit) etiketler.push({ x: Y.ox + kx * s, y: etiketY(3), tur: mq.gecerli ? 'iyi' : 'kotu', metin: bitti ? M.sn(mq.an) + ' sn' : mq.gecerli ? M.etiket.havada : M.etiket.kacti })
+      const mk = kademe(sahne, 3, mq.an)
+      if (!g.kagit) etiketler.push({ x: Y.ox + kx * s, y: etiketY(3), tur: mq.gecerli ? 'iyi' : 'kotu', kademe: mk, metin: bitti ? M.sure(mq.an) : mq.gecerli ? M.kademe[mk] : M.etiket.kacti })
     } else if (!g.kagit) {
       let mt = bonusInceleme ? g.incele : g.bonus ? g.t : 0
       if (g.faz === 'karar' && !g.az) {

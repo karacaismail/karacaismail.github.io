@@ -94,6 +94,8 @@
   --serit-tutamak-boy: calc(var(--serit-yukseklik) + var(--b-3));
   --serit-tutamak-en: 0.625rem;
   --serit-pencere-pay: 14%;
+  --serit-metin-en: 6rem; /* satır sonundaki "0,30 sn erken" yazısının yeri */
+  --sayi-serit-metin-oran: 0.55; /* satır sonu yazısı şeridin en çok bu kadarını alır, fazlası alt satıra sarar */
   --isaret-boy: 0.8125rem;
   --isaret-cizgi: 0.1875rem;
   --isaret-tasma: -15%;
@@ -108,9 +110,18 @@
   --sahne-pay: 70dvh;
   --sahne-pay-yedek: 70vh;
   --ust-ad-taban: 4rem;
+  --ust-yazi-taban: 7rem; /* başlık yazısı bundan dar kalırsa Ayarlar düğmesi alt satıra iner */
   --nokta: 0.75rem;
   --yuva: 1.375rem;
   --yildiz: 0.625rem;
+  --yildiz-buyuk: 1rem; /* sonuç satırındaki yıldız */
+  --yildiz-bos: 0.25rem; /* kazanılmamış yıldızın yerindeki nokta */
+  /* Nokta, yıldızla aynı yeri tutar. Sıra yıldız kazanılınca kaymaz. */
+  --yildiz-bos-pay: calc((var(--yildiz) - var(--yildiz-bos)) / 2);
+  --yildiz-buyuk-bos-pay: calc((var(--yildiz-buyuk) - var(--yildiz-bos)) / 2);
+  --serit-tepe-en: 0.1875rem; /* pencerenin tepe anını gösteren çizgi */
+  --ipucu-cubuk-en: 0.3125rem; /* bırakma ipucundaki duraklama çubuğu */
+  --ipucu-cubuk-boy: 1.25rem;
   --sekil-yildiz: polygon(50% 0, 63% 37%, 100% 37%, 70% 59%, 81% 100%, 50% 75%, 19% 100%, 30% 59%, 0 37%, 37% 37%);
   --anahtar-en: 6.75rem;
   --anahtar-top: 1.5rem;
@@ -138,6 +149,34 @@
   --baski-filtre: brightness(1.9) saturate(0.1) contrast(0.55);
   --baski-soluk: 0.25;
   --nabiz-soluk: 0.25;
+
+  /* Dil seçici. kabuk/dil-secici.css bu tokenları okur. */
+  --liste-boy: 15rem;
+  --simge: 1.25rem;
+  --ds-yazi-ailesi: var(--yazi-ailesi);
+  --ds-yazi: var(--yazi-govde);
+  --ds-agirlik: var(--agirlik-govde);
+  --ds-agirlik-secili: var(--agirlik-kalin);
+  --ds-metin: var(--metin);
+  --ds-metin-soluk: var(--metin-ikincil);
+  --ds-yuzey: var(--dugme-ikincil);
+  --ds-yuzey-ustu: var(--dugme-ikincil-uzeri);
+  --ds-yuzey-basili: var(--dugme-ikincil-basili);
+  --ds-golge: var(--golge-pencere);
+  --ds-kose: var(--kose-2);
+  --ds-bosluk: var(--b-4);
+  --ds-bosluk-kucuk: var(--b-2);
+  --ds-hedef: var(--dokunma);
+  --ds-simge: var(--simge);
+  --ds-cizgi: var(--cizgi);
+  --ds-panel-en: min(20rem, 100%);
+  --ds-panel-boy: var(--liste-boy);
+  --ds-katman: var(--kat-ust);
+  --ds-sure: var(--sure-hizli);
+  --ds-sure-azaltilmis: var(--sure-az);
+  --ds-egri: var(--egri);
+  --ds-odak-kalinlik: var(--odak-kalinlik);
+  --ds-odak-aralik: var(--odak-ofset);
 
   /* Katman sırası */
   --kat-kart: 2;
@@ -173,6 +212,7 @@
   --sure-marti-bekleme: 500ms;
   --sure-indirme: 4000ms; /* indirilen görselin adresi bu süre sonra bırakılır */
   --sayi-sikisik-oran: 0.45; /* başlık ve şerit sahnenin bu kadarını aşarsa akışa iner */
+  --sayi-durum-satir: 2; /* yatayda durum başlığına ayrılan satır sayısı */
 
   /* Canvas sahnesi. cizim.js bu değerleri okur. */
   --c-gok-ust: #75cece;

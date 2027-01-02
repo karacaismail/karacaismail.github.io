@@ -22,8 +22,12 @@ export const T = dondur({
     atak: 0.01,
     kuyruk: 0.03,
     gurultuMerkez: 900,
-    // Tutarken süren örme sesi: duvar uzadıkça incelir, tehlikede bir beşli yukarı çıkar.
-    orme: { tur: 'triangle', taban: 146.83, aralik: 146.83, tehlike: 220, kazanc: 0.05, tehlikeKazanc: 0.09, yumusama: 0.04, kapanma: 0.25 },
+    // Tutarken süren örme sesi: duvar uzadıkça incelir. Tehlike kademesi arttıkça taban ve kazanç tekdüze yükselir.
+    // Kademeler: 0 uzak (re), 1 yaklaşıyor (fa), 2 bırakın (la), 3 hemen bırakın (re, bir oktav üstü).
+    orme: {
+      tur: 'triangle', aralik: 146.83, yumusama: 0.04, kapanma: 0.25,
+      kademe: [{ frekans: 146.83, kazanc: 0.05 }, { frekans: 174.61, kazanc: 0.065 }, { frekans: 220, kazanc: 0.09 }, { frekans: 293.66, kazanc: 0.12 }],
+    },
     bas: { frekans: 196, bitis: 146.83, sure: 0.09, tur: 'triangle', kazanc: 0.12 },
     nisan: { frekans: 587.33, sure: 0.035, tur: 'sine', kazanc: 0.035 },
     yon: { frekans: 440, bitis: 587.33, sure: 0.07, tur: 'sine', kazanc: 0.06 },
@@ -44,16 +48,29 @@ export const T = dondur({
   titresim: {
     bas: [8],
     gecersiz: [20, 40, 20],
-    tehlike: [12],
+    // Tehlike kademeleri: yaklaşıyor tek vuruş, bırakın çift vuruş, hemen bırakın üç vuruş. Her geçişte bir kez çalar.
+    kademe: [[10], [12, 40, 12], [16, 30, 16, 30, 16]],
     dayandi: [14],
     kapandi: [18, 30, 24],
     yikildi: [50, 40, 70],
+    onarim: [10, 30, 10, 30, 36],
     hedef: [16, 40, 16, 40, 30],
     gecti: [20, 50, 20, 50, 40],
     olmadi: [40],
   },
+  // Yerel uygulamada (Capacitor) titreşim desen çalmaz, tür çalar. Her desenin yereldeki karşılığı burada durur.
+  // Türler kabuk/platform.mjs içindeki adlardır: hafif, orta, agir, basari, uyari, hata.
+  titresimTuru: {
+    bas: 'hafif', gecersiz: 'uyari', kademe: ['hafif', 'orta', 'agir'], dayandi: 'orta', kapandi: 'basari',
+    yikildi: 'hata', onarim: 'basari', hedef: 'basari', gecti: 'basari', olmadi: 'uyari',
+  },
   // Kayıtta tutulan günlük sonuç sayısı.
-  depo: { gunSayisi: 30 },
+  // surum: kayıt şemasının sürümü. gecmisGun: günün turu kartında gösterilen gün sayısı.
+  // dilAnahtari: seçilen dilin saklandığı ayrı anahtar. Oyun kaydının şemasına girmez, kaydı silmek dili değiştirmez.
+  depo: { gunSayisi: 30, surum: 2, gecmisGun: 7, dilAnahtari: 'yarim-duvar.dil' },
+  // Büyüteç: dar ekranda sürüklerken nişanın çevresini parmağın dışında gösterir. Ölçüler CSS px.
+  // uzaklik: işaretçi ile büyüteç kutusu arası (en az 44). kare: büyüteçte bir karenin görünen boyu.
+  buyutec: { boy: 104, boyEnAz: 72, uzaklik: 48, kare: 24, zumEnAz: 2, cerceve: 3 },
   // Tuval keskinliği ve en küçük hücre (CSS px).
   tuval: { dprEnCok: 3, enAzHucre: 4 },
   // Sıkı yerleşim eşikleri. Dikey ekranın boyu ya da eni bu kadar rem değerinin altındaysa üst bölüm ve kumanda sıkışır.
@@ -64,7 +81,13 @@ export const T = dondur({
     binMs: 1000,
     yuvarlamaPayi: 1e-9, // yüzde aşağı yuvarlanırken kayan nokta hatasını yutar
     izSuresi: 1, // topların gösterilen yolu (sn). TASARIM.md: bir saniyeden uzun olmamalı
-    tehlikeMesafe: 2, // top ıslak duvara bu kadar hücre yaklaşınca uyarı başlar
+    // Rahat modda yol izi uzar. Ölçüm (kural/OLCUM.md, "Rahat mod"): izi uzatmak, ek kesim ya da daha yavaş zamandan çok rahatlatır.
+    izSuresiRahat: 1.5,
+    // Tehlike kademeleri (kare): top ıslak duvara bu kadar yaklaşınca 1 yaklaşıyor, 2 bırakın, 3 hemen bırakın.
+    // İkinci kademe eski tek eşikle aynıdır. Kademe K.tehlikedekiToplar üç mesafeyle çağrılarak bulunur.
+    tehlikeKademe: [3.5, 2, 1],
+    surukleAdim: 12, // kare bundan küçükse bir karelik sürükleme bu kadar CSS px ister: dar ekranda ince ayar kolaylaşır
+    buyutecKare: 20, // kare bundan küçükse sürüklerken büyüteç açılır (CSS px)
     enUzunKare: 100, // tek karede akıtılan en uzun süre
     nisanSesAra: 45,
     surukleEsik: 8, // bu kadar kayınca dokunuş sürükleme sayılır
@@ -120,6 +143,10 @@ export const T = dondur({
     islakUcOran: 0.7,
     tehlikeCizgi: 0.16,
     tehlikeHalka: 0.5,
+    halkaAra: 0.42, // kademe halkaları arası boşluk: halka sayısı kademeyi biçimle söyler
+    bag: 1.15, // yarım duvara bağlanan köşedeki karo işaretinin yarıçapı: nişan dairesinin dışında kalır
+    bagEnAz: 12, // px
+    bagCizgi: 0.16,
     cevikCizgi: 0.24,
     cevikIc: 0.38,
     parlak: 0.22,

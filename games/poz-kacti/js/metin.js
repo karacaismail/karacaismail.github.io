@@ -1,165 +1,279 @@
-// Bütün ekran metinleri. Yalın Türkçe, "siz" hitabı. Noktalı virgül ve uzun çizgi kullanılmaz.
-const sn = (ms, hane = 2) => (ms / 1000).toFixed(hane).replace('.', ',')
-// Sayı ile birimi satır sonunda ayrılmaz.
-const NBSP = '\u00a0'
+// Bütün ekran metinleri. Metinler diller/<kod>.json içindedir ve kabuğun dil modülünden okunur.
+// Türkçe kaynak dildir. Bu modül DOM ve ağ bilmez: dil nesnesi metinBagla ile verilir.
+// Her erişim o anki dili okur. Dil değişince Canvas bir sonraki karede yeni dille çizilir.
+let dil = null
+
+/** Dil nesnesini bağlar. Oyun açılırken js/dil.js çağırır. Testler sahte bir dil verebilir. */
+export function metinBagla(d) {
+  dil = d
+}
+
+const t = (anahtar, degerler) => dil.t(anahtar, degerler)
+// Saniye: dilin ondalık ayırıcısıyla yazılır. Türkçede 0,30 olur.
+const sn = (ms, hane = 2) => dil.sayi(ms / 1000, { minimumFractionDigits: hane, maximumFractionDigits: hane })
+const yuzde = (n) => Math.floor(n * 100)
+const puan = (n) => t('puan', { n })
+const yildiz = (n) => t('yildiz', { n })
+
+/** Oyunun adı markadır. Çevrilmez. */
+export const MARKA = 'Poz Kaçtı!'
+const ADLAR = ['kedi', 'tavsan', 'kurbaga', 'marti']
+const MESLEKLER = ['simitci', 'kaptan', 'balikci']
+const KADEMELER = ['kacti', 'kilPayi', 'net', 'cokNet']
 
 export const M = {
-  oyun: 'Poz Kaçtı!',
-  sehir: 'İstanbul',
-  adlar: ['Kedi', 'Tavşan', 'Kurbağa', 'Martı'],
-  meslekler: ['Simitçi', 'Kaptan', 'Balıkçı'],
-  sn,
-
-  // Sahne açılırken görünen kısa başlık
-  hazir: {
-    'ilk-cekim': 'Üçünü de havada yakalayın',
-    'gec-kalan': 'Tavşan geç mi kaldı?',
-    'ters-sira': 'Sıra değişti',
-    tekir: 'Bir kedi, üç meslek',
-    'aksak-ritim': 'Herkesin ritmi ayrı',
-    'son-vapur': 'Vapur bir kez geçer',
-    'yanlis-sapka': 'Sivri şapka sayılmaz',
-    'kalabalik-iskele': 'İskele kalabalık',
+  oyun: MARKA,
+  get sehir() {
+    return t('sehir')
   },
+  get adlar() {
+    return ADLAR.map((a) => t(`ad.${a}`))
+  },
+  get meslekler() {
+    return MESLEKLER.map((a) => t(`meslek.${a}`))
+  },
+  sn,
+  /** Süre ve birimi birlikte: "0,30 sn". */
+  sure: (ms, hane) => t('birim.sn', { s: sn(ms, hane) }),
+  /** Sahnenin adı. Kimlik kural verisinden gelir, ad çeviriden. */
+  sahneAd: (kimlik) => t(`sahne.${kimlik}`),
+  /** Sahne açılırken görünen kısa başlık. */
+  hazir: (kimlik) => t(`hazir.${kimlik}`),
   sahneTarif: {
-    hayvan: 'Boğaz kıyısında kedi, tavşan ve kurbağa zıplıyor. Işıklı çizgi birinin ortasından geçince o poz donar.',
-    tekir: 'Kıyıda üç sepet var. Tekir sırayla simitçi, kaptan ve balıkçı olarak sepetlerden çıkıyor.',
+    get hayvan() {
+      return t('tarif.hayvan')
+    },
+    get tekir() {
+      return t('tarif.tekir')
+    },
   },
 
   durum: {
-    ilerliyor: 'Çizgi ilerliyor',
-    durdu: 'Çizgi durdu. Zaman akıyor.',
-    adim: 'Her adım 0,1 saniye',
-    arkaPlan: 'Saat durdu',
-    uclu: 'Üçü de havada!',
-    ucluTekir: 'Bir Tekir, üç meslek!',
-    martiHazir: 'Martı soldan geliyor',
-    martiTam: 'Martı da yetişti!',
-    tam: 'Tam kadro!',
-    inceleme: (t) => `Gerçek an: ${sn(t)}${NBSP}sn`,
-    sureDoldu: 'Süre doldu. Çizgi yarıda.',
-    erken: (ad, ms) => `${ad} ${sn(ms)}${NBSP}sn erken`,
-    gec: (ad, ms) => `${ad} ${sn(ms)}${NBSP}sn geç`,
-    sahte: (ad) => `${ad} sivri şapkalıydı`,
-    martiErken: (ms) => `Martı kaçtı. ${sn(ms)}${NBSP}sn erken`,
-    martiGec: (ms) => `Martı kaçtı. ${sn(ms)}${NBSP}sn geç`,
-    martiSure: 'Martı kaçtı. Süre doldu.',
+    get ilerliyor() {
+      return t('durum.ilerliyor')
+    },
+    get durdu() {
+      return t('durum.durdu')
+    },
+    get adim() {
+      return t('durum.adim')
+    },
+    get durakli() {
+      return t('kabuk.duraklatildi')
+    },
+    get uclu() {
+      return t('durum.uclu')
+    },
+    get ucluTekir() {
+      return t('durum.ucluTekir')
+    },
+    get martiHazir() {
+      return t('durum.martiHazir')
+    },
+    get martiTam() {
+      return t('durum.martiTam')
+    },
+    get tam() {
+      return t('durum.tam')
+    },
+    inceleme: (ms) => t('durum.inceleme', { s: sn(ms) }),
+    get sureDoldu() {
+      return t('durum.sureDoldu')
+    },
+    erken: (ad, ms) => t('durum.erken', { ad, s: sn(ms) }),
+    gec: (ad, ms) => t('durum.gec', { ad, s: sn(ms) }),
+    sahte: (ad) => t('durum.sahte', { ad }),
+    martiErken: (ms) => t('durum.martiErken', { s: sn(ms) }),
+    martiGec: (ms) => t('durum.martiGec', { s: sn(ms) }),
+    get martiSure() {
+      return t('durum.martiSure')
+    },
   },
 
   dugme: {
-    tut: 'Basılı tutun',
-    tutSuruyor: 'Taranıyor',
-    tutDevam: 'Devam için basılı tutun',
-    tutKilit: 'Durdurmak için basın',
-    ilerlet: 'İlerlet',
-    bekle: 'Bekle',
-    adimSure: '0,1 sn',
-    al: 'Üç puanı alın',
-    alEk: 'Fotoğraf sizde kalır',
-    marti: 'Martıyı deneyin',
-    martiEk: '5 ya da 1 puan',
-    yenidenUzun: 'Yeniden çekin',
-    yeniden: 'Yeniden',
-    incele: 'Anı incele',
-    sonraki: 'Sıradaki sahne',
-    ilkSahne: 'İlk sahne',
-    gonder: 'Gönder',
-    bastan: 'Baştan',
-    bastanEk: 'Bu çekim 0 puan',
-    sonFotoGonder: 'Son fotoğrafı gönderin',
-    ayarlar: 'Ayarlar',
-    album: 'Albüm',
-    kapat: 'Kapat',
+    get tut() {
+      return t('dugme.tut')
+    },
+    get tutSuruyor() {
+      return t('dugme.tutSuruyor')
+    },
+    get tutDevam() {
+      return t('dugme.tutDevam')
+    },
+    get tutKilit() {
+      return t('dugme.tutKilit')
+    },
+    eksikEk: (n) => (n ? t('dugme.eksikEk', { n }) : t('dugme.yildizYok')),
+    hepsiTamam: (n) => t('dugme.hepsiTamam', { yildiz: yildiz(n) }),
+    get sonraki() {
+      return t('dugme.sonraki')
+    },
+    get ilkSahne() {
+      return t('dugme.ilkSahne')
+    },
+  },
+
+  // Geçerli çekimin kademesi. Sıra: kaçtı, kıl payı, net, çok net. Yıldız en düşük kademedir.
+  get kademe() {
+    return KADEMELER.map((k) => t(`kademe.${k}`))
   },
 
   etiket: {
-    havada: 'Havada',
-    yerde: 'Yerde',
-    bos: 'Boş',
-    kacti: 'Kaçtı',
-    yanlis: 'Yanlış',
-    pozAlani: 'Poz alanı',
-    cizgiYolu: '1,2 sn',
+    get havada() {
+      return t('etiket.havada')
+    },
+    get yerde() {
+      return t('etiket.yerde')
+    },
+    get bos() {
+      return t('etiket.bos')
+    },
+    get kacti() {
+      return t('etiket.kacti')
+    },
+    get yanlis() {
+      return t('etiket.yanlis')
+    },
+    get cizgiYolu() {
+      return t('etiket.cizgiYolu')
+    },
   },
 
   canli: {
-    yakalandi: (ad, kac, tam) => `${ad} havada. ${kac} / ${tam}.`,
-    kacti: (ad) => `${ad} yerde. Poz kaçtı.`,
-    sahte: (ad) => `${ad} sivri şapkalı. Poz kaçtı.`,
-    meslek: (ad, kac, tam) => `${ad} sepetten çıktı. ${kac} / ${tam}.`,
-    bos: (ad) => `${ad} sepeti boş. Poz kaçtı.`,
-    karar: 'Üçü de havada! 3 / 3. Üç puanı alın ya da martıyı deneyin. Martı 5 ya da 1 puan verir.',
-    sonuc: (durum, puan) => `${String(durum).replace(/[.!]$/, '')}. ${puan} puan.`,
-    birakildi: 'Yarıda kalan çekim albüme 0 puanla girdi.',
-    martiYolu: 'Martı soldan geliyor. 1,7 saniyede poz alanına girer. Çizgi ortaya 1,2 saniyede varır.',
-    an: (t) => `${sn(t, 1)} sn.`,
-    havada: (ad) => `${ad} havada.`,
-    yerde: (ad) => `${ad} yerde.`,
-    sivri: (ad) => `${ad} sivri şapkayla havada.`,
-    kalanAdim: (n) => `Çekime ${n} ilerletme var.`,
+    yakalandi: (ad, kademe, kac, tam) => t('canli.yakalandi', { ad, kademe, kac, tam }),
+    kacti: (ad) => t('canli.kacti', { ad }),
+    sahte: (ad) => t('canli.sahte', { ad }),
+    meslek: (ad, kademe, kac, tam) => t('canli.meslek', { ad, kademe, kac, tam }),
+    bos: (ad) => t('canli.bos', { ad }),
+    get karar() {
+      return t('canli.karar')
+    },
+    sonuc: (durum, p) => t('canli.sonuc', { durum: String(durum).replace(/[.!。！।]$/, ''), puan: puan(p) }),
+    get birakildi() {
+      return t('canli.birakildi')
+    },
+    get martiYolu() {
+      return t('canli.martiYolu')
+    },
+    an: (ms, hane = 1) => t('canli.an', { s: sn(ms, hane) }),
+    havada: (ad) => t('canli.havada', { ad }),
+    yerde: (ad) => t('canli.yerde', { ad }),
+    sivri: (ad) => t('canli.sivri', { ad }),
+    kalanAdim: (n) => t('canli.kalanAdim', { n }),
   },
 
   album: {
-    baslik: 'Albüm',
-    aciklama: 'Başladığınız her çekim albüme bir kez girer. Yarıda bıraktığınız çekim 0 puandır. Üç fotoğraf dolunca toplam rekorunuzla karşılaştırılır. Yeni albüm kendiliğinden başlar.',
-    sonFoto: (sahne) => `Son fotoğrafınız: ${sahne}`,
-    sonFotoAlt: (sahne, marti) => `Son fotoğraf. ${sahne} sahnesi. ${marti ? 'Dört' : 'Üç'} poz.`,
-    bosYuva: (no) => `${no}. fotoğraf bekliyor`,
-    yuva: (no, puan) => `${no}. fotoğraf: ${puan} puan`,
-    toplam: (p) => `Toplam ${p} puan`,
-    rekor: (p) => `Rekor ${p} puan`,
-    rekorYok: 'Henüz rekor yok',
-    dugmeAd: (dolu, toplam) => `Albüm. ${dolu} / 3 fotoğraf. ${toplam} puan.`,
-    doldu: (p, rekor) => `Albüm doldu: ${p} puan. Rekorunuz ${rekor} puan.`,
-    dolduRekor: (p) => `Albüm doldu: ${p} puan. Yeni rekor!`,
+    sonFoto: (sahne) => t('album.sonFoto', { sahne }),
+    sonFotoAlt: (sahne, marti) => (marti ? t('album.sonFotoAlt4', { sahne }) : t('album.sonFotoAlt3', { sahne })),
+    bosYuva: (n) => t('album.bosYuva', { n }),
+    toplam: (p) => t('album.toplam', { puan: puan(p) }),
+    rekor: (p) => t('album.rekor', { puan: puan(p) }),
+    rekorTavan: (p) => t('album.rekorTavan', { puan: puan(p) }),
+    yildiz: (y, tam) => t('album.yildiz', { y, tam }),
+    get rekorYok() {
+      return t('album.rekorYok')
+    },
+    dugmeAd: (dolu, tam, toplam) => t('album.dugmeAd', { dolu, tam, puan: puan(toplam) }),
+    doldu: (p, rekor) => t('album.doldu', { puan: puan(p), rekor: puan(rekor) }),
+    dolduRekor: (p) => t('album.dolduRekor', { puan: puan(p) }),
+    // Tavan: üç martılı albüm. Bundan yüksek albüm olamaz, yeni rekor vaat edilmez.
+    dolduTavan: (p) => t('album.dolduTavan', { puan: puan(p) }),
+    dolduRekorTavan: (p, rekor) => t('album.dolduRekorTavan', { puan: puan(p), rekor: puan(rekor) }),
   },
 
   ayar: {
-    baslik: 'Ayarlar',
-    ses: 'Ses',
-    sesAciklama: 'Deklanşör ve nota sesleri.',
-    titresim: 'Titreşim',
-    titresimAciklama: 'Çekim anında kısa titreşim.',
-    titresimYok: 'Bu cihaz titreşimi desteklemiyor.',
-    adim: 'Adım adım',
-    adimAciklama: 'Basılı tutmazsınız. Her dokunuş 0,1 saniye ilerler.',
-    acik: 'Açık',
-    kapali: 'Kapalı',
+    get titresimAciklama() {
+      return t('ayar.titresimAciklama')
+    },
+    get titresimYok() {
+      return t('ayar.titresimYok')
+    },
+    get acik() {
+      return t('ayar.acik')
+    },
+    get kapali() {
+      return t('ayar.kapali')
+    },
   },
 
   kart: {
-    altYazi: (sahne) => `İstanbul · ${sahne}`,
-    uc: 'Üç ayrı an, tek fotoğraf',
-    dort: 'Dört ayrı an, tek fotoğraf',
-    alt: (sahne, marti) => `Kartpostal. ${sahne} sahnesi. ${marti ? 'Dört' : 'Üç'} poz tek fotoğrafta.`,
+    altYazi: (sahne) => `${t('sehir')} · ${sahne}`,
+    get uc() {
+      return t('kart.uc')
+    },
+    get dort() {
+      return t('kart.dort')
+    },
+    alt: (sahne, marti) => (marti ? t('kart.alt4', { sahne }) : t('kart.alt3', { sahne })),
   },
 
   gonder: {
-    baslik: 'Poz Kaçtı!',
-    metin: (sahne) => `${sahne} sahnesinde üç ayrı anı tek fotoğrafa sığdırdım. Siz de deneyin.`,
-    paylasildi: 'Fotoğraf gönderildi.',
-    iptal: 'Gönderme iptal edildi. Fotoğraf sizde duruyor.',
-    indiKopya: 'Fotoğraf indi. Bağlantı kopyalandı.',
-    indiBaglanti: (url) => `Fotoğraf indi. Bağlantı: ${url}`,
-    hata: 'Fotoğraf hazırlanamadı. Yeniden deneyin.',
+    baslik: MARKA,
+    metin: (sahne) => t('gonder.metin', { sahne }),
+    get paylasildi() {
+      return t('gonder.paylasildi')
+    },
+    get iptal() {
+      return t('gonder.iptal')
+    },
+    get indiKopya() {
+      return t('gonder.indiKopya')
+    },
+    indiBaglanti: (url) => t('gonder.indiBaglanti', { url }),
+    get kopyalandi() {
+      return t('kabuk.kopyalandi')
+    },
+    get hata() {
+      return t('gonder.hata')
+    },
   },
 
   bildirim: {
-    sahneYok: 'Bu sahne bulunamadı. İlk sahne açıldı.',
-    eskiSurum: 'Bu bağlantı eski bir kuralla hazırlandı. Sahne bugünkü kuralla açıldı.',
-    kayitYok: 'Bu tarayıcı kayıt tutmuyor. İlerlemeniz yalnız bu sekmede kalır.',
+    get sahneYok() {
+      return t('bildirim.sahneYok')
+    },
+    get eskiSurum() {
+      return t('bildirim.eskiSurum')
+    },
+    get kayitYok() {
+      return t('bildirim.kayitYok')
+    },
+    get gelecekSurum() {
+      return t('bildirim.gelecekSurum')
+    },
+    get guncelleme() {
+      return t('kabuk.guncelleme.hazir')
+    },
   },
 
   serit: {
-    ad: 'Zaman şeridi',
-    kaydirici: 'Anı ileri geri sarın',
+    // Geçerli çekimin tepe anına uzaklığı. ms eksi ise erken, artı ise geç.
+    fark: (ms) => {
+      const s = sn(Math.abs(ms))
+      if (s === sn(0)) return t('serit.tamTepe')
+      return ms < 0 ? t('serit.erken', { s }) : t('serit.gec', { s })
+    },
   },
   film: {
-    ad: 'Sahneler',
-    cozuldu: 'çözüldü',
-    kareAd: (no, ad, cozuldu) => `${no}. ${ad}${cozuldu ? ', çözüldü' : ''}`,
+    kareAd: (no, ad, y) => t('film.kareAd', { no, ad, yildiz: y ? yildiz(y) : t('film.yildizYok') }),
+  },
+  // Netlik: üçlünün ne kadar tepede yakalandığı. Yüzde, sahnenin en net üçlüsüne göredir.
+  netlik: {
+    yildizAd: (y) => (y ? yildiz(y) : t('netlik.yildizYok')),
+    sonuc: (n) => t('netlik.sonuc', { n: yuzde(n) }),
+    enIyi: (n) => t('netlik.enIyi', { n: yuzde(n) }),
+    get yeniEnIyi() {
+      return t('netlik.yeniEnIyi')
+    },
+    canli: (y, n, enIyi, yeni) => t('netlik.canli', { yildiz: yildiz(y), netlik: t('netlik.sonuc', { n: yuzde(n) }), enIyi: yeni ? t('netlik.yeniEnIyi') : t('netlik.enIyi', { n: yuzde(enIyi) }) }),
+  },
+  // Bırakma ipucu: bir kez, oyuncu bırakmayı öğrenene kadar.
+  ipucu: {
+    get bekleCanli() {
+      return t('ipucu.bekleCanli')
+    },
   },
   sayac: (kac, tam) => `${kac} / ${tam}`,
-  kalan: (ms) => `${sn(Math.ceil(ms / 100) * 100, 1)} sn`,
-  puan: (p) => `${p} puan`,
+  kalan: (ms) => t('birim.sn', { s: sn(Math.ceil(ms / 100) * 100, 1) }),
+  puan,
 }

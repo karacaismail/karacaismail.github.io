@@ -1,0 +1,21 @@
+{
+  "kabuk.dil.etiket": "اللغة",
+  "kabuk.dil.sec": "اختر اللغة",
+  "kabuk.cikis.soru": "هل تريد الخروج من اللعبة؟",
+  "kabuk.cikis.evet": "خروج",
+  "kabuk.cikis.hayir": "البقاء",
+  "kabuk.guncelleme.hazir": "الإصدار الجديد جاهز.",
+  "kabuk.guncelleme.yenile": "تحديث",
+  "kabuk.cevrimdisi": "لا يوجد اتصال. اللعبة تعمل مع ذلك.",
+  "kabuk.paylas": "مشاركة",
+  "kabuk.kopyalandi": "تم النسخ إلى الحافظة.",
+  "kabuk.duraklatildi": "اللعبة متوقفة مؤقتًا.",
+  "kabuk.geri": "العودة إلى اللعبة",
+  "kabuk.gizlilik.baslik": "الخصوصية",
+  "kabuk.gizlilik.ozet": "هذه اللعبة لا تجمع أي بيانات منك.",
+  "kabuk.gizlilik.kayit": "يبقى تقدمك على هذا الجهاز فقط.",
+  "kabuk.gizlilik.ag": "اللعبة لا ترسل أي بيانات عبر الإنترنت.",
+  "kabuk.gizlilik.reklam": "لا توجد في اللعبة إعلانات ولا تتبع ولا تحليلات.",
+  "kabuk.gizlilik.silme": "لحذف تقدمك، احذف التطبيق أو بيانات الموقع.",
+  "kabuk.gizlilik.iletisim": "لديك سؤال؟ راسلنا: {adres}"
+}

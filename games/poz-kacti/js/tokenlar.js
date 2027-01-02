@@ -27,13 +27,26 @@ export const T = dondur({
     // Deklanşör: iki kısa gürültü patlaması. dizi: [gecikme, süzgeç merkezi].
     patlama: { sure: 0.035, q: 1.1, kazanc: 0.32, sonum: 2, dizi: [[0, 2600], [0.055, 1500]] },
     gecerli: { sure: 0.22, tur: 'triangle', gecikme: 0.07 },
+    // Geçerli çekimin kademesi perdeyle de duyulur. Sıra: kıl payı, net, çok net.
+    // kat: notanın çarpanı. Kıl payı bir oktav pes ve kısadır. Çok net, üstüne bir oktav tiz ikinci nota alır.
+    kademe: [
+      { kat: 0.5, sure: 0.12, tur: 'sine', ekKat: 0, ekGecikme: 0 },
+      { kat: 1, sure: 0.22, tur: 'triangle', ekKat: 0, ekGecikme: 0 },
+      { kat: 1, sure: 0.22, tur: 'triangle', ekKat: 2, ekGecikme: 0.11 },
+    ],
+    // Sıçrayışın başladığı an: kısa ve kısık vuruş. Her sütunun perdesi ayrıdır (sol, la, si, martı re).
+    ritim: { frekanslar: [196, 220, 246.94, 293.66], sure: 0.05, kazanc: 0.03, tur: 'sine' },
     kacti: { frekans: 196, bitis: 110, sure: 0.2, tur: 'sawtooth', kazanc: 0.06, gecikme: 0.07 },
     tam: { kat: 2, adet: 3, sure: 0.16, gecikme: 0.28, ara: 0.09, kazanc: 0.07 }, // üç nota, bir oktav üstte
     baski: { frekans: 150, bitis: 210, sure: 0.5, tur: 'sawtooth', kazanc: 0.035 },
     dene: { frekans: 660, sure: 0.09, tur: 'triangle' },
   },
   // Titreşim desenleri (ms): titre, dur, titre.
-  titresim: { gecerli: [12], kacti: [30, 40, 30], tam: [16, 50, 16, 50, 28], dene: [10] },
+  // kademe sırası: kıl payı, net, çok net. Desen kademeye göre uzar.
+  // yerel: Capacitor içinde aynı kademeler sistemin dokunsal türleriyle verilir (kabuk/platform.mjs).
+  titresim: { kademe: [[8], [14], [14, 30, 22]], kacti: [30, 40, 30], tam: [16, 50, 16, 50, 28], dene: [10], yerel: { kademe: ['hafif', 'orta', 'agir'], kacti: 'uyari', tam: 'basari', dene: 'secim' } },
+  // Oyunun yayın adresi. Yalnız yerel pakette, paylaşılan bağlantıyı kurmak için kullanılır. Oyun bu adrese istek göndermez.
+  yayin: { adres: 'https://karacaismail.github.io/games/poz-kacti/' },
 
   // Albüm üç fotoğrafta kapanır. Kural modülü albümü bilmez, bu yüzden sayı burada durur.
   album: { boy: 3 },
@@ -61,6 +74,10 @@ export const T = dondur({
     okUc: 11,
     yolBosluk: 3, // yol üstündeki süre etiketinin yola uzaklığı
     enGenisAnMs: 8880, // en geniş süre yazısı: "8,88 sn"
+    // Kademe simgeleri, yazı boyutuna oranla. Çok net yıldız, net dolu daire, kıl payı içi boş halkadır.
+    noktaOran: 0.3,
+    halkaOran: 0.24,
+    halkaKalinlik: 2.4,
   },
   // Sahnenin tuvale yerleşimi.
   yerlesim: {
@@ -152,6 +169,8 @@ export const T = dondur({
   },
   // Vapurun duruşu (dünya birimi) ve bir kez görünen karakteri haber verirken hızı (birim / ms).
   vapur: { x: 301, salinim: 12, hiz: 0.055 },
+  // Hazır arka plan: gökteki hareketli şekiller ile kıyıdaki sabit şekiller yalnız bu satırlar arasında üst üste gelebilir (sahne birimi).
+  katman: { ortusmeUst: 128, ortusmeAlt: 198 },
   // İlk çekimdeki basma ipucu (CSS px).
   ipucu: { ust: 40, basma: 5, yaricap: 22, yayilma: 30, azTaban: 0.45, kalinlik: 3 },
   // Çizimin ileriye bakan hesapları (ms).

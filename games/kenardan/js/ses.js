@@ -43,7 +43,27 @@ export function sesAyarla(deger) {
 export function titresimAyarla(deger) {
   titresimAcik = deger
 }
-export const titresimDestegi = () => typeof navigator.vibrate === 'function'
+
+// Titreşim iki yoldan geçer. Önce yerel köprü denenir (Capacitor Haptics, mobil pakette). iOS'ta tarayıcı titreşimi yoktur, köprü gerekir.
+// Köprü yoksa tarayıcının navigator.vibrate işlevi kullanılır. İkisi de yoksa hiçbir şey olmaz ve hata çıkmaz.
+function kopru() {
+  try {
+    const c = window.Capacitor
+    const h = c && c.Plugins && c.Plugins.Haptics
+    if (h && typeof h.vibrate === 'function') return h
+    // Eklenti nesnesi kurulmamışsa köprünün kendisi kullanılır (derleme adımı olmayan paket).
+    if (c && typeof c.isNativePlatform === 'function' && c.isNativePlatform() && typeof c.nativePromise === 'function') return { vibrate: (secenek) => c.nativePromise('Haptics', 'vibrate', secenek) }
+    return null
+  } catch {
+    return null
+  }
+}
+const tarayiciTitresimi = () => typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function'
+export const titresimYolu = () => (kopru() ? 'kopru' : tarayiciTitresimi() ? 'tarayici' : 'yok')
+export const titresimDestegi = () => titresimYolu() !== 'yok'
+// Son titreşim isteği. Test kancası okur.
+let sonTitresim = null
+export const titresimKaydi = () => sonTitresim
 
 /** Sekme gizlenince ses durur, dönünce sürer. */
 export function sesDuraklat(durdu) {
@@ -115,7 +135,7 @@ function nota(adim, bas, kazanc = S.kalimba.kazanc, sure = S.kalimba.sure) {
   ton(f * S.kalimba.ustOran, f * S.kalimba.ustOran, S.kalimba.ustSure, S.kalimba.ustKazanc, bas)
 }
 
-const dizi = (tarif, gecikmeMs) => cal(gecikmeMs, (bas) => tarif.adimlar.forEach((a, i) => nota(a, bas + i * tarif.ara)))
+const dizi = (tarif, gecikmeMs, kazanc) => cal(gecikmeMs, (bas) => tarif.adimlar.forEach((a, i) => nota(a, bas + i * tarif.ara, kazanc)))
 
 export const ses = {
   fiske: (gecikmeMs = 0) => cal(gecikmeMs, (bas) => tikCal(S.tik, bas)),
@@ -136,13 +156,29 @@ export const ses = {
   temiz: (gecikmeMs) => dizi(S.temiz, gecikmeMs),
   usta: (gecikmeMs) => dizi(S.usta, gecikmeMs),
   olmadi: (gecikmeMs) => dizi(S.olmadi, gecikmeMs),
+  /** Karar anı: kısa ve alçak kalimba işareti. tarif T.ses.an içinden gelir. */
+  an: (tarif, gecikmeMs) => dizi(tarif, gecikmeMs, S.an.kazanc),
 }
 
+/** desen: titre, dur, titre (ms). Dönen değer kullanılan yoldur: 'kopru', 'tarayici' ya da 'yok'. */
 export function titret(desen) {
-  if (!titresimAcik || !titresimDestegi()) return
+  if (!titresimAcik) return 'yok'
+  const yol = titresimYolu()
+  sonTitresim = { yol, desen: [...desen] }
   try {
-    navigator.vibrate(desen)
+    if (yol === 'kopru') {
+      // Köprü tek süre alır. Desenin titreşen parçaları sırayla yollanır.
+      const k = kopru()
+      let an = 0
+      desen.forEach((sure, i) => {
+        const titrer = i % 2 === 0
+        if (titrer && an === 0) Promise.resolve(k.vibrate({ duration: sure })).catch(() => {})
+        else if (titrer) setTimeout(() => Promise.resolve(k.vibrate({ duration: sure })).catch(() => {}), an)
+        an += sure
+      })
+    } else if (yol === 'tarayici') navigator.vibrate(desen)
   } catch {
     /* titreşim hatası oyunu durdurmaz */
   }
+  return yol
 }

@@ -1,11 +1,18 @@
 // Poz Kaçtı! oyun denetçisi. Kural kural.mjs içindedir ve burada yeniden yazılmaz.
 // Zaman yalnız advance() ile ilerler. Kare hızı sonucu değiştirmez.
+import { dil } from './dil.js'
+import { dilSeciciKur } from '../kabuk/dil-secici.mjs'
+import { platformKur } from '../kabuk/platform.mjs'
+import { swKaydet } from '../kabuk/pwa-kayit.mjs'
 import { KURAL_SURUMU, SABITLER, MARTI, SAHNELER, EK_SAHNELER, advance, yeniDurum, martiDurumu, gorunum, pencereler, jump } from '../kural/kural.mjs'
-import { ciz, yerlesimHesapla, cizimOlcusu } from './cizim.js'
+import { YILDIZ_EN_COK, kademe, tepeFarki } from '../kural/netlik.mjs'
+import { ritimOlaylari } from '../kural/ritim.mjs'
+import { ciz, yerlesimHesapla, cizimOlcusu, sabitKatmanSayisi } from './cizim.js'
 import { duyuOlustur } from './ses.js'
 import * as depo from './depo.js'
 import { gonder as kartGonder, onizlemeCiz } from './kart.js'
 import { M } from './metin.js'
+import { izBaslat, izIlerle, izCekim, izBitis } from './ipucu.js'
 import { klavyeModu } from './klavye.js'
 import { sure, sayi, uzunluk, T } from './tokenlar.js'
 
@@ -16,8 +23,10 @@ const simdi = () => performance.now()
 // Albüm boyu ve tuval ölçüleri js/tokenlar.js içindedir.
 const ALBUM_BOYU = T.album.boy
 
-const kayit = depo.oku()
-const duyu = duyuOlustur(kayit.ayar)
+const { veri: kayit, not: kayitNotu } = depo.okuAyrintili()
+// Platform köprüsü: Capacitor içinde yerel titreşim, paylaşım ve geri tuşu. Tarayıcıda aynı kod yedekle çalışır.
+const platform = platformKur({ titresimAcik: kayit.ayar.titresim })
+const duyu = duyuOlustur(kayit.ayar, platform)
 const azSorgu = matchMedia('(prefers-reduced-motion: reduce)')
 const tuval = $('tuval')
 const cx = tuval.getContext('2d')
@@ -36,6 +45,7 @@ const S = {
   tus: null,
   son: 0,
   gizli: document.hidden,
+  durak: false, // süren çekim duraklatıldı. Saat, oyuncu devam edene kadar akmaz.
   pencere: false,
   incele: null,
   flaslar: [],
@@ -50,6 +60,15 @@ const S = {
   adimdaCekim: false,
   kayitUyari: false,
   gonderiyor: false,
+  iz: izBaslat(), // bırakma ipucu için: bu denemede oyuncu bıraktı mı, ne kadar bekledi
+  ipucuAcik: false, // bırakma ipucu bu denemede görünüyor mu. Deneme boyunca değişmez.
+  netlik: null, // bu üçlünün netliği ve kişisel en iyi: { netlik, yildiz, enIyi, enIyiYildiz, yeniEnIyi }
+  hizliKilit: false, // "Yeniden çekin" kısa süre korumalıdır
+  hizliSayac: 0,
+  ertelenenNot: '', // çekim sürerken gösterilmeyen albüm iletisi. Sonuç ekranında çıkar.
+  sonSoz: '', // son çekimin canlı bölge cümlesi
+  ritim: [0, 0, 0, 0], // sütun başına ritim olayı sayısı
+  kareSayisi: 0,
   yer: yerlesimHesapla(1, 1, 0, 0), // ilk ölçümden önceki yer tutucu
   dpr: 1,
 }
@@ -60,6 +79,8 @@ const adi = (i) => (i === 3 ? M.adlar[3] : tekirMi() ? M.meslekler[i] : M.adlar[
 const oyunda = () => S.faz === 'hazir' || S.faz === 'suruyor'
 const oynanir = () => oyunda() && !S.gizli && !S.pencere && S.incele === null
 const sureSiniri = () => (S.bonus ? SABITLER.MARTI_SURE : SABITLER.SURE)
+const yildizi = (i) => depo.yildizSayisi(kayit, TUM[i])
+const ALBUM_TAVAN = ALBUM_BOYU * SABITLER.PUAN_MARTI
 
 // --- Kayıt -----------------------------------------------------------------------
 function kaydet() {
@@ -77,8 +98,12 @@ function duyur(metin) {
 
 // Bildirim panelin akışında, film şeridinin üstünde durur. Hiçbir öğeyi örtmez, kendine yer açar.
 // Sonuçla aynı anda yazılır: düğmeler sonradan parmağın altından kaymaz. Oyuncu kapatabilir.
-function bildir(metin) {
+let bildirimEylemi = null
+function bildir(metin, eylem = null) {
   const kutu = $('bildirim')
+  bildirimEylemi = metin ? eylem : null
+  $('bildirimEylem').hidden = !bildirimEylemi
+  bildirimEylemi ? (kutu.dataset.eylem = '') : delete kutu.dataset.eylem
   const odakta = kutu.contains(document.activeElement)
   $('bildirimMetin').textContent = metin
   kutu.hidden = !metin
@@ -151,7 +176,10 @@ function kesinlestir() {
   if (yeniRekor) kayit.rekor = toplam
   a.kapandi = true
   kayit.sonAlbum = { toplam, yeniRekor }
-  return yeniRekor ? M.album.dolduRekor(toplam) : M.album.doldu(toplam, kayit.rekor)
+  // Tavandaki albüm yeni rekor vaat etmez: bundan yükseği yoktur.
+  if (toplam >= ALBUM_TAVAN) return M.album.dolduTavan(toplam)
+  if (yeniRekor) return M.album.dolduRekor(toplam)
+  return kayit.rekor >= ALBUM_TAVAN ? M.album.dolduRekorTavan(toplam, kayit.rekor) : M.album.doldu(toplam, kayit.rekor)
 }
 
 // --- Oyun akışı ------------------------------------------------------------------
@@ -161,12 +189,21 @@ function basla(no, { acilis = false, bilerek = false } = {}) {
   bildir('')
   // Açılışta albüm ac() içinde ele alınır. Karar bekleyen albüm burada kapanmaz.
   const albumNotu = acilis ? '' : kesinlestir()
+  // Yarıda kalan çekim albümü doldurduysa iletisi ertelenir. Hazır ekranında ve süren çekimde çıkmaz,
+  // bir sonraki sonuç ekranında çıkar. Rekor ve albüm kaydı hemen güncellenir, yalnız ileti bekler.
+  const ertele = birakildi && Boolean(albumNotu)
+  if (ertele) S.ertelenenNot = albumNotu
+  const hemen = ertele ? '' : albumNotu
   // "Baştan" bedelini üstünde yazar. Sahne değişince aynı bilgi ekranda da görünür.
-  const okunan = [birakildi ? M.canli.birakildi : '', albumNotu].filter(Boolean).join(' ')
-  const gorunen = [birakildi && !bilerek ? M.canli.birakildi : '', albumNotu].filter(Boolean).join(' ')
+  const okunan = [birakildi ? M.canli.birakildi : '', hemen].filter(Boolean).join(' ')
+  const gorunen = [birakildi && !bilerek ? M.canli.birakildi : '', hemen].filter(Boolean).join(' ')
   S.albumde = false
   clearTimeout(S.kararSayac)
   S.kararKilit = false
+  clearTimeout(S.hizliSayac)
+  S.hizliKilit = false
+  S.iz = izBaslat()
+  S.netlik = null
   S.no = no
   S.sahne = TUM[no]
   S.faz = 'hazir'
@@ -176,21 +213,67 @@ function basla(no, { acilis = false, bilerek = false } = {}) {
   S.puan = 0
   S.basili = false
   S.pid = null
+  S.durak = false
   S.incele = null
   S.flaslar = []
   S.kacan = []
   S.farklar = []
   kartKapat()
   kayit.sonuc = null
+  ipucuKur()
   kaydet()
   arayuz()
   if (gorunen) bildir(gorunen)
-  if (okunan) duyur(okunan)
+  // Adım adım modunda görsel ipucu yoktur. Aynı bilgi burada okunur.
+  const bekleNotu = kayit.ipucu.birakma === 'goster' && kayit.ayar.adim && !acilis ? M.ipucu.bekleCanli : ''
+  const soz = [okunan, bekleNotu].filter(Boolean).join(' ')
+  if (soz) duyur(soz)
+}
+
+// Bırakma ipucu hazır ekranında açılır ve deneme bitene kadar yerinde durur. Çekim sürerken kaybolmaz:
+// düğmeler parmağın altında kaymaz. Adım adım modunda ve martı çekiminde görünmez.
+function ipucuKur() {
+  S.ipucuAcik = kayit.ipucu.birakma === 'goster' && !kayit.ayar.adim && !S.bonus && S.faz === 'hazir'
+}
+
+// Zaman yalnız buradan ilerler. Ritim ve ipucu izi aynı aralığı görür.
+function zamanIlerlet(ms, go) {
+  const once = S.d.t
+  const cekilen = S.d.cekimler.length
+  if (!S.bonus) S.iz = izIlerle(S.iz, ms, go)
+  const yeni = advance(S.d, S.sahne, ms, go)
+  // Sıçrayışın başladığı an kısa bir vuruş çalar. Sırası gelmemiş karakterler de duyulur.
+  for (const o of ritimOlaylari(S.sahne, once, yeni.t, { bonus: S.bonus, cekilen })) {
+    S.ritim[o.i]++
+    duyu.ritim(o.i)
+  }
+  uygula(yeni)
+}
+
+// Duraklama: geri tuşu ve arka plan süren çekimi durdurur. Saat oyuncu devam edene kadar akmaz.
+// Adım adım modunda zaman kendiliğinden akmaz, duraklama gerekmez.
+function duraklat() {
+  if (S.faz !== 'suruyor' || kayit.ayar.adim || S.durak) return false
+  esitle(simdi())
+  birak()
+  if (S.faz !== 'suruyor') return false
+  S.durak = true
+  arayuz()
+  duyur(M.durum.durakli)
+  return true
+}
+
+function devamEt(an = simdi()) {
+  if (!S.durak) return
+  S.durak = false
+  S.son = an
+  arayuz()
 }
 
 function bas(kaynak, an = simdi()) {
   if (!oynanir() || S.pid !== null) return
   duyu.uyandir()
+  devamEt(an)
   if (S.faz === 'hazir') {
     S.faz = 'suruyor'
     S.son = an
@@ -221,7 +304,7 @@ function adimAt(ilerlet) {
     cekimBasladi()
   }
   S.adimdaCekim = false
-  uygula(advance(S.d, S.sahne, SABITLER.ADIM, ilerlet))
+  zamanIlerlet(SABITLER.ADIM, ilerlet)
   if (!S.adimdaCekim && S.faz === 'suruyor') {
     const parca = [M.canli.an(S.d.t)]
     if (S.bonus) parca.push(jump(S.sahne, 3, S.d.t) > 0 ? M.canli.havada(M.adlar[3]) : M.canli.yerde(M.adlar[3]))
@@ -241,13 +324,14 @@ function adimAt(ilerlet) {
 function esitle(an) {
   const dt = an - S.son
   S.son = an
-  if (S.faz !== 'suruyor' || kayit.ayar.adim || S.gizli || S.pencere || !(dt > 0)) return
-  uygula(advance(S.d, S.sahne, dt, S.basili))
+  if (S.faz !== 'suruyor' || kayit.ayar.adim || S.gizli || S.pencere || S.durak || !(dt > 0)) return
+  zamanIlerlet(dt, S.basili)
 }
 
 function uygula(yeni) {
   const eski = S.d
   if (yeni === eski) return
+  S.sonSoz = ''
   S.d = yeni
   for (let i = eski.cekimler.length; i < yeni.cekimler.length; i++) cekimOldu(i, yeni.cekimler[i])
   if (yeni.faz !== 'suruyor') bitis()
@@ -259,13 +343,52 @@ function cekimOldu(i, q) {
   S.flaslar = S.flaslar.filter((f) => an - f.bas < sure('flas-omur'))
   S.flaslar.push({ i, bas: an })
   S.adimdaCekim = true
-  duyu.cekim(i, q.gecerli)
+  // Kademe: 0 kaçtı, 1 kıl payı, 2 net, 3 çok net. Ses, titreşim, etiket ve canlı bölge aynı kademeyi verir.
+  const k = kademe(S.sahne, i, q.an)
+  duyu.cekim(i, k)
   const tam = S.bonus ? 4 : 3
   const kac = S.d.cekimler.filter((c) => c.gecerli).length
-  if (q.gecerli) duyur(tekirMi() && i < 3 ? M.canli.meslek(adi(i), kac, tam) : M.canli.yakalandi(adi(i), kac, tam))
-  else if (i < 3 && gorunum(S.sahne, i, q.an).sahte) duyur(M.canli.sahte(adi(i)))
-  else duyur(tekirMi() && i < 3 ? M.canli.bos(adi(i)) : M.canli.kacti(adi(i)))
+  let soz
+  if (q.gecerli) soz = tekirMi() && i < 3 ? M.canli.meslek(adi(i), M.kademe[k], kac, tam) : M.canli.yakalandi(adi(i), M.kademe[k], kac, tam)
+  else if (i < 3 && gorunum(S.sahne, i, q.an).sahte) soz = M.canli.sahte(adi(i))
+  else soz = tekirMi() && i < 3 ? M.canli.bos(adi(i)) : M.canli.kacti(adi(i))
+  // Son çekimin cümlesi sonuç duyurusunun başına eklenir. Kademe sonuçla birlikte de okunur.
+  S.sonSoz = soz
+  duyur(soz)
+  if (i < 3) {
+    const sonra = izCekim(kayit.ipucu.birakma, S.iz, q.gecerli)
+    kayit.ipucu.birakma = sonra.ipucu
+    S.iz = sonra.iz
+    // İlk kaçan poz: çekim artık üçlü olamaz. "Yeniden çekin" kısa korumayla açılır.
+    if (!q.gecerli && !S.hizliKilit && S.d.cekimler.filter((c) => !c.gecerli).length === 1) hizliKoru()
+  }
 }
+
+// Düğme parmağın tam bastığı anda belirir. Art arda dokunuş istemeden yeniden başlatmaz.
+function hizliKoru() {
+  clearTimeout(S.hizliSayac)
+  S.hizliKilit = true
+  S.hizliSayac = setTimeout(() => {
+    S.hizliKilit = false
+    arayuz()
+  }, sure('karar-koruma'))
+}
+
+const kacanVar = () => S.faz === 'suruyor' && !S.bonus && S.d.cekimler.some((c) => !c.gecerli)
+
+function hizliYeniden() {
+  if (!kacanVar() || S.hizliKilit || kayit.ayar.adim) return
+  basla(S.no, { bilerek: true })
+}
+
+// Sonuç ekranında bekleyen albüm iletisi varsa yeni iletiyle birlikte döner.
+function notlariAl(ek) {
+  const hepsi = [S.ertelenenNot, ek].filter(Boolean).join(' ')
+  S.ertelenenNot = ''
+  return hepsi
+}
+
+const netlikSozu = () => (S.netlik && S.netlik.netlik > 0 ? M.netlik.canli(S.netlik.yildiz, S.netlik.netlik, S.netlik.enIyi, S.netlik.yeniEnIyi) : '')
 
 // Kaçan çekimin en yakın sıçrayışa uzaklığı. Şerit ve durum başlığı bunu gösterir.
 function farkBul(i, an) {
@@ -303,10 +426,14 @@ function kararKoru() {
 function bitis() {
   S.basili = false
   S.pid = null
+  S.durak = false
   const d = S.d
   let ek = ''
+  clearTimeout(S.hizliSayac)
+  S.hizliKilit = false
   if (!S.bonus) {
     kayit.cekimSayisi++
+    kayit.ipucu.birakma = izBitis(kayit.ipucu.birakma, S.iz, d.faz === 'karar')
     if (d.faz === 'karar') {
       S.faz = 'karar'
       S.puan = SABITLER.PUAN_UCLU
@@ -314,12 +441,14 @@ function bitis() {
       kararKoru()
       albumSon(S.puan)
       kayit.cozulen[kimlik()] = true
+      // Netlik üçlüyle birlikte kesinleşir. Martı kararı yıldızı değiştirmez. En iyi yalnız yükselir.
+      S.netlik = depo.enIyiGuncelle(kayit, S.sahne, S.ana)
       kayit.sonFoto = { sahne: kimlik(), cekimler: S.ana, puan: S.puan }
       duyu.tam()
       sonucYaz()
       kaydet()
       arayuz()
-      duyur(M.canli.karar + ' ' + M.canli.martiYolu)
+      duyur([S.sonSoz, M.canli.karar, M.canli.martiYolu].filter(Boolean).join(' '))
       return
     }
     S.faz = 'bitti'
@@ -343,23 +472,24 @@ function bitis() {
       kartAc(sure('sonuc-gecikme'))
     }
   }
+  ek = notlariAl(ek)
   sonucYaz()
   kaydet()
   arayuz()
   if (ek) bildir(ek)
-  duyur((M.canli.sonuc(durumMetni(), S.puan) + ' ' + ek).trim())
+  duyur([S.bonus ? S.sonSoz : '', M.canli.sonuc(durumMetni(), S.puan), netlikSozu(), ek].filter(Boolean).join(' '))
 }
 
 function ucPuaniAl() {
   if (S.faz !== 'karar' || S.kararKilit) return
   S.faz = 'bitti'
-  const ek = kesinlestir()
+  const ek = notlariAl(kesinlestir())
   sonucYaz()
   kaydet()
   kartAc(0)
   arayuz()
   if (ek) bildir(ek)
-  duyur((M.canli.sonuc(M.durum.tam, S.puan) + ' ' + ek).trim())
+  duyur([M.canli.sonuc(M.durum.tam, S.puan), netlikSozu(), ek].filter(Boolean).join(' '))
 }
 
 function martiDene() {
@@ -371,6 +501,7 @@ function martiDene() {
   S.puan = SABITLER.PUAN_MARTI_KACTI
   albumSon(S.puan)
   sonucYaz()
+  ipucuKur()
   kaydet()
   duyu.dene()
   arayuz()
@@ -390,13 +521,18 @@ function kartAc(gecikme) {
     const cekimler = fotoCekimler()
     S.kartAcik = true
     $('kart').hidden = false
-    $('kartYazi').textContent = M.kart.altYazi(S.sahne.ad)
-    $('kartTuval').setAttribute('aria-label', M.kart.alt(S.sahne.ad, cekimler.length === 4))
+    kartYaz()
     onizlemeCiz($('kartTuval'), { sahne: S.sahne, cekimler })
     duyu.baski()
   }
   if (gecikme > 0) S.kartSayac = setTimeout(ac, gecikme)
   else ac()
+}
+
+// Kartın yazıları. Dil değişince yeniden yazılır.
+function kartYaz() {
+  $('kartYazi').textContent = M.kart.altYazi(M.sahneAd(kimlik()))
+  $('kartTuval').setAttribute('aria-label', M.kart.alt(M.sahneAd(kimlik()), fotoCekimler().length === 4))
 }
 
 function kartKapat() {
@@ -424,7 +560,7 @@ function inceleDegistir() {
 
 function inceleMetni() {
   const t = S.incele
-  const parca = [M.sn(t) + ' sn.']
+  const parca = [M.canli.an(t, 2)]
   if (S.bonus) parca.push(jump(S.sahne, 3, t) > 0 ? M.canli.havada(M.adlar[3]) : M.canli.yerde(M.adlar[3]))
   else {
     for (let i = 0; i < 3; i++) {
@@ -452,7 +588,8 @@ function sonucMetni() {
 
 function durumMetni() {
   if (S.incele !== null) return M.durum.inceleme(S.incele)
-  if (S.faz === 'hazir') return S.bonus ? M.durum.martiHazir : M.hazir[kimlik()]
+  if (S.faz === 'hazir') return S.bonus ? M.durum.martiHazir : M.hazir(kimlik())
+  if (S.faz === 'suruyor' && S.durak) return M.durum.durakli
   if (S.faz === 'suruyor') return kayit.ayar.adim ? M.durum.adim : S.basili ? M.durum.ilerliyor : M.durum.durdu
   if (S.faz === 'karar') return tekirMi() ? M.durum.ucluTekir : M.durum.uclu
   return sonucMetni()
@@ -488,6 +625,13 @@ function seritCiz() {
           p.style.left = yuzde(w.bas)
           p.style.width = ((Math.min(sure, w.son) - Math.max(0, w.bas)) / sure) * 100 + '%'
           iz.appendChild(p)
+          // Tepe işareti: pencerenin en net anı. Yalnız geçerli pencerede ve süre içindeyse çizilir.
+          if (!sahte && w.tepe >= 0 && w.tepe <= sure) {
+            const tepe = document.createElement('span')
+            tepe.className = 'serit-tepe'
+            tepe.style.left = yuzde(w.tepe)
+            iz.appendChild(tepe)
+          }
         }
       }
       const f = S.farklar.find((x) => x.i === i)
@@ -511,9 +655,34 @@ function seritCiz() {
       isaret.style.left = yuzde(q.an)
       iz.appendChild(isaret)
     }
-    satir.append(no, iz)
+    // Satırın sonucu yazıyla da okunur: tepeye uzaklık ya da "Kaçtı".
+    const metin = document.createElement('span')
+    metin.className = 'serit-metin'
+    if (acik) {
+      const fark = q && q.gecerli ? tepeFarki(S.sahne, i, q.an) : null
+      metin.textContent = fark ? M.serit.fark(fark.ms) : M.serit.kacti
+    }
+    satir.append(no, iz, metin)
     kap.appendChild(satir)
   }
+  seritMetinOlc()
+}
+
+// Satır sonundaki yazı dile ve yazı boyutuna göre uzar. Sütun en geniş yazıya göre açılır, iz o kadar daralır.
+// Yazı şeridin belli bir payını aşarsa alt satıra sarar. Yazı kırpılmaz ve sayfayı taşırmaz.
+function seritMetinOlc() {
+  const serit = $('serit')
+  serit.style.removeProperty('--serit-metin-en')
+  delete serit.dataset.sarili
+  let en = 0
+  for (const m of serit.querySelectorAll('.serit-metin')) en = Math.max(en, m.scrollWidth)
+  if (en <= uzunluk('--serit-metin-en')) return
+  const sinir = Math.floor($('seritSatirlar').clientWidth * sayi('serit-metin-oran'))
+  if (sinir > 0 && en > sinir) {
+    serit.dataset.sarili = ''
+    en = sinir
+  }
+  serit.style.setProperty('--serit-metin-en', `${Math.ceil(en)}px`)
 }
 
 function filmKur() {
@@ -528,8 +697,13 @@ function filmKur() {
     no.className = 'dugme-metin'
     no.textContent = String(i + 1)
     const yildiz = document.createElement('span')
-    yildiz.className = 'kare-yildiz'
+    yildiz.className = 'yildizlar'
     yildiz.setAttribute('aria-hidden', 'true')
+    for (let k = 0; k < YILDIZ_EN_COK; k++) {
+      const im = document.createElement('span')
+      im.className = 'yildiz-im'
+      yildiz.appendChild(im)
+    }
     b.append(no, yildiz)
     b.addEventListener('click', () => basla(i))
     li.appendChild(b)
@@ -542,12 +716,14 @@ function filmGuncelle() {
   liste.querySelectorAll('.kare').forEach((b, i) => {
     const secili = i === S.no
     const cozuldu = kayit.cozulen[TUM[i].kimlik] === true
+    const y = yildizi(i)
     if (secili) b.setAttribute('aria-current', 'true')
     else b.removeAttribute('aria-current')
     b.dataset.cozuldu = String(cozuldu)
-    // Erişilebilir ad görünen rakamla başlar: "1. İlk çekim".
-    b.setAttribute('aria-label', M.film.kareAd(i + 1, TUM[i].ad, cozuldu))
-    b.title = TUM[i].ad
+    yildizYaz(b.querySelector('.yildizlar'), y)
+    // Erişilebilir ad görünen rakamla başlar ve yıldızı söyler: "2. Geç kalan, 2 yıldız".
+    b.setAttribute('aria-label', M.film.kareAd(i + 1, M.sahneAd(TUM[i].kimlik), y))
+    b.title = M.sahneAd(TUM[i].kimlik)
     if (secili) {
       const sol = b.offsetLeft - liste.offsetLeft
       if (sol < liste.scrollLeft) liste.scrollLeft = sol
@@ -555,6 +731,39 @@ function filmGuncelle() {
     }
   })
   filmTasma()
+}
+
+// Üç şekilden ilk "adet" tanesi dolu yıldızdır, kalanı noktadır.
+function yildizYaz(kap, adet) {
+  kap.querySelectorAll('.yildiz-im').forEach((im, k) => (k < adet ? (im.dataset.dolu = '') : delete im.dataset.dolu))
+}
+
+// Sonuç ekranındaki netlik satırı: bu üçlünün yıldızı ve netliği, yanında kişisel en iyi.
+function netlikYaz() {
+  const n = S.faz === 'bitti' ? S.netlik : null
+  const y = n ? n.yildiz : 0
+  yildizYaz($('netlikYildiz'), y)
+  $('netlikYildiz').setAttribute('aria-label', M.netlik.yildizAd(y))
+  const enIyi = n ? n.enIyi : kayit.enIyi[kimlik()] ?? 0
+  yaz($('netlikMetin'), n && n.netlik > 0 ? M.netlik.sonuc(n.netlik) : M.netlik.yildizAd(0))
+  yaz($('netlikEnIyi'), n && n.yeniEnIyi ? M.netlik.yeniEnIyi : enIyi > 0 ? M.netlik.enIyi(enIyi) : '')
+}
+
+/**
+ * "Sıradaki" düğmesinin hedefi. Son sahnede ve 3 yıldız alınan sahnede en az yıldızlı sahneye götürür.
+ * Eksik yıldızlı başka sahne yoksa sıradaki sahneye gider ve bunu açıkça yazar. Sahte hedef üretmez.
+ */
+function sonrakiHedef() {
+  const son = S.no === TUM.length - 1
+  const sirali = { no: (S.no + 1) % TUM.length, metin: son ? M.dugme.ilkSahne : M.dugme.sonraki, ek: '' }
+  if (!son && yildizi(S.no) < YILDIZ_EN_COK) return sirali
+  let en = -1
+  TUM.forEach((_, i) => {
+    if (i !== S.no && yildizi(i) < YILDIZ_EN_COK && (en < 0 || yildizi(i) < yildizi(en))) en = i
+  })
+  if (en >= 0) return { no: en, metin: M.sahneAd(TUM[en].kimlik), ek: M.dugme.eksikEk(yildizi(en)) }
+  const toplam = depo.toplamYildiz(kayit, TUM)
+  return toplam === TUM.length * YILDIZ_EN_COK ? { ...sirali, ek: M.dugme.hepsiTamam(toplam) } : sirali
 }
 
 // Şerit sığmıyorsa kenardaki ok devamı olduğunu söyler.
@@ -575,7 +784,7 @@ function albumGuncelle() {
     if (dolu) y.dataset.dolu = ''
     else delete y.dataset.dolu
   })
-  $('albumAc').setAttribute('aria-label', M.album.dugmeAd(a.puanlar.length, toplam))
+  $('albumAc').setAttribute('aria-label', M.album.dugmeAd(a.puanlar.length, ALBUM_BOYU, toplam))
 }
 
 function albumPencereYaz() {
@@ -587,7 +796,7 @@ function albumPencereYaz() {
     if (i < a.puanlar.length) {
       const sahne = TUM.find((s) => s.kimlik === a.sahneler[i])
       const sol = document.createElement('span')
-      sol.textContent = `${i + 1}. ${sahne ? sahne.ad : ''}`
+      sol.textContent = `${i + 1}. ${sahne ? M.sahneAd(sahne.kimlik) : ''}`
       const sag = document.createElement('span')
       sag.textContent = M.puan(a.puanlar[i])
       li.append(sol, sag)
@@ -598,14 +807,15 @@ function albumPencereYaz() {
     liste.appendChild(li)
   }
   $('albumToplam').textContent = M.album.toplam(a.puanlar.reduce((x, y) => x + y, 0))
-  $('albumRekor').textContent = kayit.rekor > 0 ? M.album.rekor(kayit.rekor) : M.album.rekorYok
+  $('albumRekor').textContent = kayit.rekor >= ALBUM_TAVAN ? M.album.rekorTavan(kayit.rekor) : kayit.rekor > 0 ? M.album.rekor(kayit.rekor) : M.album.rekorYok
+  $('albumYildiz').textContent = M.album.yildiz(depo.toplamYildiz(kayit, TUM), TUM.length * YILDIZ_EN_COK)
   // Son fotoğraf sahne değişse de oyuncuda kalır. Buradan görülür ve gönderilir.
   const foto = sonFotoVerisi()
   $('sonFoto').hidden = !foto
   $('sonFotoDurum').textContent = ''
   if (foto) {
-    $('sonFotoYazi').textContent = M.album.sonFoto(foto.sahne.ad)
-    $('sonFotoTuval').setAttribute('aria-label', M.album.sonFotoAlt(foto.sahne.ad, foto.cekimler.length === 4))
+    $('sonFotoYazi').textContent = M.album.sonFoto(M.sahneAd(foto.sahne.kimlik))
+    $('sonFotoTuval').setAttribute('aria-label', M.album.sonFotoAlt(M.sahneAd(foto.sahne.kimlik), foto.cekimler.length === 4))
     onizlemeCiz($('sonFotoTuval'), foto)
   }
 }
@@ -625,10 +835,8 @@ function anahtarYaz() {
   yaz1('anahtarSes', kayit.ayar.ses)
   yaz1('anahtarAdim', kayit.ayar.adim)
   yaz1('anahtarTitresim', kayit.ayar.titresim && duyu.titresimVar)
-  if (!duyu.titresimVar) {
-    $('anahtarTitresim').setAttribute('aria-disabled', 'true')
-    $('titresimAciklama').textContent = M.ayar.titresimYok
-  }
+  if (!duyu.titresimVar) $('anahtarTitresim').setAttribute('aria-disabled', 'true')
+  $('titresimAciklama').textContent = duyu.titresimVar ? M.ayar.titresimAciklama : M.ayar.titresimYok
 }
 
 function birincilDugme() {
@@ -639,7 +847,7 @@ function birincilDugme() {
 
 function odakDuzelt(onceki) {
   const a = document.activeElement
-  const eskiKayip = onceki && onceki !== document.body && onceki.closest('#oyun') && onceki.offsetParent === null
+  const eskiKayip = onceki && onceki !== document.body && onceki.closest('#oyun') && (onceki.offsetParent === null || getComputedStyle(onceki).visibility === 'hidden')
   const bosta = (!a || a === document.body) && klavyeModu()
   if (!eskiKayip && !(bosta && S.bekleyenOdak)) return
   if (S.tus) {
@@ -659,9 +867,16 @@ function arayuz() {
   const bayrak = (ad, acik) => (acik ? (kok.dataset[ad] = '') : delete kok.dataset[ad])
   bayrak('incele', S.incele !== null)
   bayrak('bonus', S.bonus)
+  bayrak('durak', S.durak)
+  $('devam').hidden = !(S.durak && S.faz === 'suruyor')
   bayrak('cagri', S.faz === 'hazir' && !adim && !azSorgu.matches)
+  // Ayar değişirse ipucu hazır ekranında yeniden değerlendirilir. Süren çekimde yerinde kalır.
+  if (S.faz === 'hazir') ipucuKur()
+  const ipucuGorunur = S.ipucuAcik && oyun && !adim && !S.bonus
+  bayrak('ipucu', ipucuGorunur)
+  $('birakIpucu').hidden = !ipucuGorunur
 
-  yaz($('sahneAdi'), S.sahne.ad)
+  yaz($('sahneAdi'), M.sahneAd(kimlik()))
   const tam = S.bonus ? 4 : 3
   yaz($('sayac'), M.sayac(S.d.cekimler.filter((c) => c.gecerli).length, tam))
   yaz($('durum'), durumMetni())
@@ -674,11 +889,22 @@ function arayuz() {
   $('ilerlet').hidden = $('bekle').hidden = !(oyun && adim)
   $('al').hidden = $('marti').hidden = S.faz !== 'karar'
   for (const id of ['al', 'marti']) S.kararKilit ? $(id).setAttribute('aria-disabled', 'true') : $(id).removeAttribute('aria-disabled')
+  // "Yeniden çekin": akıcı modda yeri hep ayrılıdır, ilk kaçan pozdan sonra görünür.
+  const kacan = kacanVar()
+  $('hizli').hidden = !(oyun && !adim)
+  kacan ? delete $('hizli').dataset.gizli : ($('hizli').dataset.gizli = '')
+  S.hizliKilit ? $('hizli').setAttribute('aria-disabled', 'true') : $('hizli').removeAttribute('aria-disabled')
   $('yeniden').hidden = $('sonraki').hidden = !bitti
   $('yeniden').classList.toggle('dugme-birincil', S.puan === 0)
   $('sonraki').classList.toggle('dugme-birincil', S.puan !== 0)
-  yaz($('sonrakiMetin'), S.no === TUM.length - 1 ? M.dugme.ilkSahne : M.dugme.sonraki)
-  $('bastan').hidden = !(S.faz === 'suruyor' && !S.bonus)
+  if (bitti) {
+    const hedef = sonrakiHedef()
+    yaz($('sonrakiMetin'), hedef.metin)
+    yaz($('sonrakiEk'), hedef.ek)
+    $('sonrakiEk').hidden = !hedef.ek
+  }
+  // Akıcı modda kaçan pozdan sonra aynı iş birincil sıradaki düğmededir. İkisi birlikte görünmez.
+  $('bastan').hidden = !(S.faz === 'suruyor' && !S.bonus) || (kacan && !adim)
   $('gonder').hidden = !(bitti && S.puan >= 1)
   $('incele').hidden = !bitti
   $('incele').setAttribute('aria-pressed', String(S.incele !== null))
@@ -686,6 +912,7 @@ function arayuz() {
   if (S.incele !== null) $('kaydirici').setAttribute('aria-valuetext', inceleMetni())
 
   seritCiz()
+  netlikYaz()
   filmGuncelle()
   albumGuncelle()
   saatYaz()
@@ -705,6 +932,7 @@ function saatYaz() {
 
 // --- Çizim döngüsü -----------------------------------------------------------------
 function olc() {
+  seritMetinOlc()
   const vizor = $('vizor')
   let v = vizor.getBoundingClientRect()
   let ur = $('ust').getBoundingClientRect()
@@ -758,6 +986,8 @@ function sahneCiz(an) {
     az: azSorgu.matches,
     ipucu: ipucuVar(),
     kagit: false,
+    // Ölçüm ve test içindir: hazır katman yerine bütün arka planı her karede baştan çizer.
+    tekParca: Boolean(globalThis.__POZ_TEK_PARCA__),
   })
 }
 
@@ -765,10 +995,12 @@ function sahneCiz(an) {
 const ipucuVar = () => kayit.cekimSayisi === 0 && !kayit.ayar.adim && !S.bonus
 
 function kare(an) {
+  // Sekme gizliyken zaman, ritim ve çizim durur.
   if (!S.gizli) {
     esitle(an)
     sahneCiz(an)
     saatYaz()
+    S.kareSayisi++
   }
   requestAnimationFrame(kare)
 }
@@ -835,16 +1067,23 @@ addEventListener('keyup', (e) => {
   }
 })
 
-// Sekme arka plana geçince saat durur. Geri gelince kaldığı yerden sürer.
+// Uygulama arka plana geçince çekim duraklar ve kayıt yazılır. Geri gelince oyun durakta bekler.
+function arkaPlanaGit() {
+  esitle(simdi())
+  birak()
+  if (S.faz === 'suruyor' && !kayit.ayar.adim) S.durak = true
+  kaydet()
+}
+
 function gorunurluk() {
   const gizli = document.hidden
   if (gizli && !S.gizli) {
-    esitle(simdi())
-    birak()
+    arkaPlanaGit()
     S.gizli = true
   } else if (!gizli && S.gizli) {
     S.gizli = false
     S.son = simdi()
+    arayuz()
   }
 }
 document.addEventListener('visibilitychange', gorunurluk)
@@ -863,11 +1102,13 @@ for (const id of ['ilerlet', 'bekle']) {
     if (e.repeat && (e.code === 'Enter' || e.code === 'Space')) e.preventDefault()
   })
 }
+$('devam').addEventListener('click', () => devamEt())
 $('al').addEventListener('click', ucPuaniAl)
 $('marti').addEventListener('click', martiDene)
+$('hizli').addEventListener('click', hizliYeniden)
 $('yeniden').addEventListener('click', () => basla(S.no))
 $('bastan').addEventListener('click', () => basla(S.no, { bilerek: true }))
-$('sonraki').addEventListener('click', () => basla((S.no + 1) % TUM.length))
+$('sonraki').addEventListener('click', () => basla(sonrakiHedef().no))
 $('incele').addEventListener('click', inceleDegistir)
 $('kaydirici').addEventListener('input', (e) => {
   if (S.incele === null) return
@@ -883,8 +1124,8 @@ async function fotoGonder(dugme, veri) {
   dugme.setAttribute('aria-disabled', 'true')
   let m
   try {
-    const r = await kartGonder(veri)
-    m = r.yol === 'paylasildi' ? M.gonder.paylasildi : r.yol === 'iptal' ? M.gonder.iptal : r.kopya ? M.gonder.indiKopya : M.gonder.indiBaglanti(r.url)
+    const r = await kartGonder(veri, platform)
+    m = r.yol === 'paylasildi' ? M.gonder.paylasildi : r.yol === 'iptal' ? M.gonder.iptal : r.yol === 'kopya' ? M.gonder.kopyalandi : r.kopya ? M.gonder.indiKopya : M.gonder.indiBaglanti(r.url)
   } catch {
     m = M.gonder.hata
   }
@@ -902,6 +1143,7 @@ $('sonFotoGonder').addEventListener('click', async () => {
   $('sonFotoDurum').textContent = await fotoGonder($('sonFotoGonder'), sonFotoVerisi())
 })
 $('bildirimKapat').addEventListener('click', () => bildir(''))
+$('bildirimEylem').addEventListener('click', () => bildirimEylemi?.())
 $('filmListe').addEventListener('scroll', filmTasma, { passive: true })
 for (const kap of KAYANLAR) kap.addEventListener('scroll', () => devamIsaretle(kap), { passive: true })
 
@@ -934,9 +1176,66 @@ function pencereKur(pencere, acan, kapatan, acilirken) {
     if (!icinde) pencere.close()
   })
   pencere.addEventListener('close', kapandi)
+  // Geri tuşu için: açıksa kapatır ve true döner.
+  return () => {
+    if (!pencere.open) return false
+    pencere.close()
+    kapandi()
+    return true
+  }
 }
-pencereKur($('ayarlarPencere'), $('ayarlarAc'), $('ayarlarKapat'), anahtarYaz)
-pencereKur($('albumPencere'), $('albumAc'), $('albumKapat'), albumPencereYaz)
+const ayarlarKapat = pencereKur($('ayarlarPencere'), $('ayarlarAc'), $('ayarlarKapat'), anahtarYaz)
+const albumKapat = pencereKur($('albumPencere'), $('albumAc'), $('albumKapat'), albumPencereYaz)
+
+// Çıkış onayı: yalnız yerel pakette, sistem geri tuşu başka iş bulamayınca açılır. Odak güvenli seçenekte başlar.
+let cikisOncesi = null
+function cikisAc() {
+  const p = $('cikisPencere')
+  if (p.open) return
+  esitle(simdi())
+  birak()
+  cikisOncesi = { odak: document.activeElement, pencere: S.pencere }
+  S.pencere = true
+  p.showModal()
+  $('cikisHayir').focus({ preventScroll: true })
+}
+function cikisKapat() {
+  const p = $('cikisPencere')
+  if (!cikisOncesi) return false
+  if (p.open) p.close()
+  S.pencere = cikisOncesi.pencere
+  S.son = simdi()
+  cikisOncesi.odak?.focus?.({ preventScroll: true })
+  cikisOncesi = null
+  return true
+}
+$('cikisHayir').addEventListener('click', cikisKapat)
+$('cikisEvet').addEventListener('click', () => {
+  kaydet()
+  cikisKapat()
+  platform.cik()
+})
+$('cikisPencere').addEventListener('close', cikisKapat)
+
+// Geri sırası. Son eklenen önce çalışır: çıkış penceresi, açık pencere, inceleme, süren çekim, çıkış onayı.
+platform.geriEkle(() => {
+  cikisAc()
+  return true
+})
+platform.geriEkle(duraklat)
+platform.geriEkle(() => {
+  if (S.incele === null) return false
+  inceleDegistir()
+  return true
+})
+platform.geriEkle(() => ayarlarKapat() || albumKapat())
+platform.geriEkle(cikisKapat)
+platform.arkaPlanda(() => {
+  arkaPlanaGit()
+  arayuz()
+})
+platform.durumCubugu('acik')
+platform.disBaglantilariBagla()
 
 $('anahtarSes').addEventListener('click', () => {
   kayit.ayar.ses = !kayit.ayar.ses
@@ -947,6 +1246,7 @@ $('anahtarSes').addEventListener('click', () => {
 $('anahtarTitresim').addEventListener('click', () => {
   if (!duyu.titresimVar) return
   kayit.ayar.titresim = !kayit.ayar.titresim
+  platform.titresimAyarla(kayit.ayar.titresim)
   anahtarYaz()
   kaydet()
   if (kayit.ayar.titresim) duyu.dene()
@@ -970,6 +1270,7 @@ function geriYukle(s) {
     S.puan = SABITLER.PUAN_UCLU
     S.ana = ana
     S.d = { faz: 'karar', bonus: false, t: ana[2].an, held: SABITLER.HEDEFLER[2], cekimler: ana, puan: S.puan }
+    S.netlik = depo.enIyiGuncelle(kayit, S.sahne, ana)
     kayit.sonuc = s
     kararKoru()
     arayuz()
@@ -983,12 +1284,45 @@ function geriYukle(s) {
   const son = marti[0] ?? ana[ana.length - 1]
   S.d = { faz: 'bitti', bonus: S.bonus, t: son ? son.an : 0, held: 0, cekimler: [...ana, ...marti], puan: s.puan }
   if (S.puan === 0 || (S.bonus && S.puan === SABITLER.PUAN_MARTI_KACTI)) kayipHesapla()
+  if (uclu) S.netlik = depo.enIyiGuncelle(kayit, S.sahne, ana)
   kayit.sonuc = s
   arayuz()
   if (S.puan >= 1) kartAc(0)
 }
 
+// HTML içindeki metinler çeviri dosyalarından yazılır (data-dil, data-dil-ozellik).
+function metinleriYaz() {
+  dil.uygula()
+  document.title = `${M.oyun} · ${M.sehir}`
+}
+
+// Dil değişince ekrandaki her metin yeniden yazılır. Canvas bir sonraki karede yeni dille çizilir.
+// Oyun durumu, süren çekim ve kayıt değişmez.
+dil.dinle(() => {
+  metinleriYaz()
+  anahtarYaz()
+  sonSaat = ''
+  arayuz()
+  if (S.kartAcik) kartYaz()
+  if ($('albumPencere').open) albumPencereYaz()
+  olc()
+})
+
+// Yeni sürüm hazır olunca oyun yarıda kesilmez. Oyuncu "Yenileyin" düğmesiyle kendi seçtiği anda geçer.
+let guncelle = null
+function guncellemeGoster() {
+  if (!guncelle || S.faz === 'suruyor' || !$('bildirim').hidden) return
+  const uygula = guncelle
+  guncelle = null
+  bildir(M.bildirim.guncelleme, () => {
+    kaydet()
+    uygula()
+  })
+  duyur(M.bildirim.guncelleme)
+}
+
 function ac() {
+  metinleriYaz()
   filmKur()
   anahtarYaz()
   // Karar bekleyen albüm kapanmaz. Oyuncu kararını açılışta verir.
@@ -998,6 +1332,9 @@ function ac() {
   const istenen = p.get('sahne')
   let no = 0
   const notlar = []
+  // Kayıt bu sürümün bilmediği bir sürümle yazılmışsa oyuncu üstüne yazılmadan önce bir kez öğrenir.
+  // Özgün kayıt ayrı anahtarda saklandı. Bu oturumun ilk kaydı sürümü bilinen değere çeker.
+  if (kayitNotu === 'gelecek') notlar.push(M.bildirim.gelecekSurum)
   if (istenen !== null) {
     const i = TUM.findIndex((s) => s.kimlik === istenen)
     if (i < 0) notlar.push(M.bildirim.sahneYok)
@@ -1011,6 +1348,7 @@ function ac() {
     if (i >= 0) no = i
   }
   olc()
+  dilSeciciKur($('dilYeri'), dil, { yon: 'yukari' })
   basla(no, { acilis: true })
   // Bağlantıyla açılan oturum da kaldığı yerden sürer: son sonuç aynı sahnedeyse geri gelir.
   if (eskiSonuc && eskiSonuc.sahne === kimlik()) geriYukle(eskiSonuc)
@@ -1032,6 +1370,13 @@ function ac() {
   azSorgu.addEventListener?.('change', arayuz)
   document.fonts.ready.then(olc)
   requestAnimationFrame(kare)
+  swKaydet({
+    guncellemeHazir: (uygula) => {
+      guncelle = uygula
+      guncellemeGoster()
+    },
+  })
+  document.body.dataset.hazir = ''
 }
 
 // Test ve hata ayıklama için salt okunur durum.
@@ -1044,13 +1389,23 @@ window.__POZ__ = {
     held: S.d.held,
     basili: S.basili,
     adim: kayit.ayar.adim,
-    cekimler: S.d.cekimler.map((c, i) => ({ an: c.an, gecerli: c.gecerli, sahte: i < 3 && gorunum(S.sahne, i, c.an).sahte })),
+    cekimler: S.d.cekimler.map((c, i) => ({ an: c.an, gecerli: c.gecerli, sahte: i < 3 && gorunum(S.sahne, i, c.an).sahte, kademe: kademe(S.sahne, i, c.an) })),
+    netlik: S.netlik ? { ...S.netlik } : null,
+    enIyi: { ...kayit.enIyi },
+    yildizlar: TUM.map((_, i) => yildizi(i)),
+    ipucuDurum: kayit.ipucu.birakma,
+    ritim: S.ritim.slice(),
+    ses: duyu.olcum(),
+    kare: S.kareSayisi,
+    sabitKatman: sabitKatmanSayisi(),
     puan: S.puan,
     album: { puanlar: kayit.album.puanlar.slice(), kapandi: kayit.album.kapandi },
     rekor: kayit.rekor,
     kacan: S.kacan.slice(),
     incele: S.incele,
     gizli: S.gizli,
+    durak: S.durak,
+    dil: dil.kod,
     kartAcik: S.kartAcik,
     azHareket: azSorgu.matches,
     martiOnizleme: S.faz === 'karar' || (S.bonus && S.faz !== 'bitti'),
@@ -1061,6 +1416,10 @@ window.__POZ__ = {
     sonFoto: kayit.sonFoto,
     ayar: { ...kayit.ayar },
   }),
+  // Sistem geri tuşunun yaptığını yapar. Döner: 'islendi' | 'kaldi' | 'kucultuldu'.
+  geri: () => platform.geri(),
+  // Bu oturumda yedek dile düşen çeviri sayısı.
+  eksikler: () => dil.eksikler.size,
 }
 
 ac()

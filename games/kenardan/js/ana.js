@@ -1,12 +1,16 @@
 // Kenardan: oyun akışı. Kural kural/ dizinindedir, çizim js/cizim.js içindedir.
 // Kural durumu, sayaçlar, ARIA ve odak hemen güncellenir. Hareket yalnız gösterimdir ve hiçbir şeyi bekletmez.
 import { klavyeModu, klavyeDinle } from './klavye.js'
-import { T, sure } from './tokenlar.js'
-import { M, tarihYaz } from './metin.js'
+import { T, sure, token } from './tokenlar.js'
+import { M, metinBagla } from './metin.js'
+import { dilKur } from '../kabuk/dil.mjs'
+import { dilSeciciKur } from '../kabuk/dil-secici.mjs'
+import { platformKur } from '../kabuk/platform.mjs'
+import { swKaydet } from '../kabuk/pwa-kayit.mjs'
 import * as depo from './depo.js'
-import { ses, titret, uyandir, sesAyarla, titresimAyarla, titresimDestegi, sesDuraklat } from './ses.js'
+import { ses, titret, uyandir, sesAyarla, titresimAyarla, titresimDestegi, titresimYolu, titresimKaydi, sesDuraklat } from './ses.js'
 import { sahneOlustur } from './cizim.js'
-import { YONLER, BOS, ORTAK, KAZIK, hamleUygula, onizle, kalanTas, sonuc as sonucHesapla, yenidenOynat, burayaKadar, gecerliHamleler, tahtaYaz } from '../kural/kural.mjs'
+import { YONLER, BOS, ORTAK, KAZIK, hamleUygula, onizle, kalanTas, sonuc as sonucHesapla, yenidenOynat, burayaKadar, gecerliHamleler, tahtaYaz, tahtaOku, durumOlustur } from '../kural/kural.mjs'
 import { BOLUM_SAYISI, bolumBilgisi, bolumDurumu, gunlukUret } from '../kural/uretici.mjs'
 import { ipucu as ipucuBul } from '../kural/botlar.mjs'
 
@@ -15,14 +19,43 @@ const kok = document.documentElement
 const el = {
   oyun: al('oyun'), tahta: al('tahta'), tuval: al('tuval'), durum: al('durumSatiri'), canli: al('canli'),
   bolumAc: al('bolumAc'), bolumAdi: al('bolumAdi'), menuAc: al('menuAc'),
-  fiske: al('fiskeSayi'), tas: al('tasSayi'), usta: al('ustaSayi'),
+  sayacFiske: al('sayacFiske'), fiskeHarcanan: al('fiskeHarcanan'), fiskeUsta: al('fiskeUsta'), fiskeKalan: al('fiskeKalan'), sayacFiskeTam: al('sayacFiskeTam'),
+  sayacTas: al('sayacTas'), tas: al('tasSayi'), tasIzin: al('tasIzin'), tasFark: al('tasFark'), sayacTasTam: al('sayacTasTam'),
   eylemler: al('eylemler'), geriAl: al('geriAl'), yeniden: al('yeniden'), bitir: al('bitir'), ipucu: al('ipucu'),
   yonler: al('yonler'), yonVazgec: al('yonVazgec'),
-  sonuc: al('sonuc'), sonucBaslik: al('sonucBaslik'), sonucAciklama: al('sonucAciklama'), centikler: al('centikler'), centikYazi: al('centikYazi'),
+  sonuc: al('sonuc'), sonucBaslik: al('sonucBaslik'), sonucAciklama: al('sonucAciklama'), sonucHedef: al('sonucHedef'), sonucOzet: al('sonucOzet'), centikler: al('centikler'), centikYazi: al('centikYazi'),
   sonucBak: al('sonucBak'), sonucPuan: al('sonucPuan'), sonucRekor: al('sonucRekor'), sonucBirincil: al('sonucBirincil'), sonucTekrar: al('sonucTekrar'), sonucGeri: al('sonucGeri'), sonucGec: al('sonucGec'),
-  menu: al('menu'), menuKapat: al('menuKapat'), menuBolumler: al('menuBolumler'), menuGunluk: al('menuGunluk'), titresimNot: al('titresimNot'),
+  menu: al('menu'), menuKapat: al('menuKapat'), menuBolumler: al('menuBolumler'), menuGunluk: al('menuGunluk'), titresimNot: al('titresimNot'), kayitNot: al('kayitNot'),
+  dilYeri: al('dilYeri'), guncelleme: al('guncelleme'), guncelle: al('guncelle'), paylas: al('paylas'), paylasNot: al('paylasNot'), gizlilikAc: al('gizlilikAc'),
+  cikis: al('cikis'), cikisHayir: al('cikisHayir'), cikisEvet: al('cikisEvet'),
   bolumler: al('bolumler'), bolumlerKapat: al('bolumlerKapat'), bolumToplam: al('bolumToplam'), gunlukAc: al('gunlukAc'), gunlukAd: al('gunlukAd'), gunlukNot: al('gunlukNot'), bolumNot: al('bolumNot'), bolumListe: al('bolumListe'),
 }
+// Ekran metni: index.html yalnız anahtar taşır. Metin js/metin.js içinden buraya yerleşir.
+// Dil: 20 dil, diller/<kod>.json. Seçim sırası: adres, kayıtlı seçim, cihaz dili, İngilizce. Seçim oyun kaydından ayrı durur.
+let dil
+try {
+  dil = await dilKur({ tabanlar: [new URL('../kabuk/diller/', import.meta.url), new URL('../diller/', import.meta.url)], anahtar: 'kenardan.dil' })
+} catch (hata) {
+  // Çeviri dosyası açılamadıysa oyun metinsiz kalır. Oyuncu boş ekran yerine ne yapacağını okur.
+  el.durum.textContent = document.querySelector('meta[name="yukleme-hatasi"]').content
+  throw hata
+}
+metinBagla(dil)
+const metinBul = (anahtar) => anahtar.split('.').reduce((x, k) => (x === undefined || x === null ? x : x[k]), M)
+function metinYerlestir() {
+  document.title = M.ad
+  for (const e of document.querySelectorAll('[data-m]')) e.textContent = metinBul(e.dataset.m)
+  for (const e of document.querySelectorAll('[data-m-ad]')) e.setAttribute('aria-label', metinBul(e.dataset.mAd))
+  for (const e of document.querySelectorAll('[data-m-liste]')) {
+    e.textContent = ''
+    for (const m of metinBul(e.dataset.mListe)) {
+      const madde = document.createElement('li')
+      madde.textContent = m
+      e.append(madde)
+    }
+  }
+}
+metinYerlestir()
 // Çentik sayısı sonuç yaprağındaki çentik izlerinden okunur.
 const CENTIK_SAYISI = el.centikler.children.length
 const yonDugmeleri = [...el.yonler.querySelectorAll('[data-yon]')]
@@ -62,7 +95,10 @@ const o = {
   tur: 'bolum', kimlik: '1', baslangic: null, durum: null, hamleler: [], geriAlKalan: T.yardim.geriAl,
   bitti: false, sayildi: false, secili: { x: 0, y: 0 }, yonKipi: false, onizleme: null, gosterge: null, surukleme: null, sonSonuc: null, yeniRekor: false,
   // erken: tur "Burada bitirin" ile kapandı. yedek: baştan alınan yarım tur, geri alınabilsin diye tutulur.
-  erken: false, yedek: null,
+  erken: false, yedek: null, yeniEnIyi: false,
+  // Karar anları. anlar: bu turda tetiklenen olay adları (sırayla). anGecmis: bir kez söylenmiş ya da sessizce geçilmiş olanlar.
+  // anBekleyen: tanıtım cümlesi yüzünden ekranda gösterilemeyen, sıradaki hamlede gösterilecek olanlar.
+  anlar: [], anGecmis: new Set(), anBekleyen: [],
 }
 
 const bolumNo = () => (o.tur === 'bolum' ? Number(o.kimlik) : 0)
@@ -74,17 +110,43 @@ function karne() {
 const basarisizSayisi = () => (o.tur === 'bolum' ? kayit.ilerleme.bolum[o.kimlik]?.basarisiz : kayit.gunluk[o.kimlik]?.basarisiz) || 0
 const sinirsiz = () => kayit.ayar.sinirsizGeriAl
 
+const gecildi = (no) => (kayit.ilerleme.bolum[no]?.centik || 0) > 0
+
 function kaydet() {
   if (o.tur === 'ozel') kayit.devam = null
   // Biten tur da kaydedilir. Geri dönen oyuncu son tahtayı ve sonucu görür.
   else kayit.devam = { tur: o.tur, kimlik: o.kimlik, hamleler: o.hamleler.slice(), geriAlKalan: o.geriAlKalan, bitti: o.bitti, erken: o.erken }
+  // Baştan alma yedeği de kayda girer. Sayfa yenilense bile geri alınabilir.
+  kayit.yedek = o.tur === 'ozel' || !o.yedek ? null : { tur: o.tur, kimlik: o.kimlik, ...o.yedek }
   depo.yaz(kayit)
+}
+
+// Kayıt sorunu oyuncuya bir kez, ilk hamleden sonra söylenir. Açılıştaki yönlendirmeyi örtmez. Menüdeki not kalıcıdır.
+let kayitSoylendi = false
+function kayitBildirimi() {
+  if (kayitSoylendi) return null
+  const k = depo.kayitDurumu()
+  const m = k.neden === 'yeni' ? M.kayit.yeniSurum : k.neden === 'bozuk' ? M.kayit.okunamadi : k.yazmaHatasi ? M.kayit.yazilamadi : null
+  if (m) kayitSoylendi = true
+  return m
+}
+function kayitNotuYaz() {
+  const k = depo.kayitDurumu()
+  el.kayitNot.textContent = k.neden === 'yeni' ? M.kayit.yeniSurum : !k.yazilir || k.yazmaHatasi ? M.kayit.yazilamiyor : M.kayit.cihazda
 }
 
 /** Kısa metin ekranda görünür, tam metin ekran okuyucuya gider. */
 function duyur(kisa, tam = kisa) {
   el.durum.textContent = kisa
   el.canli.textContent = tam
+}
+/**
+ * Görünen satır iki satırı geçerse yerine kısa metin yazılır. Uzun dillerde ve büyük yazıda tahta yerinden oynamaz.
+ * Canlı bölge değişmez: ekran okuyucu tam metni okur.
+ */
+function sigdir(yedek) {
+  const sinir = parseFloat(getComputedStyle(el.durum).minHeight)
+  if (el.durum.getBoundingClientRect().height > sinir + T.yerlesim.pay) el.durum.textContent = yedek
 }
 
 // ---------- Çizim döngüsü: yalnız hareket varken döner ----------
@@ -128,14 +190,71 @@ function ogreticiKur() {
   clearTimeout(parmakSayaci)
   clearTimeout(yaziSayaci)
   if (o.gosterge && o.gosterge.tur === 'ogretici') o.gosterge = null
-  if (o.tur !== 'bolum' || bolumNo() > T.yardim.ogreticiBolum || o.hamleler.length || o.bitti) return
+  if (o.tur !== 'bolum' || bolumNo() > T.yardim.ogreticiBolum || o.bitti) return
+  // Geçilmemiş ilk bölümlerde parmak her hamleden önce yol gösterir. Geçilmiş bölümde yalnız ilk hamleden önce çıkar.
+  if (o.hamleler.length && gecildi(bolumNo())) return
+  const hamleSayisi = o.hamleler.length
   parmakSayaci = setTimeout(() => {
-    if (o.hamleler.length || o.yonKipi || o.surukleme || acikPencere()) return
+    if (o.hamleler.length !== hamleSayisi || o.bitti || o.yonKipi || o.surukleme || acikPencere()) return
     gostergeAc(ipucuBul(o.durum), 'ogretici')
   }, sure('gosterge-bekle'))
+  if (hamleSayisi) return
   yaziSayaci = setTimeout(() => {
     if (!o.hamleler.length && !acikPencere()) duyur(M.kaydirin)
   }, sure('yazi-bekle'))
+}
+
+// ---------- Tanıtım cümleleri: her adım tek düşünce ----------
+const ADIM = { '>': [1, 0], '<': [-1, 0], v: [0, 1], '^': [0, -1] }
+/** Kazık bu hamlede işe karıştı mı: fiskeyi durdurdu ('isabet') ya da kayan bir taş ona dayandı ('dayandi'). */
+function kazikKaristi(olay) {
+  if (olay.isabetTur === 'kazik') return 'isabet'
+  const d = o.durum
+  const [dx, dy] = ADIM[olay.hamle.at(-1)]
+  for (const k of olay.kayma) {
+    const x = (k.nereye % d.w) + dx
+    const y = Math.floor(k.nereye / d.w) + dy
+    if (x >= 0 && y >= 0 && x < d.w && y < d.h && d.hucre[y * d.w + x] === KAZIK) return 'dayandi'
+  }
+  return null
+}
+/**
+ * Şimdi gösterilecek tanıtım cümlesi. olay yoksa tur yeni açılmıştır.
+ * İlk üç bölümün adımları bölüm geçilene kadar gösterilir. Adım numarası yapılan hamle sayısıdır.
+ * Ortak taş ve kazık cümlesi, öğe işe karışana kadar durur: ilk göründüğü bölümde her hamlede, öbür turlarda açılışta.
+ */
+function dersBul(olay, ilk = {}) {
+  const no = bolumNo()
+  const adimlar = no && !gecildi(no) ? M.ogretici[no] : null
+  const adim = adimlar && adimlar[o.hamleler.length]
+  if (adim) return adim.yaz(o.durum.izin)
+  const ortak = () => {
+    if (ilk.ortak) return M.ortakTanitim.karisti.yaz()
+    if (kayit.ogretici.ortak || !o.durum.ortakAcik) return null
+    return no === ILK_ORTAK || !olay ? M.ortakTanitim.bekleyen.yaz() : null
+  }
+  const kazik = () => {
+    if (ilk.kazik) return M.kazikTanitim[ilk.kazik].yaz()
+    if (kayit.ogretici.kazik || !o.durum.hucre.includes(KAZIK)) return null
+    return no === ILK_KAZIK || !olay ? M.kazikTanitim.bekleyen.yaz() : null
+  }
+  return no === ILK_KAZIK ? kazik() || ortak() : ortak() || kazik()
+}
+
+// ---------- Karar anları: son fiske, izin eşiği, usta çizgisi ----------
+// Öncelik sırası. Aynı hamlede birden çok an doğarsa ekranda ilki görünür, kalanı sıradaki hamleye kalır.
+const AN_SIRASI = ['sonFiske', 'izin', 'ustaAsildi']
+const AN = {
+  sonFiske: { ses: T.ses.an.sonFiske, titresim: T.titresim.sonFiske, sayac: el.sayacFiske, surer: (d) => d.fiske === 1 },
+  izin: { ses: T.ses.an.izin, titresim: T.titresim.izin, sayac: el.sayacTas, surer: (d) => kalanTas(d) > 0 && kalanTas(d) <= d.izin },
+  ustaAsildi: { ses: T.ses.an.ustaAsildi, titresim: T.titresim.ustaAsildi, sayac: el.sayacFiske, surer: (d) => d.kullanilan > d.usta },
+}
+const anTara = (d) => AN_SIRASI.filter((ad) => AN[ad].surer(d))
+/** Sayaç öbeğini kısa bir büyümeyle vurgular. Az harekette oynamaz, bilgi metinle verilir. */
+function sayacVurgula(hedef) {
+  if (hareketAz() || !hedef.animate) return
+  const a = hedef.animate([{ transform: `scale(${T.an.olcek})` }, { transform: 'none' }], { duration: sure('an'), easing: token('--egri') })
+  a.id = 'an'
 }
 function gostergeAc(hamle, tur) {
   if (!hamle) return false
@@ -143,10 +262,10 @@ function gostergeAc(hamle, tur) {
   iste()
   return true
 }
-const acikPencere = () => el.menu.open || el.bolumler.open
+const acikPencere = () => el.menu.open || el.bolumler.open || el.cikis.open
 
 // ---------- Tur açma ----------
-function ac(tur, kimlik, devam = null) {
+function ac(tur, kimlik, devam = null, { yedek = null } = {}) {
   let baslangic
   if (tur === 'bolum') baslangic = bolumDurumu(Number(kimlik))
   else if (tur === 'gunluk') baslangic = gunlukBul(kimlik).durum
@@ -156,7 +275,23 @@ function ac(tur, kimlik, devam = null) {
   let bitmis = null
   let erken = false
   if (hamleler.length) {
-    durum = yenidenOynat(baslangic, hamleler)
+    try {
+      durum = yenidenOynat(baslangic, hamleler)
+    } catch (hata) {
+      // Kayıtlı hamleler tahtaya uyuyor ama bugünkü bütçeye sığmıyorsa tur sessizce baştan açılır.
+      // Tahtaya uymayan kayıt eskisi gibi atılır.
+      let sigar = true
+      try {
+        yenidenOynat({ ...baslangic, fiske: hamleler.length + 1 }, hamleler)
+      } catch {
+        sigar = false
+      }
+      if (!sigar) throw hata
+      hamleler = []
+      devam = null
+    }
+  }
+  if (hamleler.length) {
     if (devam.bitti && devam.erken && burayaKadar(durum)) {
       durum = burayaKadar(durum)
       erken = true
@@ -174,15 +309,18 @@ function ac(tur, kimlik, devam = null) {
     tur, kimlik: tur === 'ozel' ? 'ozel' : String(kimlik), baslangic, durum, hamleler,
     geriAlKalan: devam && hamleler.length ? Math.min(devam.geriAlKalan, T.yardim.geriAl) : T.yardim.geriAl,
     bitti: false, sayildi: false, secili: { x: 0, y: 0 }, yonKipi: false, onizleme: null, gosterge: null, surukleme: null, sonSonuc: null, yeniRekor: false,
-    erken, yedek: null,
+    erken, yedek: hamleler.length ? null : yedek, yeniEnIyi: false, anlar: [], anGecmis: new Set(), anBekleyen: [],
   })
+  // Kayıttan açılan turda geçilmiş karar anları sessizce işaretlenir. Yeniden çalmaz.
+  let ara = baslangic
+  for (const ad of anTara(ara)) o.anGecmis.add(ad)
+  for (const h of hamleler) {
+    ara = hamleUygula(ara, h).durum
+    for (const ad of anTara(ara)) o.anGecmis.add(ad)
+  }
   sahne.tahtaKur(durum, { dizilme: !hareketAz() && !hamleler.length, simdi: simdi() })
   el.sonuc.hidden = true
-  const no = bolumNo()
-  if (no && no === ILK_ORTAK && !hamleler.length) duyur(M.yeniOrtak)
-  else if (no && no === ILK_KAZIK && !hamleler.length) duyur(M.yeniKazik)
-  else if (no && M.ogretici[no] && !hamleler.length) duyur(M.ogretici[no](durum.izin))
-  else duyur(M.baslangic(durum.izin))
+  duyur(dersBul(null) || M.baslangic(durum.izin))
   if (bitmis) {
     // Deneme daha önce sayıldı. Ses ve titreşim yinelenmez.
     Object.assign(o, { bitti: true, sayildi: true, sonSonuc: bitmis })
@@ -213,9 +351,28 @@ function gunluguAc() {
 function arayuzGuncelle() {
   const d = o.durum
   el.bolumAdi.textContent = o.tur === 'bolum' ? M.bolum(o.kimlik) : o.tur === 'gunluk' ? M.gunluk : M.ozel
-  el.fiske.textContent = String(d.fiske)
-  el.tas.textContent = String(kalanTas(d))
-  el.usta.textContent = String(d.usta)
+  // Sayaçlar hedefi söyler: harcanan fiske usta sayısıyla, kalan taş izinle aynı öbekte durur.
+  // Durum yalnız renkle verilmez: sayaçtaki yazı değişir. Ekran okuyucu tam cümleyi okur.
+  const kalan = kalanTas(d)
+  const asildi = d.kullanilan > d.usta
+  const izinde = kalan <= d.izin
+  el.fiskeHarcanan.textContent = String(d.kullanilan)
+  el.fiskeUsta.textContent = asildi ? M.sayac.ustaAsildi : M.sayac.usta(d.usta)
+  el.fiskeUsta.toggleAttribute('data-vurgu', asildi)
+  el.fiskeKalan.textContent = M.sayac.kalan(d.fiske)
+  el.fiskeKalan.toggleAttribute('data-vurgu', d.fiske === 1)
+  el.tas.textContent = String(kalan)
+  el.tasIzin.textContent = M.sayac.izin(d.izin)
+  el.tasFark.textContent = izinde ? M.sayac.izinTamam : M.sayac.fazla(kalan - d.izin)
+  el.tasFark.toggleAttribute('data-vurgu', izinde)
+  // Sayaç öbeğinin eni tur boyunca sabittir: en uzun yazılar görünmeden yer tutar. Eşik geçilince başlık alt satıra kaymaz.
+  enGenis(el.fiskeHarcanan, String(d.fiske + d.kullanilan))
+  enGenis(el.tas, String(kalanTas(o.baslangic)))
+  enGenis(el.fiskeUsta, M.sayac.usta(d.usta), M.sayac.ustaAsildi)
+  enGenis(el.fiskeKalan, M.sayac.kalan(d.fiske + d.kullanilan))
+  enGenis(el.tasFark, M.sayac.fazla(Math.max(1, kalanTas(o.baslangic) - d.izin)), M.sayac.izinTamam)
+  el.sayacFiskeTam.textContent = (asildi ? M.sayac.fiskeTamAsildi : M.sayac.fiskeTam)(d.kullanilan, d.usta, d.fiske)
+  el.sayacTasTam.textContent = (izinde ? M.sayac.tasTamIzinde : M.sayac.tasTam)(kalan, d.izin)
   el.tahta.setAttribute('aria-label', M.tahtaAdi(d.w, d.h))
   const bastanGeri = !o.hamleler.length && o.yedek !== null
   metinYaz(el.geriAl, bastanGeri ? M.dugme.bastanGeri : M.dugme.geriAl(sinirsiz() ? -1 : o.geriAlKalan))
@@ -241,6 +398,10 @@ function arayuzGuncelle() {
   iste()
 }
 
+function enGenis(oge, a, b = a) {
+  oge.dataset.genisA = a
+  oge.dataset.genisB = b
+}
 const hamleKur = (hucre, yon) => (yon === '>' || yon === '<' ? 'S' + (hucre.y + 1) : 'K' + (hucre.x + 1)) + yon
 
 // ---------- Önizleme ve hamle ----------
@@ -289,6 +450,10 @@ function hamleYap(hamle) {
   o.yonKipi = false
   kayit.ogretici.kaydirma = true
   const olay = r.olay
+  // Ortak taş ve kazık ilk kez işe karıştıysa tanıtım biter. İkinci cümle bu hamlede bir kez söylenir.
+  const ilk = { ortak: olay.ortakDogdu && !kayit.ogretici.ortak, kazik: kayit.ogretici.kazik ? null : kazikKaristi(olay) }
+  if (ilk.ortak) kayit.ogretici.ortak = true
+  if (ilk.kazik) kayit.ogretici.kazik = true
   const an = sahne.hamle(olay, yon, simdi(), hareketAz())
   const yatay = yon === 0 ? 1 : yon === 1 ? -1 : 0
   if (olay.bosFiske) ses.bos()
@@ -299,14 +464,43 @@ function hamleYap(hamle) {
   if (olay.ortakDogdu) ses.ortak(an.grupAni + sure('hizli'))
   if (olay.kayma.length) ses.kayma(yatay, an.kaymaAni, an.kaymaSure)
   const kisa = olay.bosFiske ? M.bosKisa(hamle) : olay.ortakDogdu ? M.gittiOrtakKisa(olay.grup.length, olay.renk) : M.gittiKisa(olay.grup.length, olay.renk)
-  duyur(kisa, M.hamleTam(hamle, kisa, kalanTas(o.durum), o.durum.fiske))
+  const tam = M.hamleTam(hamle, kisa, kalanTas(o.durum), o.durum.fiske)
   const s = sonucHesapla(o.durum)
-  if (s.durum !== 'suruyor') bitir(s, an.bitis)
-  else {
-    titret(olay.ortakDogdu ? T.titresim.ortak : olay.bosFiske ? T.titresim.kayma : T.titresim.grup)
-    kaydet()
-    arayuzGuncelle()
+  if (s.durum !== 'suruyor') {
+    duyur(kisa, tam)
+    bitir(s, an.bitis)
+    const bildirim = kayitBildirimi()
+    if (bildirim) duyur(bildirim, el.canli.textContent + ' ' + bildirim)
+    return true
   }
+  // Karar anları: her biri turda en çok bir kez. Ses, titreşim ve vurgu hemen gelir. Değerler hareketi beklemez.
+  const yeniAnlar = anTara(o.durum).filter((ad) => !o.anGecmis.has(ad))
+  for (const ad of yeniAnlar) {
+    o.anGecmis.add(ad)
+    o.anlar.push(ad)
+    o.anBekleyen.push(ad)
+    sayacVurgula(AN[ad].sayac)
+  }
+  if (yeniAnlar.length) {
+    ses.an(AN[yeniAnlar[0]].ses, an.bitis)
+    titret(AN[yeniAnlar[0]].titresim)
+  } else titret(olay.ortakDogdu ? T.titresim.ortak : olay.bosFiske ? T.titresim.kayma : T.titresim.grup)
+  kaydet()
+  // Görünen satır tek ek cümle taşır: önce kayıt bildirimi, sonra tanıtım, sonra karar anı. Canlı bölge hepsini alır.
+  const bildirim = kayitBildirimi()
+  const ders = dersBul(olay, ilk)
+  o.anBekleyen = o.anBekleyen.filter((ad) => AN[ad].surer(o.durum))
+  const siradaki = bildirim || ders ? null : AN_SIRASI.find((ad) => o.anBekleyen.includes(ad))
+  if (siradaki) o.anBekleyen = o.anBekleyen.filter((ad) => ad !== siradaki)
+  const ek = ders || (siradaki ? M.an[siradaki] : null)
+  const kisaca = olay.bosFiske ? M.bosEnKisa(hamle) : kisa
+  const okunan = [tam, ders, ...yeniAnlar.map((ad) => M.an[ad]), bildirim].filter(Boolean).join(' ')
+  duyur(bildirim || (ek ? kisaca + ' ' + ek : kisa), okunan)
+  arayuzGuncelle()
+  // Sonuç cümlesi ile ek cümle iki satıra sığmıyorsa yalnız ek cümle görünür. Sonucu sayaçlar zaten gösterir.
+  if (ek && !bildirim) sigdir(ek)
+  // Geçilmemiş ilk bölümlerde parmak sıradaki hamle için yeniden kurulur.
+  ogreticiKur()
   return true
 }
 
@@ -322,14 +516,19 @@ function bitir(s, gecikme = 0) {
     if (s.durum === 'olmadi') k.basarisiz++
   }
   o.yeniRekor = false
+  o.yeniEnIyi = false
   if (s.centik > 0) {
     o.yeniRekor = k.puan > 0 && s.puan > k.puan
     k.centik = Math.max(k.centik, s.centik)
     k.puan = Math.max(k.puan, s.puan)
-    if (o.tur === 'bolum') {
-      if (s.durum === 'temiz') k.enAzFiske = k.enAzFiske === null ? s.kullanilan : Math.min(k.enAzFiske, s.kullanilan)
-      kayit.ilerleme.acik = Math.max(kayit.ilerleme.acik, Math.min(BOLUM_SAYISI, bolumNo() + 1))
+    // Kişisel en iyi: tepsi boşaldıysa en az fiske, boşalmadıysa en az kalan taş. Puan ve puan rekoru bundan ayrıdır.
+    const varMi = (x) => typeof x === 'number'
+    if (s.durum === 'temiz') {
+      o.yeniEnIyi = !varMi(k.enAzFiske) || s.kullanilan < k.enAzFiske
+      k.enAzFiske = varMi(k.enAzFiske) ? Math.min(k.enAzFiske, s.kullanilan) : s.kullanilan
     }
+    k.enAzKalan = varMi(k.enAzKalan) ? Math.min(k.enAzKalan, s.kalan) : s.kalan
+    if (o.tur === 'bolum') kayit.ilerleme.acik = Math.max(kayit.ilerleme.acik, Math.min(BOLUM_SAYISI, bolumNo() + 1))
   }
   if (o.tur === 'gunluk') {
     k.fiske = s.kullanilan
@@ -340,6 +539,12 @@ function bitir(s, gecikme = 0) {
   else if (s.durum === 'gecti') ses.gecti(gecikme)
   else ses.olmadi(gecikme)
   if (s.durum === 'temiz') titret(T.titresim.temiz)
+  if (s.durum === 'olmadi') {
+    // Olmadı anı: kısa titreşim ve tepsinin iki yana sarsılması. Az harekette sarsıntı yoktur.
+    o.anlar.push('olmadi')
+    titret(T.titresim.olmadi)
+    if (!hareketAz()) sahne.sars(simdi(), gecikme)
+  }
   kaydet()
   sonucGoster(s, k)
   arayuzGuncelle()
@@ -356,23 +561,33 @@ function sonrakiAdim() {
 function sonucGoster(s, k) {
   const ustaIsi = s.durum === 'temiz' && s.kullanilan <= s.usta
   el.sonucBaslik.textContent = ustaIsi ? M.sonuc.usta : M.sonuc[s.durum]
-  const aciklama = ustaIsi ? M.sonuc.ustaAciklama(s.kullanilan) : s.durum === 'temiz' ? M.sonuc.temizAciklama(s.kullanilan, s.usta) : s.durum === 'gecti' ? M.sonuc.gectiAciklama(s.kalan) : M.sonuc.olmadiAciklama(s.kalan, s.izin)
+  const aciklama = ustaIsi ? M.sonuc.ustaAciklama(s.kullanilan) : s.durum === 'temiz' ? M.sonuc.temizAciklama(s.kullanilan, s.usta) : s.durum === 'gecti' ? M.sonuc.gectiAciklama(s.kalan, s.izin) : M.sonuc.olmadiAciklama(s.kalan, s.izin)
   el.sonucAciklama.textContent = aciklama
+  // Sıradaki hedef: her sonuçta tek cümle.
+  const hedef =
+    s.durum === 'olmadi' ? M.sonuc.hedefOlmadi(s.kalan - s.izin)
+    : s.durum === 'gecti' ? M.sonuc.hedefGecti(s.kalan)
+    : !ustaIsi ? M.sonuc.hedefTemiz(s.kullanilan - s.usta)
+    : o.yeniEnIyi ? M.sonuc.enIyiYeni(s.kullanilan)
+    : typeof k.enAzFiske === 'number' && k.enAzFiske < s.kullanilan ? M.sonuc.enIyiGeride(k.enAzFiske)
+    : M.sonuc.enIyiEsit(s.kullanilan)
+  el.sonucHedef.textContent = hedef
   ;[...el.centikler.children].forEach((c, i) => c.toggleAttribute('data-dolu', i < s.centik))
   el.centikYazi.textContent = M.sonuc.centik(s.centik)
   const gecti = s.centik > 0
   el.sonucPuan.textContent = gecti ? M.sonuc.puan(s.puan) : ''
   el.sonucRekor.textContent = !gecti ? '' : o.yeniRekor ? M.sonuc.yeniRekor : k.puan > s.puan ? M.sonuc.rekor(k.puan) : ''
-  el.sonucPuan.parentElement.hidden = !gecti
+  el.sonucOzet.hidden = !gecti
   metinYaz(el.sonucBirincil, sonrakiAdim().metin)
   el.sonucTekrar.hidden = !gecti
-  metinYaz(el.sonucTekrar, ustaIsi ? M.dugme.tekrar : M.dugme.daha)
+  // İkincil düğme sıradaki hedefi adıyla söyler.
+  metinYaz(el.sonucTekrar, ustaIsi ? M.dugme.tekrar : s.durum === 'gecti' ? M.dugme.bosalt : M.dugme.daha)
   el.sonucGeri.hidden = gecti || !o.hamleler.length || (!sinirsiz() && o.geriAlKalan <= 0)
   el.sonucGec.hidden = gecti || o.tur !== 'bolum' || bolumNo() >= BOLUM_SAYISI || k.basarisiz < T.yardim.gec
   sonucIndir(false)
   el.sonuc.hidden = false
   const son = o.tur === 'bolum' && bolumNo() === BOLUM_SAYISI && gecti ? ' ' + M.sonuc.sonBolum : ''
-  duyur(el.durum.textContent, `${el.canli.textContent} ${el.sonucBaslik.textContent}. ${aciklama}${son}`)
+  duyur(el.durum.textContent, `${el.canli.textContent} ${el.sonucBaslik.textContent}. ${aciklama} ${hedef}${son}`)
   // Odak hemen birincil düğmeye geçer. Açık pencere varsa odağı oradan almaz.
   if (!acikPencere()) el.sonucBirincil.focus({ preventScroll: true })
 }
@@ -414,8 +629,7 @@ function bastanAl() {
   }
   // Yarım tur saklanır. Yanlışlıkla baştan alan oyuncu tek adımda geri döner.
   const yedek = !o.bitti && o.hamleler.length ? { hamleler: o.hamleler.slice(), geriAlKalan: o.geriAlKalan, sayildi: o.sayildi, sayilan } : null
-  ac(o.tur, o.tur === 'ozel' ? o.baslangic : o.kimlik)
-  o.yedek = yedek
+  ac(o.tur, o.tur === 'ozel' ? o.baslangic : o.kimlik, null, { yedek })
   if (yedek) {
     duyur(M.bastanGeriVar)
     arayuzGuncelle()
@@ -429,7 +643,14 @@ function bastanAlmayiGeriAl() {
     if ('deneme' in k) k.deneme = Math.max(0, k.deneme - 1)
     k.basarisiz = Math.max(0, k.basarisiz - 1)
   }
-  ac(o.tur, o.tur === 'ozel' ? o.baslangic : o.kimlik, { hamleler: y.hamleler, geriAlKalan: y.geriAlKalan })
+  try {
+    ac(o.tur, o.tur === 'ozel' ? o.baslangic : o.kimlik, { hamleler: y.hamleler, geriAlKalan: y.geriAlKalan })
+  } catch {
+    // Yedek bugünkü tahtaya uymuyorsa atılır. Tur olduğu gibi sürer.
+    o.yedek = null
+    kaydet()
+    return arayuzGuncelle()
+  }
   o.sayildi = y.sayildi
   duyur(M.bastanGeriAlindi)
   kaydet()
@@ -552,7 +773,6 @@ el.yonVazgec.addEventListener('click', () => {
 
 // ---------- Klavye ----------
 const OKLAR = { ArrowRight: '>', ArrowLeft: '<', ArrowDown: 'v', ArrowUp: '^' }
-const ADIM = { '>': [1, 0], '<': [-1, 0], v: [0, 1], '^': [0, -1] }
 function hucreIcerigi(x, y) {
   const v = o.durum.hucre[y * o.durum.w + x]
   return v === BOS ? M.hucre.bos : v === ORTAK ? M.hucre.ortak : v === KAZIK ? M.hucre.kazik : M.hucre.tas(v)
@@ -562,12 +782,16 @@ el.tahta.addEventListener('keydown', (olay) => {
   const yon = OKLAR[olay.key]
   if (yon) {
     olay.preventDefault()
+    // Basılı tutulan ok tuşu yön kipinde hiçbir şey yapmaz: hamle yollamaz, önizlemeyi değiştirmez.
+    if (o.yonKipi && olay.repeat) return
     girisOldu()
     if (o.yonKipi) return yonBas(yon)
+    // İmleç için tek kural: yineleme imleci taşır ve kenarda durur. Hücre yalnız ilk basışta ve tuş bırakılınca okunur.
     const x = Math.max(0, Math.min(o.durum.w - 1, o.secili.x + ADIM[yon][0]))
     const y = Math.max(0, Math.min(o.durum.h - 1, o.secili.y + ADIM[yon][1]))
     o.secili = { x, y }
-    el.canli.textContent = M.imlec(x + 1, y + 1, hucreIcerigi(x, y))
+    if (olay.repeat) imlecOkunacak = true
+    else el.canli.textContent = M.imlec(x + 1, y + 1, hucreIcerigi(x, y))
     return iste()
   }
   if (olay.key === ' ' || olay.key === 'Enter') {
@@ -591,6 +815,12 @@ el.tahta.addEventListener('keydown', (olay) => {
   else if (tus === 'r') bastanAl()
   else if (tus === 'p') menuyuAc()
   else if (tus === 'i' || tus === 'ı') hamleGoster()
+})
+let imlecOkunacak = false
+el.tahta.addEventListener('keyup', (olay) => {
+  if (!OKLAR[olay.key] || !imlecOkunacak) return
+  imlecOkunacak = false
+  el.canli.textContent = M.imlec(o.secili.x + 1, o.secili.y + 1, hucreIcerigi(o.secili.x, o.secili.y))
 })
 el.tahta.addEventListener('focus', iste)
 el.tahta.addEventListener('blur', iste)
@@ -637,12 +867,14 @@ function pencereAc(pencere) {
     const hedef = sonrakiOdak || (donus && donus.isConnected && donus.getClientRects().length ? donus : el.tahta)
     sonrakiOdak = null
     if (!acikPencere()) hedef.focus({ preventScroll: true })
+    // Üst üste açılan pencere kapanınca odak alttaki pencerede kaldığı düğmeye döner.
+    else if (donus && donus.isConnected && donus.closest('dialog[open]')) donus.focus({ preventScroll: true })
     ogreticiKur()
     iste()
   }, { once: true })
 }
-const odaklanabilenler = (pencere) => [...pencere.querySelectorAll('button')].filter((e) => e.getClientRects().length)
-for (const pencere of [el.menu, el.bolumler]) {
+const odaklanabilenler = (pencere) => [...pencere.querySelectorAll('button, a[href]')].filter((e) => e.getClientRects().length)
+for (const pencere of [el.menu, el.bolumler, el.cikis]) {
   pencere.addEventListener('click', (olay) => {
     if (olay.target === pencere) pencere.close()
   })
@@ -655,6 +887,8 @@ for (const pencere of [el.menu, el.bolumler]) {
     const ilk = liste[0]
     const son = liste.at(-1)
     const simdiki = document.activeElement
+    // Dil listesinin seçeneğinden Tab ile çıkılır: odak sıradaki düğmeye tarayıcının sırasıyla geçer.
+    if (simdiki.closest('[role="listbox"]')) return
     const icinde = liste.includes(simdiki)
     if (olay.shiftKey && (simdiki === ilk || !icinde)) {
       olay.preventDefault()
@@ -699,8 +933,92 @@ al('ayarHareket').addEventListener('click', () => {
 azSorgusu.addEventListener('change', arayuzGuncelle)
 
 function menuyuAc() {
+  kayitNotuYaz()
+  el.paylasNot.textContent = ''
   pencereAc(el.menu)
 }
+
+// ---------- Dil seçimi: ayarlarda. Oyun yarıda kesilmez, bütün metin yerinde değişir ----------
+const dilSecici = dilSeciciKur(el.dilYeri, dil)
+function dilDegisti() {
+  metinYerlestir()
+  // Ekrandaki son cümle eski dilde kalmasın: satır turun durumunu yeni dilde söyler.
+  duyur(o.bitti ? M.donus : dersBul(null) || M.baslangic(o.durum.izin))
+  if (o.bitti && o.sonSonuc) sonucGoster(o.sonSonuc, karne())
+  kayitNotuYaz()
+  el.paylasNot.textContent = ''
+  ayarlariUygula()
+  boyutla()
+}
+dil.dinle(dilDegisti)
+
+// ---------- Uygulama kabuğu: geri tuşu, arka plan, paylaşım, güncelleme ----------
+// Çıkış sorusu beklemez: geri tuşu soruyu açar, ikinci geri soruyu kapatır. Uygulamayı yalnız "Çıkın" düğmesi kapatır.
+function cikisSor() {
+  if (!el.cikis.open) {
+    pencereAc(el.cikis)
+    el.cikisHayir.focus({ preventScroll: true })
+  }
+  return false
+}
+const platform = platformKur({ cikisOnayi: cikisSor, titresimAcik: false })
+platform.durumCubugu('acik')
+// Geri sırası (son eklenen önce çalışır): çıkış sorusu, dil listesi, yön seçimi, bölüm listesi, duraklatma. Duraktayken çıkış sorulur.
+platform.geriEkle(() => {
+  if (el.menu.open) return false
+  menuyuAc()
+  return true
+})
+platform.geriEkle(() => {
+  if (!el.bolumler.open) return false
+  el.bolumler.close()
+  return true
+})
+platform.geriEkle(() => {
+  if (!o.yonKipi || acikPencere()) return false
+  vazgec()
+  return true
+})
+platform.geriEkle(() => {
+  if (!dilSecici.acik) return false
+  dilSecici.kapat()
+  return true
+})
+platform.geriEkle(() => {
+  if (!el.cikis.open) return false
+  el.cikis.close()
+  return true
+})
+el.cikisHayir.addEventListener('click', () => el.cikis.close())
+el.cikisEvet.addEventListener('click', async () => {
+  depo.yaz(kayit)
+  // Tarayıcıda uygulama kapatılamaz: soru kapanır, oyun durakta kalır.
+  await platform.cik()
+  el.cikis.close()
+})
+
+el.paylas.hidden = !platform.paylasimVar
+el.paylas.addEventListener('click', async () => {
+  let toplam = 0
+  for (const k of Object.values(kayit.ilerleme.bolum)) toplam += k.centik || 0
+  const yol = await platform.paylas({ baslik: M.ad, metin: M.paylasMetni(toplam, BOLUM_SAYISI * CENTIK_SAYISI) })
+  el.paylasNot.textContent = yol === 'pano' ? M.kabuk.kopyalandi : yol === 'yok' ? M.paylasYok() : ''
+})
+
+// Yeni sürüm oyunu yarıda kesmez. Duraklatma penceresinde bir satır çıkar, sayfayı oyuncu yeniler.
+let guncellemeyiUygula = null
+el.guncelle.addEventListener('click', () => {
+  depo.yaz(kayit)
+  if (guncellemeyiUygula) guncellemeyiUygula()
+})
+swKaydet({
+  guncellemeHazir: (uygula) => {
+    guncellemeyiUygula = uygula
+    el.guncelleme.hidden = false
+  },
+}).then((k) => {
+  document.body.dataset.sw = k.durum
+})
 el.menuAc.addEventListener('click', menuyuAc)
 el.menuKapat.addEventListener('click', () => el.menu.close())
 el.menuBolumler.addEventListener('click', () => {
@@ -736,31 +1054,52 @@ function bolumleriAc() {
       perde = b.perde
       const baslik = document.createElement('h3')
       baslik.className = 'perde-baslik'
-      baslik.textContent = M.perde(b.perde, b.perdeAdi)
+      baslik.textContent = M.perde(b.perde)
       izgara = document.createElement('div')
       izgara.className = 'perde-izgara'
       el.bolumListe.append(baslik, izgara)
     }
-    const centik = kayit.ilerleme.bolum[b.no]?.centik || 0
+    const k = kayit.ilerleme.bolum[b.no]
+    const centik = k?.centik || 0
     toplam += centik
     const dugme = document.createElement('button')
     dugme.type = 'button'
     dugme.className = 'bolum-dugme'
     dugme.dataset.bolum = String(b.no)
     const kilitli = b.no > acik
-    dugme.setAttribute('aria-label', kilitli ? M.bolumler.kilitli(b.no) : M.bolumler.ad(b.no, centik))
+    // Açık bölüm hedefi de gösterir: kişisel en iyi ve usta sayısı. Eski kayıtta en iyi yoksa yalnız usta sayısı yazar.
+    let ek = ''
+    let kisaNot = ''
+    if (!kilitli && centik > 1 && typeof k.enAzFiske === 'number') {
+      ek = M.bolumler.adEnIyi(k.enAzFiske) + ' ' + M.bolumler.adUsta(b.usta)
+      kisaNot = M.bolumler.notTemiz(k.enAzFiske, b.usta)
+    } else if (!kilitli && centik === 1 && typeof k.enAzKalan === 'number') {
+      ek = M.bolumler.adEnAzKalan(k.enAzKalan) + ' ' + M.bolumler.adUsta(b.usta)
+      kisaNot = M.bolumler.notGecti(k.enAzKalan, b.usta)
+    } else if (!kilitli) {
+      ek = M.bolumler.adUsta(b.usta)
+      kisaNot = M.bolumler.notUsta(b.usta)
+    }
+    dugme.setAttribute('aria-label', kilitli ? M.bolumler.kilitli(b.no) : M.bolumler.ad(b.no, centik) + '. ' + ek)
     if (kilitli) dugme.setAttribute('aria-disabled', 'true')
     if (o.tur === 'bolum' && bolumNo() === b.no) dugme.setAttribute('aria-current', 'true')
     const yazi = document.createElement('span')
     yazi.className = 'dugme-metin'
     yazi.textContent = String(b.no)
     dugme.append(yazi, centikIzi(centik))
+    if (kisaNot) {
+      const satir = document.createElement('span')
+      satir.className = 'bolum-not'
+      satir.setAttribute('aria-hidden', 'true')
+      satir.textContent = kisaNot
+      dugme.append(satir)
+    }
     izgara.append(dugme)
   }
   el.bolumToplam.textContent = M.bolumler.toplam(toplam, BOLUM_SAYISI * CENTIK_SAYISI)
   const tarih = bugun()
   const g = kayit.gunluk[tarih]
-  el.gunlukAd.textContent = M.bolumler.gunluk(tarihYaz(tarih))
+  el.gunlukAd.textContent = M.bolumler.gunluk(M.tarih(tarih))
   el.gunlukNot.textContent = g ? M.bolumler.gunlukSonuc(g.centik, g.puan) : M.bolumler.gunlukYeni
   el.bolumNot.textContent = ''
   pencereAc(el.bolumler)
@@ -788,25 +1127,27 @@ el.gunlukAc.addEventListener('click', () => {
 // ---------- Boyut, sekme, kayıt ----------
 new ResizeObserver(boyutla).observe(el.tahta)
 addEventListener('resize', boyutla)
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    // Sekme gizlenince çizim ve ses durur. Hareket bitmiş sayılır, durum zaten kayıtlıdır.
-    cizimiDurdur()
-    sahne.bitir()
-    sesDuraklat(true)
-    depo.yaz(kayit)
-  } else {
-    sesDuraklat(false)
-    iste()
-  }
+// Arka plan: sekme gizlenince, sayfa kapanırken ve mobil uygulama arka plana gidince aynı iş yapılır.
+// Çizim ve ses durur, kayıt yazılır. Tur sıra tabanlıdır: dönünce oyuncu kaldığı tahtayı bulur.
+platform.arkaPlanda(() => {
+  cizimiDurdur()
+  sahne.bitir()
+  sesDuraklat(true)
+  depo.yaz(kayit)
 })
-addEventListener('pagehide', () => depo.yaz(kayit))
+platform.onPlanda(() => {
+  sesDuraklat(false)
+  iste()
+})
 
 // ---------- Başlangıç: ilk ekran doğrudan oyundur ----------
 function basla() {
   const d = kayit.devam
+  const y = kayit.yedek
   try {
-    if (d && (d.tur === 'bolum' || d.kimlik === bugun())) return ac(d.tur, d.kimlik, d)
+    // Baştan alınmış turun yedeği kayıttaysa "Baştan almayı geri alın" yenilemeden sonra da çalışır.
+    const yedek = d && y && y.tur === d.tur && y.kimlik === d.kimlik && !d.hamleler.length && !d.bitti ? { hamleler: y.hamleler, geriAlKalan: y.geriAlKalan, sayildi: y.sayildi, sayilan: y.sayilan } : null
+    if (d && (d.tur === 'bolum' || d.kimlik === bugun())) return ac(d.tur, d.kimlik, d, { yedek })
   } catch {
     kayit.devam = null
   }
@@ -815,6 +1156,7 @@ function basla() {
 basla()
 ayarlariUygula()
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(boyutla)
+document.body.dataset.hazir = ''
 
 // ---------- Test kancası: yalnız ?test=1 ile ----------
 if (TEST) {
@@ -825,16 +1167,21 @@ if (TEST) {
       const k = el.tuval.getBoundingClientRect()
       return {
         tur: o.tur, kimlik: o.kimlik, satirlar: tahtaYaz(o.durum), w: o.durum.w, h: o.durum.h,
-        fiske: o.durum.fiske, kalan: s.kalan, izin: o.durum.izin, usta: o.durum.usta, hamleler: o.hamleler.slice(), geriAlKalan: o.geriAlKalan,
+        fiske: o.durum.fiske, harcanan: o.durum.kullanilan, kalan: s.kalan, izin: o.durum.izin, usta: o.durum.usta, hamleler: o.hamleler.slice(), geriAlKalan: o.geriAlKalan,
         sonuc: s.durum, centik: s.centik, puan: s.puan, secili: { ...o.secili }, yonKipi: o.yonKipi, onizleme: o.onizleme ? o.onizleme.hamle : null,
         gosterge: o.gosterge ? o.gosterge.hamle : null, ekran: o.bitti ? 'sonuc' : 'oyun', imlecGorunur: imlecGorunur(), sonucInik: el.sonuc.hasAttribute('data-inik'),
         canli: kare !== 0 && sahne.sayac.hareket, parcacik: sahne.sayac.parcacik, sarsinti: sahne.sayac.sarsinti, hareketAz: hareketAz(),
         hucrePx: y.hucre, dpr: y.dpr, kutu: { x: k.left + y.x, y: k.top + y.y, w: y.w, h: y.h },
+        anlar: o.anlar.slice(), titresim: titresimKaydi(), titresimYolu: titresimYolu(), kayitDurumu: depo.kayitDurumu(),
         kayit: JSON.parse(JSON.stringify(kayit)),
       }
     },
+    dil: () => ({ kod: dil.kod, yon: dil.yon, eksikler: [...dil.eksikler] }),
+    dilDegistir: (kod) => dil.degistir(kod).then(() => dil.kod),
+    geri: () => platform.geri(),
     bolumAc: (no) => ac('bolum', no),
     ozelAc: (durum) => ac('ozel', durum),
+    ozelKur: (satirlar, p) => ac('ozel', durumOlustur({ ...tahtaOku(satirlar), ...p })),
     hamle: (h) => hamleYap(h),
     gecerli: () => gecerliHamleler(o.durum),
     cozum: () => bolumBilgisi(bolumNo()).cozum.slice(),

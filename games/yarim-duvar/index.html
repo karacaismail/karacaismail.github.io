@@ -1,13 +1,32 @@
 <!doctype html>
-<html lang="tr">
+<html lang="tr" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#171d2b">
 <meta name="description" content="Dünya yalnız siz basılı tutarken akar. Duvarı örün, top yaklaşınca bırakın.">
+<meta name="application-name" content="Yarım Duvar">
+<meta name="apple-mobile-web-app-title" content="Yarım Duvar">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Yarım Duvar">
+<meta property="og:description" content="Dünya yalnız siz basılı tutarken akar. Duvarı örün, top yaklaşınca bırakın.">
+<meta property="og:image" content="simgeler/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <title>Yarım Duvar</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="simgeler/favicon.ico" sizes="48x48">
+<link rel="icon" href="simgeler/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="simgeler/apple-touch-icon.png">
 <link rel="preload" href="fonts/outfit.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="css/tokenlar.css">
+<link rel="stylesheet" href="kabuk/guvenli-alan.css">
+<link rel="stylesheet" href="kabuk/dil-secici.css">
 <link rel="stylesheet" href="css/oyun.css">
 <script type="module" src="js/ana.js"></script>
 </head>
@@ -15,62 +34,73 @@
 <span id="remOlcer" class="rem-olcer" aria-hidden="true"></span>
 <main id="oyun" class="oyun">
   <header class="ust">
-    <h1 class="gorunmez">Yarım Duvar</h1>
+    <h1 class="gorunmez" data-dil="sabit.ad">Yarım Duvar</h1>
     <div class="ust-sira">
       <button id="paftaAc" class="dugme dugme-baslik" type="button" aria-haspopup="dialog" aria-describedby="paftaAcAciklama">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h8v5H3zM13 6h8v5h-8zM3 13h4v5H3zM9 13h8v5H9zM19 13h2v5h-2z"/></svg>
         <span class="dugme-metin" id="baslik">Bölüm 1</span>
       </button>
-      <span id="paftaAcAciklama" class="gorunmez">Bölümleri açar.</span>
+      <span id="paftaAcAciklama" class="gorunmez" data-dil="sabit.bolumleriAcar">Bölümleri açar.</span>
       <div class="ust-dugmeler">
         <button id="bastan" class="dugme dugme-arac" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/></svg>
-          <span class="dugme-metin">Baştan</span>
+          <span class="dugme-metin" data-dil="sabit.bastan">Baştan</span>
         </button>
-        <button id="ayarlarAc" class="dugme dugme-arac" type="button" aria-haspopup="dialog">
+        <button id="ayarlarAc" class="dugme dugme-arac" type="button" aria-haspopup="dialog" aria-describedby="kayitIsaretAd">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
-          <span class="dugme-metin">Ayarlar</span>
+          <span class="dugme-metin" data-dil="sabit.ayarlar">Ayarlar</span>
+          <svg id="kayitIsaret" class="kayit-isaret" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M12 4l9 16H3zM12 10v4M12 17v.5"/></svg>
         </button>
+        <span id="kayitIsaretAd" class="gorunmez"></span>
       </div>
     </div>
     <div class="gosterge">
       <div class="gosterge-ust">
-        <output id="yuzde" class="yuzde" aria-label="Kapatılan alan">%0</output>
+        <output id="yuzde" class="yuzde">%0</output>
         <div class="cubuk" aria-hidden="true">
           <div class="cubuk-dolgu" id="cubukDolgu"></div>
           <div class="cubuk-hedef" id="cubukHedef"></div>
+          <div class="cubuk-esik" id="cubukEsik2"></div>
+          <div class="cubuk-esik" id="cubukEsik3"></div>
         </div>
+        <span id="puan" class="puan">0 puan</span>
       </div>
       <div class="alt-satir">
-        <span id="hedef">Hedef %45</span>
-        <span class="kesim"><span id="kesimYazi">5 kesim</span><span id="kesimler" class="pipler" aria-hidden="true"></span></span>
+        <span id="hedef"><span class="hedef-ad" data-dil="sabit.hedefAd">Hedef </span><span class="hedef-kisa" aria-hidden="true">/ </span><span id="hedefDeger">%45</span></span>
+        <span class="kesim"><span><span id="kesimYazi" aria-hidden="true">5 kesim</span><span id="kesimAd" class="gorunmez">5 kesim hakkı</span></span><span id="kesimler" class="pipler" aria-hidden="true"></span></span>
       </div>
     </div>
   </header>
 
   <div class="sahne">
-    <div id="tahta" class="tahta" tabindex="0" role="application" aria-label="Oyun tahtası" aria-describedby="tahtaAciklama">
+    <div id="tahta" class="tahta" tabindex="0" role="application" aria-label="Oyun tahtası" data-dil-ozellik="aria-label:tahta.ad" aria-describedby="tahtaAciklama">
+      <canvas id="zemin" aria-hidden="true"></canvas>
       <canvas id="tuval"></canvas>
     </div>
     <div class="odak-cubuk" aria-hidden="true"></div>
-    <p id="tahtaAciklama" class="gorunmez">Ok tuşları nişanı taşır. D tuşu yönü çevirir. Boşluk tuşunu basılı tutunca duvar örülür.</p>
+    <p id="tahtaAciklama" class="gorunmez" data-dil="sabit.tahtaAciklama">Ok tuşları nişanı taşır. D tuşu yönü çevirir. Boşluk tuşunu basılı tutunca duvar örülür.</p>
   </div>
 
   <div class="alt">
     <p id="durumSatiri" class="durum-satiri" role="status" aria-live="polite"></p>
     <div class="kumanda">
-      <button id="yon" class="dugme dugme-yan" type="button">
+      <button id="yon" class="dugme dugme-yan dugme-yon" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path id="yonYatay" d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/><path id="yonDikey" d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4" hidden/></svg>
-        <span class="dugme-metin"><span class="yon-on">Yön: </span><span id="yonMetin">Yatay</span></span>
+        <span class="dugme-metin"><span class="yon-on" data-dil="sabit.yonOn">Yön: </span><span id="yonMetin">Yatay</span></span>
       </button>
       <button id="tut" class="dugme dugme-tut" type="button" aria-describedby="tutAlt">
         <span class="nabiz" aria-hidden="true"></span>
-        <span class="dugme-metin" id="tutMetin">Basılı tutun</span>
-        <span class="alt-yazi" id="tutAlt">ya da Boşluk tuşu</span>
+        <span class="tut-satir">
+          <svg id="tutBag" class="tut-bag" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+          <span class="dugme-metin" id="tutMetin" >Basılı tutun</span>
+        </span>
+        <span class="alt-yazi" id="tutAlt" >ya da Boşluk tuşu</span>
+        <span class="tut-kademe" id="tutKademe" aria-hidden="true"><span></span><span></span><span></span></span>
       </button>
-      <button id="bitir" class="dugme dugme-yan" type="button" aria-disabled="true">
+      <button id="bitir" class="dugme dugme-yan dugme-bitir" type="button" aria-disabled="true">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 5h11l-2.5 3.5L17 12H6"/></svg>
-        <span class="dugme-metin">Bitirin</span>
+        <span class="dugme-metin" data-dil="sabit.bitirin">Bitirin</span>
+        <span id="bitirPuan" class="bitir-puan">0 puan</span>
       </button>
     </div>
   </div>
@@ -78,21 +108,27 @@
 
 <dialog id="pafta" class="pencere" aria-labelledby="paftaBaslik">
   <div class="pencere-ust">
-    <h2 id="paftaBaslik">Bölümler</h2>
+    <h2 id="paftaBaslik" data-dil="sabit.bolumler">Bölümler</h2>
     <button id="paftaKapat" class="dugme dugme-sessiz" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      <span class="dugme-metin">Kapatın</span>
+      <span class="dugme-metin" data-dil="sabit.kapatin">Kapatın</span>
     </button>
   </div>
   <div class="pencere-govde">
     <section class="gunluk" aria-labelledby="gunlukBaslik">
       <div class="gunluk-yazi">
-        <h3 id="gunlukBaslik">Günün turu</h3>
+        <h3 id="gunlukBaslik" data-dil="sabit.gununTuru">Günün turu</h3>
         <p id="gunlukTarih"></p>
         <p id="gunlukRekor" class="soluk"></p>
+        <p id="gunlukEnIyi" class="soluk" hidden></p>
       </div>
-      <button id="gunlukOyna" class="dugme dugme-birincil" type="button"><span class="dugme-metin">Oynayın</span></button>
+      <button id="gunlukOyna" class="dugme dugme-birincil" type="button"><span class="dugme-metin" data-dil="pafta.gunlukOyna">Oynayın</span></button>
+      <div id="gunlukGecmisKutu" class="gunluk-gecmis" hidden>
+        <h4 id="gunlukGecmisBaslik"></h4>
+        <ul id="gunlukGecmis" aria-labelledby="gunlukGecmisBaslik"></ul>
+      </div>
     </section>
+    <p id="paftaOzet" class="pafta-ozet"></p>
     <p id="paftaNot" class="soluk" role="status"></p>
     <div id="katlar" class="katlar"></div>
   </div>
@@ -100,25 +136,36 @@
 
 <dialog id="ayarlar" class="pencere" aria-labelledby="ayarlarBaslik">
   <div class="pencere-ust">
-    <h2 id="ayarlarBaslik">Ayarlar</h2>
+    <h2 id="ayarlarBaslik" data-dil="sabit.ayarlar">Ayarlar</h2>
     <button id="ayarlarKapat" class="dugme dugme-sessiz" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      <span class="dugme-metin">Kapatın</span>
+      <span class="dugme-metin" data-dil="sabit.kapatin">Kapatın</span>
     </button>
   </div>
   <div class="pencere-govde">
+    <p id="kayitDurum" class="kayit-durum" hidden></p>
+    <div id="guncelleme" class="kayit-durum guncelleme" hidden>
+      <p data-dil="ayar.surumHazir">Yeni sürüm hazır. Kaydınız korunur.</p>
+      <button id="guncellemeUygula" class="dugme dugme-birincil" type="button"><span class="dugme-metin" data-dil="kabuk.guncelleme.yenile">Yenileyin</span></button>
+    </div>
+    <div id="dilYeri" class="dil-yeri"></div>
     <ul class="ayar-liste" id="ayarListe"></ul>
     <section class="kat" aria-labelledby="nasilBaslik">
-      <h3 id="nasilBaslik">Nasıl oynanır</h3>
+      <h3 id="nasilBaslik" data-dil="sabit.nasil">Nasıl oynanır</h3>
       <ol class="nasil" id="nasilListe"></ol>
     </section>
-    <section class="silme" aria-labelledby="silBaslik">
-      <h3 id="silBaslik" class="gorunmez">Kayıt</h3>
-      <p id="silMetin" class="soluk"></p>
-      <button id="silAc" class="dugme" type="button"><span class="dugme-metin">Kaydı silin</span></button>
-      <button id="silOnay" class="dugme" type="button" hidden><span class="dugme-metin">Evet, silin</span></button>
-      <button id="silVazgec" class="dugme dugme-birincil" type="button" hidden><span class="dugme-metin">Vazgeçin</span></button>
+    <section class="kat" aria-labelledby="kelimelerBaslik">
+      <h3 id="kelimelerBaslik" data-dil="sabit.kelimeler">Kelimeler</h3>
+      <dl class="kelimeler" id="kelimeListe"></dl>
     </section>
+    <section class="silme" aria-labelledby="silBaslik">
+      <h3 id="silBaslik" class="gorunmez" data-dil="sabit.kayit">Kayıt</h3>
+      <p id="silMetin" class="soluk"></p>
+      <button id="silAc" class="dugme" type="button"><span class="dugme-metin" data-dil="sabit.kaydiSilin">Kaydı silin</span></button>
+      <button id="silOnay" class="dugme" type="button" hidden><span class="dugme-metin" data-dil="sabit.evetSilin">Evet, silin</span></button>
+      <button id="silVazgec" class="dugme dugme-birincil" type="button" hidden><span class="dugme-metin" data-dil="sabit.vazgecin">Vazgeçin</span></button>
+    </section>
+    <a id="gizlilikBag" class="dugme dugme-sessiz baglanti" href="gizlilik.html"><span class="dugme-metin" data-dil="kabuk.gizlilik.baslik">Gizlilik</span></a>
   </div>
 </dialog>
 
@@ -126,16 +173,35 @@
   <div class="pencere-govde">
     <h2 id="sonucBaslik" class="sonuc-baslik"></h2>
     <div id="sonucTuglalar" class="tuglalar tuglalar-buyuk" role="img"></div>
+    <p id="sonucUsta" class="usta-isaret" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9zM8 12l3 3 5-6"/></svg><span id="sonucUstaMetin"></span></p>
     <p id="sonucOzet"></p>
+    <dl id="sonucDokum" class="sonuc-dokum">
+      <div><dt id="sonucAlanAd" data-dil="sonuc.alanAd">Alan puanı</dt><dd id="sonucAlan"></dd></div>
+      <div><dt id="sonucKesimAd"></dt><dd id="sonucKesim"></dd></div>
+    </dl>
     <dl class="sonuc-sayilar">
-      <div><dt id="sonucPuanAd">Puan</dt><dd id="sonucPuan"></dd></div>
-      <div><dt id="sonucRekorAd">Rekor</dt><dd id="sonucRekor"></dd></div>
+      <div><dt id="sonucPuanAd" data-dil="sonuc.puan">Puan</dt><dd id="sonucPuan"></dd></div>
+      <div><dt id="sonucRekorAd" data-dil="sonuc.rekor">Rekor</dt><dd id="sonucRekor"></dd></div>
     </dl>
     <p id="sonucNot" class="soluk"></p>
+    <p id="sonucDurum" class="soluk sonuc-durum" role="status"></p>
     <div class="sonuc-dugmeler">
       <button id="sonucBirincil" class="dugme dugme-birincil" type="button"><span class="dugme-metin"></span></button>
       <button id="sonucIkincil" class="dugme" type="button"><span class="dugme-metin"></span></button>
-      <button id="sonucAtla" class="dugme dugme-sessiz" type="button" hidden><span class="dugme-metin">Bu bölümü atlayın</span></button>
+      <button id="sonucAtla" class="dugme dugme-sessiz" type="button" hidden><span class="dugme-metin" data-dil="sonuc.atla">Bu bölümü atlayın</span></button>
+      <button id="sonucPaylas" class="dugme dugme-sessiz" type="button" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>
+        <span class="dugme-metin" data-dil="kabuk.paylas">Paylaşın</span>
+      </button>
+    </div>
+  </div>
+</dialog>
+<dialog id="cikis" class="pencere pencere-sonuc" aria-labelledby="cikisSoru">
+  <div class="pencere-govde">
+    <h2 id="cikisSoru" class="sonuc-baslik" data-dil="kabuk.cikis.soru">Oyundan çıkmak istiyor musunuz?</h2>
+    <div class="sonuc-dugmeler">
+      <button id="cikisHayir" class="dugme dugme-birincil" type="button"><span class="dugme-metin" data-dil="kabuk.cikis.hayir">Oyunda kalın</span></button>
+      <button id="cikisEvet" class="dugme" type="button"><span class="dugme-metin" data-dil="kabuk.cikis.evet">Çıkın</span></button>
     </div>
   </div>
 </dialog>

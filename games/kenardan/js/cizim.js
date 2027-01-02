@@ -278,6 +278,12 @@ export function sahneOlustur(tuval) {
   }
   const olaySira = (olay) => Number(olay.hamle.slice(1, -1)) - 1
 
+  /** Olmadı anı: tepsi iki yana kısa sarsılır. Az harekette çağrılmaz. */
+  function sars(simdi, gecikme = 0) {
+    sarsinti = { yon: 0, t0: simdi + gecikme, sure: sure('sarsinti') * 2, olmadi: true }
+    sayac.sarsinti = true
+  }
+
   function retGoster(yon, sira, simdi) {
     ret = { yon, sira, t0: simdi, sure: sure('ret') }
   }
@@ -303,6 +309,9 @@ export function sahneOlustur(tuval) {
     c.fill()
   }
 
+  // Tepsi her karede doğrudan çizilir. Ayrı tuvale çizip kopyalamak denendi (2 Ocak 2027 Cumartesi günü):
+  // JS çizim süresi düştü ama Chromium, 3 piksel oranında atlanan kareyi %0'dan %6-14'e çıkardı. Bu yüzden geri alındı.
+  // Ölçüm: test/kare.test.mjs.
   function tepsi() {
     const k = T.tahta.kenar
     const x = ox - k
@@ -500,17 +509,22 @@ export function sahneOlustur(tuval) {
     c.clearRect(0, 0, genislik, yukseklik)
     if (!w) return (sayac.hareket = false)
     let canli = false
+    let kx = 0
+    let ky = 0
     if (sarsinti) {
       const u = (simdi - sarsinti.t0) / sarsinti.sure
       if (u >= 1) sarsinti = null
       else {
         canli = true
         if (u > 0) {
-          const s = Math.sin(u * Math.PI) * T.sarsinti.genlik
-          c.translate(DX[sarsinti.yon] * s, DY[sarsinti.yon] * s)
+          // Kayma sarsıntısı tek yöne gider gelir. Olmadı sarsıntısı iki yana sallanır ve söner.
+          const s = sarsinti.olmadi ? Math.sin(u * TAM_TUR * 2) * (1 - u) * T.sarsinti.olmadiGenlik : Math.sin(u * Math.PI) * T.sarsinti.genlik
+          kx = DX[sarsinti.yon] * s
+          ky = DY[sarsinti.yon] * s
         }
       }
     }
+    c.setTransform(dpr, 0, 0, dpr, kx * dpr, ky * dpr)
     tepsi()
 
     const on = g.onizleme
@@ -631,6 +645,7 @@ export function sahneOlustur(tuval) {
     tahtaKur,
     hamle,
     retGoster,
+    sars,
     bitir,
     ciz,
     hucreBul,

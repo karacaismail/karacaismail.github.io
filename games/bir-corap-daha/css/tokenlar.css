@@ -37,6 +37,7 @@
   --metin-koyu: #0e151a;
   --metin-devredisi: #8896a0;
   --metin-uyari: #f0b54a;
+  --metin-kazanc: #7fd6e0; /* puan artışı */
 
   --odak-acik: #ffd670;
   --odak-koyu: #0e151a;
@@ -69,6 +70,8 @@
   --x-olcer-iz: #24313a;
   --x-olcer-dolu: #8fb9c2;
   --x-olcer-hayalet: rgba(238, 243, 245, 0.75);
+  --x-sikisma: rgba(213, 221, 225, 0.55); /* bavulun içindeki taşma çizgisi */
+  --x-vurgu: #ffd670; /* eşik geçilince kısa vurgu */
 
   /* Canvas ölçüleri */
   --x-cizgi-kil: 1;
@@ -85,6 +88,8 @@
   --x-saydam-ikinci: 0.75; /* önizlemedeki ikinci eşya */
   --x-saydam-arka: 0.8; /* patlamada taşırmayan eşyalar */
   --x-saydam-etkin: 0.9;
+  --x-saydam-vurgu: 0.6; /* eşik vurgusunun en koyu anı */
+  --x-saydam-aralik: 0.45; /* ölçerde en çok artışa kadar uzanan soluk kutu */
 
   /* Canvas kesik çizgi desenleri, CSS px */
   --x-kesik-yumusak: 6 4.2; /* yumuşak eşya kenarı */
@@ -92,6 +97,7 @@
   --x-kesik-dis: 2.25 4.5; /* fermuar dişleri */
   --x-kesik-hayalet: 3 3; /* sıradaki eşyanın ölçerdeki payı */
   --x-kesik-kilavuz: 4 5; /* nişan kılavuzu */
+  --x-kesik-sikisma: 2 6; /* bavulun içindeki taşma çizgisi */
 
   /* Canvas işaret ölçüleri, CSS px */
   --x-tarama-adim: 6;
@@ -106,6 +112,7 @@
   --x-esneme-oran: 0.22; /* çarpan eşyanın en çok ezilip yayılma oranı */
   --x-kabuk-aci-bas: 0.1; /* patlak kabuğun ilk açısı, radyan */
   --x-kabuk-aci-son: 0.42; /* patlak kabuğun son açısı, radyan */
+  --x-vurgu-kalinlik: 5; /* eşik vurgusunda ölçerin altındaki çizgi, CSS px */
 
   /* Fermuar kolu dokunma alanı. Ölü bölgede dokunuş eşya bırakmaz. */
   --x-kol-yaricap: 26px;
@@ -122,7 +129,12 @@
   --yan-sutun: 13rem;
   --panel-en-cok: 24rem;
   --panel-genis: 36rem; /* yatay telefonda sonuç paneli */
+  --artis-kayma: 0.375rem; /* puan artışı belirirken bu kadar yükselir */
   --alt-en-cok: 34rem;
+  --ipucu-metin-en-az: 11rem; /* ipucu metni bundan dar kalırsa Kapat düğmesi alt satıra iner */
+  --katman-ipucu: 1;
+  --katman-sonuc: 2;
+  --katman-menu: 3;
   --bolge-en-az: min(17rem, 72dvh); /* büyük metinde oyun alanı ekranı aşmaz */
 
   --kose-kucuk: 0.5rem;
@@ -141,5 +153,59 @@
   --sure-sarsinti: 176ms; /* zorlanan duvarın bir titreme dönemi */
   --sure-sade-sacilma: 333ms; /* hareket azaltmada saçılmanın gösterilen anı */
   --sure-cift-koruma: 400ms; /* bu süre içindeki ikinci bırakma sayılmaz */
+  --sure-vurgu: 520ms; /* eşik geçilince ölçer ve kabuk kısa süre parlar */
+  --sure-puan-artis: 1100ms; /* puan artışı bu kadar görünür */
   --gecikme-sifir: 0ms;
+
+  /* Ses süreleri. js/ses.js yalnız bunları okur. */
+  --sure-ses-giris: 10ms; /* her sesin yükselme süresi */
+  --sure-ses-kuyruk: 20ms; /* ses bitince kaynağın kapanma payı */
+  --sure-ses-birak: 60ms;
+  --sure-ses-carpma: 90ms;
+  --sure-ses-carpma-arasi: 70ms; /* iki çarpma sesi arasındaki en kısa süre */
+  --sure-ses-oturdu: 130ms;
+  --sure-ses-puan: 70ms;
+  --sure-ses-esik: 110ms;
+  --sure-ses-dis: 30ms;
+  --sure-ses-nota: 120ms;
+  --sure-ses-nota-uzun: 200ms;
+  --sure-ses-nota-arasi: 100ms;
+  --sure-ses-catlak: 70ms;
+  --sure-ses-patlama: 420ms;
+
+  /* Titreşim desenleri, milisaniye: titreşim, ara, titreşim. js/ana.js okur, js/titresim.js çalar. */
+  --titresim-carpma: 6;
+  --titresim-carpma-siddet: 10; /* çarpma şiddetine göre eklenen süre */
+  --titresim-esik: 18 40 18;
+  --titresim-tasti: 30;
+  --titresim-kapandi: 14;
+  --titresim-catladi: 10 30 10;
+  --titresim-patladi: 40 30 60;
+}
+
+:root {
+  --ds-yazi-ailesi: var(--yazi-ailesi);
+  --ds-yazi: var(--yazi-govde);
+  --ds-agirlik: var(--agirlik-normal);
+  --ds-agirlik-secili: var(--agirlik-kalin);
+  --ds-metin: var(--metin-birincil);
+  --ds-metin-soluk: var(--metin-ikincil);
+  --ds-yuzey: var(--yuzey-dugme);
+  --ds-yuzey-ustu: var(--yuzey-dugme-uzeri);
+  --ds-yuzey-basili: var(--yuzey-dugme-basili);
+  --ds-golge: var(--golge-panel);
+  --ds-kose: var(--kose-orta);
+  --ds-bosluk: var(--bosluk-3);
+  --ds-bosluk-kucuk: var(--bosluk-2);
+  --ds-hedef: var(--dugme-min-boy);
+  --ds-simge: 1.25rem;
+  --ds-cizgi: 2;
+  --ds-panel-en: 100%;
+  --ds-panel-boy: min(14rem, 45dvh);
+  --ds-katman: 4;
+  --ds-sure: var(--sure-hizli);
+  --ds-sure-azaltilmis: var(--sure-azaltilmis);
+  --ds-egri: var(--egri-varsayilan);
+  --ds-odak-kalinlik: var(--odak-kalinlik);
+  --ds-odak-aralik: var(--odak-ofset);
 }

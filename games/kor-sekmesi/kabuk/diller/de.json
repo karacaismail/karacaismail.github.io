@@ -1,0 +1,21 @@
+{
+  "kabuk.dil.etiket": "Sprache",
+  "kabuk.dil.sec": "Sprache wählen",
+  "kabuk.cikis.soru": "Möchten Sie das Spiel verlassen?",
+  "kabuk.cikis.evet": "Verlassen",
+  "kabuk.cikis.hayir": "Bleiben",
+  "kabuk.guncelleme.hazir": "Eine neue Version ist bereit.",
+  "kabuk.guncelleme.yenile": "Aktualisieren",
+  "kabuk.cevrimdisi": "Sie sind offline. Das Spiel läuft trotzdem.",
+  "kabuk.paylas": "Teilen",
+  "kabuk.kopyalandi": "In die Zwischenablage kopiert.",
+  "kabuk.duraklatildi": "Das Spiel ist pausiert.",
+  "kabuk.geri": "Zurück zum Spiel",
+  "kabuk.gizlilik.baslik": "Datenschutz",
+  "kabuk.gizlilik.ozet": "Dieses Spiel erhebt keine Daten von Ihnen.",
+  "kabuk.gizlilik.kayit": "Ihr Spielstand bleibt nur auf diesem Gerät.",
+  "kabuk.gizlilik.ag": "Das Spiel sendet keine Daten über das Internet.",
+  "kabuk.gizlilik.reklam": "Das Spiel enthält keine Werbung, kein Tracking und keine Analyse.",
+  "kabuk.gizlilik.silme": "Um den Spielstand zu löschen, entfernen Sie die App oder löschen Sie die Websitedaten.",
+  "kabuk.gizlilik.iletisim": "Fragen? Schreiben Sie uns: {adres}"
+}

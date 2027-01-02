@@ -58,7 +58,10 @@ function yaziOlc() {
 }
 let kareSay = 0
 
-export const tuvalBilgi = () => ({ yaziPx, olcek, dpr, parcacik: parcalar.length + halkalar.length, sarsinti, yazi: yazilar.length })
+// Son karede çizilen işaretler. Test kancası okur: iniş işareti, açı cetveli, hedef ve tav çizildi mi.
+const cizilen = { planInis: null, planSon: false, planTam: false, cetvel: false, hedef: 0, tav: 0 }
+
+export const tuvalBilgi = () => ({ yaziPx, olcek, dpr, parcacik: parcalar.length + halkalar.length, sarsinti, yazi: yazilar.length, cizilen: { ...cizilen } })
 
 /** Tuğlanın sol üst köşesi (dünya birimi). */
 export function hucre(d, i) {
@@ -114,12 +117,19 @@ export function efektOlay(d, e, az, ogren = false) {
       if (e.sira) yaziEkle(p.x, p.y, M.tuval.puan(S.PUAN_OZ * e.sira), 'korSari')
       break
     }
+    case 'tav': {
+      // Soğuk top özü ısıttı: sarı halka ve kıvılcım. Öğrenen oyuncuya özün üstünde de yazılır.
+      const p = orta(d, e.i)
+      parlamalar.set(e.i, T.sure.parlama)
+      halka(p.x, p.y, HK.tav, 'korSari')
+      if (!az) sacil(p.x, p.y, P.tav, 'korSari')
+      if (ogren && !yazilar.some((y) => y.metin === M.tuval.tav)) yaziEkle(p.x, p.y, M.tuval.tav, 'korSari')
+      break
+    }
     case 'red': {
       const p = orta(d, e.i)
       parlamalar.set(e.i, T.sure.parlama)
       halka(p.x, p.y, HK.red, 'ozKenar')
-      // Öğrenen oyuncuya neden kırılmadığı özün üstünde de yazılır.
-      if (ogren && !yazilar.some((y) => y.metin === M.tuval.red)) yaziEkle(p.x, p.y, M.tuval.red, 'kul')
       break
     }
     case 'catlak': {
@@ -149,13 +159,26 @@ export function efektOlay(d, e, az, ogren = false) {
     case 'kor':
       korIz.length = 0
       break
-    case 'sondu':
+    case 'sondu': {
+      // Sönme nedeni üç ayrı biçim alır ve söndüğü yerde yazıyla da söylenir. Az harekette yalnız yazı kalır.
+      const ilk = sonKor[0] ?? { x: e.x, y: e.y }
       for (const p of sonKor) {
-        if (!az) sacil(p.x, p.y, P.duman, 'duman')
-        halka(p.x, p.y, HK.red, 'duman')
+        if (e.neden === 'kabuk') {
+          if (!az) sacil(p.x, p.y, P.kabuk, 'kul')
+          halka(p.x, p.y, HK.sonduKabuk, 'kul')
+        } else if (e.neden === 'tavan') {
+          if (!az) sacil(p.x, p.y, P.duman, 'duman')
+          halka(p.x, p.y, HK.sonduTavan, 'korBeyaz')
+        } else {
+          if (!az) sacil(p.x, p.y, P.duman, 'korTuruncu')
+          halka(p.x, p.y, HK.sonduYansima, 'korTuruncu')
+          halka(p.x, p.y, HK.sonduYansimaIc, 'korSari')
+        }
       }
+      if (M.tuval.neden[e.neden]) yaziEkle(ilk.x, ilk.y, M.tuval.neden[e.neden], 'kul')
       sonKor = []
       break
+    }
     case 'kacti':
       if (!az) sacil(e.x, H, P.kacti, 'korKoyu')
       halka(e.x, H, HK.oz, 'korKoyu')
@@ -319,6 +342,17 @@ function aynaSeritleri(x, y) {
     c.closePath()
   }
 }
+// Tav işareti: özün iki yanında yukarı bakan çift çentik (ısı dalgası). Renge bağlı kalmadan ayırt edilir.
+function tavCentikleri(x, y) {
+  c.beginPath()
+  for (const bx of [3, 32]) {
+    for (const by of [8, 14]) {
+      c.moveTo(x + bx, y + by)
+      c.lineTo(x + bx + 2.5, y + by - 4)
+      c.lineTo(x + bx + 5, y + by)
+    }
+  }
+}
 // Güç simgeleri. Merkez (mx, my). İkiz: iki nokta. Geniş: çift uçlu ok. Ağır: dolu yamuk. Artı bir: artı.
 function gucSimgesi(g, mx, my) {
   c.beginPath()
@@ -390,11 +424,12 @@ function tuglaCiz(d, i, onizlenen, az) {
     }
   } else if (tur === OZ || tur === CATLAK) {
     const g = d.guc[i]
+    const tavli = tur === OZ && d.tav[i] > 0
     c.fillStyle = R.oz
     kutu(x, y, S.TUGLA_G, S.TUGLA_Y, TG.kose)
     c.fill()
-    c.strokeStyle = g ? R.gucKoyu : R.ozKenar
-    c.lineWidth = TG.kenar
+    c.strokeStyle = tavli ? R.korTuruncu : g ? R.gucKoyu : R.ozKenar
+    c.lineWidth = tavli ? T.tav.kalinlik : TG.kenar
     kutu(x + TG.kenar / 2, y + TG.kenar / 2, S.TUGLA_G - TG.kenar, S.TUGLA_Y - TG.kenar, TG.kose)
     c.stroke()
     const nabiz = az ? 1 : 1 - T.alfa.ozNabiz * (0.5 + 0.5 * Math.sin(zaman * T.tempo.oz + i))
@@ -416,6 +451,17 @@ function tuglaCiz(d, i, onizlenen, az) {
         catlakYolu(x, y)
         c.stroke()
       }
+    }
+    if (tavli) {
+      // Isınan öz: sarı hale, turuncu çerçeve ve iki yanda çift çentik.
+      cizilen.tav++
+      isima(mx, my, T.tav.hale, 'korSari', T.alfa.tavHale * nabiz)
+      c.strokeStyle = R.korSari
+      c.lineWidth = T.tav.kalinlik
+      c.lineCap = 'round'
+      c.lineJoin = 'round'
+      tavCentikleri(x, y)
+      c.stroke()
     }
     if (parla > 0) {
       // Öz topu geri itti: kısa bir kalkan parlaması.
@@ -607,21 +653,117 @@ function nisanCiz(d, on, az) {
   }
 }
 
-/** Duran topun fırlatış yolu: ilk değişe kadar ince noktalı çizgi. Kor yolundan ince ve soluktur. */
+/**
+ * Duran topun fırlatış planı. İnce noktalı çizgi: kor yolundan ince ve soluktur.
+ * İlk duvarlarda yolun tamamı, sonra yalnız ilk değişe kadarki parça çizilir. İniş işareti hep çizilir.
+ * Son hazırlık fırlatışında iniş işareti biçim değiştirir: dolu göz ve üç çentik. Kor oradan atılır.
+ */
 function firlatYolCiz(yol, az) {
+  const noktalar = yol.tamYol ? yol.yol : yol
   c.strokeStyle = saydam('yazi', T.alfa.firlatYol)
   c.lineWidth = T.yol.kalinlik
   c.lineCap = 'round'
+  c.lineJoin = 'round'
   c.setLineDash(T.yol.desen)
   c.lineDashOffset = az ? 0 : -zaman * T.nisan.akis
   c.beginPath()
-  c.moveTo(yol[0].x, yol[0].y)
-  c.lineTo(yol[1].x, yol[1].y)
+  c.moveTo(noktalar[0].x, noktalar[0].y)
+  for (let n = 1; n < noktalar.length; n++) c.lineTo(noktalar[n].x, noktalar[n].y)
   c.stroke()
   c.setLineDash([])
   c.fillStyle = saydam('yazi', T.alfa.firlatYol)
   daire(yol[1].x, yol[1].y, T.yol.uc)
   c.fill()
+  cizilen.planTam = yol.tamYol
+  if (yol.inis == null) return
+  const x = yol.inis
+  const y = S.CUBUK_Y - S.TOP_R
+  const PL = T.plan
+  cizilen.planInis = x
+  cizilen.planSon = yol.son
+  if (yol.son) {
+    isima(x, y, PL.sonHale, 'korSari', T.alfa.planHale)
+    c.strokeStyle = saydam('korSari', T.alfa.planSon)
+    c.lineWidth = PL.sonKalinlik
+    for (const a of [-PL.sonAci, 0, PL.sonAci]) {
+      const sx = Math.sin(a * RAD)
+      const cy = -Math.cos(a * RAD)
+      c.beginPath()
+      c.moveTo(x + sx * PL.sonIc, y + cy * PL.sonIc)
+      c.lineTo(x + sx * PL.sonDis, y + cy * PL.sonDis)
+      c.stroke()
+    }
+    c.fillStyle = saydam('korSari', T.alfa.planSon)
+    daire(x, y, PL.sonYaricap)
+    c.fill()
+  } else {
+    c.strokeStyle = saydam('yazi', T.alfa.plan)
+    c.lineWidth = PL.kalinlik
+    c.beginPath()
+    c.moveTo(x, y - PL.yaricap - PL.cizgiBoy)
+    c.lineTo(x, y - PL.yaricap)
+    c.stroke()
+    daire(x, y, PL.yaricap)
+    c.stroke()
+  }
+}
+
+/** Açı cetveli: nişanda sahnenin üstünde. Her çentiğin sabit yeri vardır, seçili çentik uzun ve üçgenlidir. */
+function cetvelCiz(d) {
+  const CT = T.cetvel
+  const adet = (2 * S.NISAN_ACI) / S.NISAN_CENTIK + 1
+  const aralik = W / adet
+  c.fillStyle = saydam('firinUst', T.alfa.cetvelZemin)
+  c.fillRect(0, 0, W, S.UST)
+  c.lineCap = 'round'
+  for (let k = 0; k < adet; k++) {
+    const a = k * S.NISAN_CENTIK - S.NISAN_ACI
+    const x = (k + 0.5) * aralik
+    const secili = a === d.nisanAci
+    const boy = secili ? CT.boySecili : a % T.nisan.buyukAdim === 0 ? CT.boyBuyuk : CT.boy
+    c.strokeStyle = secili ? R.korBeyaz : saydam('yazi', T.alfa.cetvel)
+    c.lineWidth = secili ? CT.kalinSecili : CT.kalin
+    c.beginPath()
+    c.moveTo(x, CT.orta - boy / 2)
+    c.lineTo(x, CT.orta + boy / 2)
+    c.stroke()
+    if (secili) {
+      c.fillStyle = R.korSari
+      c.beginPath()
+      c.moveTo(x, CT.orta + boy / 2 + CT.ucgenPay)
+      c.lineTo(x - CT.ucgen, CT.orta + boy / 2 + CT.ucgenPay + CT.ucgen)
+      c.lineTo(x + CT.ucgen, CT.orta + boy / 2 + CT.ucgenPay + CT.ucgen)
+      c.closePath()
+      c.fill()
+    }
+  }
+  cizilen.cetvel = true
+}
+
+/** Duvar hedefi: sağ üstte top gözleri. Hedef kadar halka vardır, biten her top bir gözü doldurur. Yazısı yaziCiz içindedir. */
+function hedefCiz(d) {
+  const HD = T.hedef
+  const giden = d.duvarTop
+  c.lineWidth = HD.kalinlik
+  for (let n = 0; n < d.hedef; n++) {
+    const x = W - HD.kenar - HD.goz - (d.hedef - 1 - n) * HD.gozAra
+    daire(x, HD.orta, HD.goz)
+    if (n < giden) {
+      c.fillStyle = saydam('korSari', T.alfa.hedef)
+      c.fill()
+    } else {
+      c.strokeStyle = saydam('yazi', T.alfa.hedef)
+      c.stroke()
+    }
+  }
+  // Hedefi aşan toplar küçük sönük noktalardır.
+  const fazla = Math.min(HD.fazla, Math.max(0, giden - d.hedef))
+  c.fillStyle = saydam('yazi', T.alfa.hedefSonuk)
+  for (let n = 0; n < fazla; n++) {
+    daire(W - HD.kenar - HD.goz - (d.hedef + n) * HD.gozAra, HD.orta, HD.fazlaGoz)
+    c.fill()
+  }
+  cizilen.hedef = d.hedef
 }
 
 /** İniş işareti: topun ineceği yerde halka ve üstünde kısa kesik çizgi. */
@@ -661,19 +803,36 @@ function efektCiz() {
   }
 }
 
-function yaziCiz() {
+function yaziCiz(hedefMetni) {
   c.setTransform(dpr, 0, 0, dpr, 0, 0)
-  c.textAlign = 'center'
   c.textBaseline = 'middle'
   c.lineJoin = 'round'
   const gen = tuval.width / dpr
+  // Üst şeritte duvar hedefi yazılıysa uçan yazılar onun altında kalır: iki yazı üst üste binmez.
+  let seritAlt = 0
+  if (hedefMetni) {
+    // Duvar hedefi: sol üstte, tuğlaların üstündeki boş şeritte.
+    c.font = yaziTipi(yaziPx)
+    c.textAlign = 'left'
+    c.globalAlpha = T.alfa.hedef
+    c.strokeStyle = R.yaziKontur
+    c.lineWidth = T.yazi.kontur
+    const hy = Math.max(T.hedef.orta * olcek, yaziPx / 2 + 1)
+    c.strokeText(hedefMetni, T.hedef.kenar * olcek, hy)
+    c.fillStyle = R.yazi
+    c.fillText(hedefMetni, T.hedef.kenar * olcek, hy)
+    c.globalAlpha = 1
+    seritAlt = hy + yaziPx / 2
+  }
+  c.textAlign = 'center'
   for (const y of yazilar) {
     const t = y.omur / T.yazi.sure
     const px = yaziPx * (y.buyuk ? T.yazi.buyukKat : 1)
     c.font = yaziTipi(px)
     const yarim = c.measureText(y.metin).width / 2 + T.yazi.kenarPayi
     const x = sinirla(y.x * olcek, yarim, gen - yarim)
-    const yy = y.y * olcek - (azMod ? 0 : egri(t) * T.yazi.yukselme)
+    // Tavanda sönen korun yazısı sahnenin üstünden taşmaz.
+    const yy = Math.max(seritAlt + px / 2 + T.yazi.kenarPayi, y.y * olcek - (azMod ? 0 : egri(t) * T.yazi.yukselme))
     c.globalAlpha = t < T.yazi.solmaBas ? 1 : sinirla(1 - (t - T.yazi.solmaBas) / (1 - T.yazi.solmaBas), 0, 1)
     c.strokeStyle = R.yaziKontur
     c.lineWidth = T.yazi.kontur
@@ -691,6 +850,12 @@ function yaziCiz() {
 export function ciz(g) {
   const { d, onizleme, az } = g
   if (++kareSay % T.tuval.yaziYenile === 0) yaziOlc()
+  cizilen.planInis = null
+  cizilen.planSon = false
+  cizilen.planTam = false
+  cizilen.cetvel = false
+  cizilen.hedef = 0
+  cizilen.tav = 0
   const k = dpr * olcek
   c.setTransform(k, 0, 0, k, 0, 0)
   // Sarsıntı kenarda eski kareyi bırakmasın diye önce bütün alan boyanır.
@@ -714,6 +879,7 @@ export function ciz(g) {
     korIzCiz()
     for (const b of d.kor) if (b.canli) korCiz(b.x, b.y, b.rh, az)
   } else if (nisan) {
+    cetvelCiz(d)
     nisanCiz(d, onizleme, az)
     korCiz(d.top.x, d.top.y, S.KOR_HAR_R * (d.top.gucler & (1 << GUC.GENIS) ? S.GENIS_KOR_KAT : 1), az)
   } else if (d.faz !== 'bitti') {
@@ -721,5 +887,8 @@ export function ciz(g) {
     if (g.inis) inisCiz(g.inis.x, az)
     topCiz(d, az)
   }
-  yaziCiz()
+  // Hedef nişanda gizlenir: üst şerit o sırada açı cetvelidir.
+  const hedefGoster = !nisan && d.faz !== 'bitti'
+  if (hedefGoster) hedefCiz(d)
+  yaziCiz(hedefGoster ? M.tuval.hedef(d.hedef) : '')
 }

@@ -1,0 +1,21 @@
+{
+  "kabuk.dil.etiket": "Bahasa",
+  "kabuk.dil.sec": "Pilih bahasa",
+  "kabuk.cikis.soru": "Ingin keluar dari permainan?",
+  "kabuk.cikis.evet": "Keluar",
+  "kabuk.cikis.hayir": "Tetap di sini",
+  "kabuk.guncelleme.hazir": "Versi baru sudah siap.",
+  "kabuk.guncelleme.yenile": "Muat ulang",
+  "kabuk.cevrimdisi": "Anda sedang offline. Permainan tetap berjalan.",
+  "kabuk.paylas": "Bagikan",
+  "kabuk.kopyalandi": "Disalin ke papan klip.",
+  "kabuk.duraklatildi": "Permainan dijeda.",
+  "kabuk.geri": "Kembali ke permainan",
+  "kabuk.gizlilik.baslik": "Privasi",
+  "kabuk.gizlilik.ozet": "Permainan ini tidak mengumpulkan data Anda.",
+  "kabuk.gizlilik.kayit": "Progres Anda hanya tersimpan di perangkat ini.",
+  "kabuk.gizlilik.ag": "Permainan tidak mengirim data lewat internet.",
+  "kabuk.gizlilik.reklam": "Permainan ini tanpa iklan, pelacakan, dan analitik.",
+  "kabuk.gizlilik.silme": "Untuk menghapus progres, hapus aplikasi atau data situs.",
+  "kabuk.gizlilik.iletisim": "Ada pertanyaan? Tulis kepada kami: {adres}"
+}

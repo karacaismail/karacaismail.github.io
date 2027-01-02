@@ -2,6 +2,9 @@
 // Bütün frekans, süre ve yükseklik değerleri js/tokenlar.js içindeki T.ses grubundadır.
 import { T } from './tokenlar.js'
 
+import { platformKur } from '../kabuk/platform.mjs'
+export const platform = platformKur()
+
 const A = T.ses
 let baglam = null
 let cikis = null
@@ -96,7 +99,12 @@ export const ses = {
 
 /** desen: T.titresim içindeki bir desen. Desteklemeyen cihazda sessizce geçer. */
 export function titret(desen, izin) {
-  if (!izin || typeof navigator.vibrate !== 'function') return
+  if (!izin) return
+  if (platform.yerel) {
+    const t = T.titresim
+    return platform.titret(desen === t.duvar ? 'basari' : desen === t.kacti ? 'uyari' : desen === t.kor ? 'agir' : 'hafif')
+  }
+  if (typeof navigator.vibrate !== 'function') return
   try {
     navigator.vibrate(desen)
   } catch {

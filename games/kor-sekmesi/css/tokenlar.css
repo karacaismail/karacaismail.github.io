@@ -4,7 +4,9 @@
      640px  yatay yerleşim bu genişlikten sonra açılır. Piksel seçildi: yerleşim yazı boyuna değil ekran biçimine bağlıdır.
      12rem  yatayda ad sütunu bundan darsa kural cümlesi gizlenir. Cümle menüde de yazar.
      4rem   dikeyde sahnenin üstünde bu kadar boşluk varsa oyunun adı görünür.
-     8rem   boşluk bu kadarsa ad büyür ve kural cümlesi de görünür. */
+     8rem   boşluk bu kadarsa ad büyür ve kural cümlesi de görünür.
+     14rem  sayfa bundan darsa sıkışık düzen açılır. Ölçü yazı boyuna bağlıdır: 320 pikselde yüzde 150 ve üstü,
+            390 pikselde yüzde 200 yazı bu düzene girer. Süs boşluğu ve gözler kalkar, yazı küçülmez. */
 @font-face {
   font-family: 'Outfit';
   src: url('../fonts/outfit.ttf') format('truetype');
@@ -143,6 +145,11 @@
   --anahtar-top: 1.125rem;
   --anahtar-kayma: 1.25rem;
   --simge: 1.5rem;
+  --simge-dar: 24px; /* sıkışık düzende simge yazıyla büyümez, düğme 44 pikselde kalır */
+  --isaret: 0.625rem; /* sonuç kartındaki kor işareti */
+  --isaret-donus: 45deg;
+  --isaret-bos: inset 0 0 0 2px var(--krem-soluk); /* boş işaret: içi boş kare. Dolu işaretten renkle değil biçimle ayrılır */
+  --pencere-gen-yatay: 44rem; /* yatay ekranda sonuç kartı iki sütundur */
   /* Üst bilgi 14rem'den genişse sayaçlar tek satırdır, darsa alt alta dizilir. Puan büyüyünce satır atlamaz. */
   --sayac-gecis: calc((14rem - 100%) * 999);
 
@@ -164,9 +171,34 @@
   --sure-hizli: 120ms;
   --sure-orta: 240ms;
   --sure-bant: 1600ms;
+  --sure-karne: 2600ms; /* atış karnesinin göründüğü süre */
   --sure-tekrar: 170ms; /* basılı yön düğmesinde açı adımının tekrarı */
   --sure-sonuc: 650ms; /* son efekt görünsün diye sonuç penceresinden önceki pay */
   --sure-devam: 500ms; /* duraklamadan uçan topa dönerken hazırlık payı */
   --sure-nisan-koruma: 300ms; /* yakalama anındaki basış koru atmaz */
   --bant-kayma: 0.5rem;
+  --ds-yazi-ailesi: var(--yazi-ailesi);
+  --ds-yazi: var(--yazi-govde);
+  --ds-agirlik: var(--agirlik-govde);
+  --ds-agirlik-secili: var(--agirlik-kalin);
+  --ds-metin: var(--metin);
+  --ds-metin-soluk: var(--metin-ikincil);
+  --ds-yuzey: var(--dugme);
+  --ds-yuzey-ustu: var(--dugme-uzeri);
+  --ds-yuzey-basili: var(--dugme-basili);
+  --ds-golge: var(--golge);
+  --ds-kose: var(--kose);
+  --ds-bosluk: var(--b-3);
+  --ds-bosluk-kucuk: var(--b-1);
+  --ds-hedef: var(--hedef);
+  --ds-simge: var(--simge);
+  --ds-cizgi: var(--cizgi);
+  --ds-panel-en: 100%;
+  --ds-panel-boy: min(45dvh, 18rem);
+  --ds-katman: 5;
+  --ds-sure: var(--sure-hizli);
+  --ds-sure-azaltilmis: 1ms;
+  --ds-egri: var(--egri);
+  --ds-odak-kalinlik: var(--odak-kalinlik);
+  --ds-odak-aralik: var(--odak-alt);
 }

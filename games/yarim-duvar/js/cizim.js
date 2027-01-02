@@ -5,10 +5,12 @@ import {
   toplar as topListesi, kesimGorunumu,
 } from '../kural/kural.mjs'
 import { T, R, saydam, sure, egri, uzunluk, yaziTipi } from './tokenlar.js'
+import { surukleAdimi, buyutecYeri } from './hesap.js'
 
 const C = T.cizim
 const A = T.alfa
 const E = T.efekt
+const B = T.buyutec
 const DG = G + 1
 const TAM_TUR = Math.PI * 2
 
@@ -23,9 +25,16 @@ let oy = 0
 let cevrik = false // yatay ekranda tahta yan yatar: ekranın x ekseni kuralın y eksenidir
 let yaziPx = 0
 
+// Duran katman ayrı bir tuvaldir ve oynayan tuvalin altında durur. Yalnız tahta değişince çizilir:
+// tutarken her karede bütün tahtayı yeniden kopyalamak gerekmez.
 let statik = null
 let statikC = null
 let statikAnahtar = ''
+let statikKayma = ''
+// Taban: kâğıt, gölgesi ve ızgara noktaları. Tahta ne olursa olsun aynıdır, yalnız boyut değişince çizilir.
+// Gölge bulanıklığı pahalıdır: her kesim sonunda yeniden hesaplanmaz.
+let taban = null
+let tabanAnahtar = ''
 
 let parcaciklar = []
 let yazilar = []
@@ -37,15 +46,18 @@ let sonCizim = 0
 let sonSarsinti = 0
 let sonIpucu = '' // son karede çizilen hayalet gösterim: 'hareketli', 'duran' ya da boş
 let sonYol = false // son karede yol izi çizildi mi
+let sonHalka = 0 // son karede bir topun çevresine çizilen en çok halka: tehlike kademesi
+let sonBag = 0 // son karede çizilen bağ işareti sayısı
 
 // --- Koordinat ------------------------------------------------------------------
 const ex = (x, y) => ox + (cevrik ? y : x) * h
 const ey = (x, y) => oy + (cevrik ? x : y) * h
 
-export function kur(el) {
+/** el: oynayan katmanın tuvali. zemin: duran katmanın tuvali, sayfada el öğesinin altında durur. */
+export function kur(el, zemin) {
   tuval = el
   c = tuval.getContext('2d')
-  statik = document.createElement('canvas')
+  statik = zemin
   statikC = statik.getContext('2d')
   boyutla()
 }
@@ -98,11 +110,38 @@ export function noktadanKose(sx, sy) {
   return { x: Math.min(G, Math.max(0, x)), y: Math.min(Y, Math.max(0, y)) }
 }
 
+/** Bir karelik sürükleme için gereken parmak yolu (CSS px). Kare küçükse yol uzar: dar ekranda ince ayar kolaylaşır. */
+export const surukleAdim = () => surukleAdimi(h)
+
 /** Ekrandaki kaymayı (CSS px) kural eksenlerine çevirir. */
 export function kaymadanHucre(dx, dy) {
-  const u = Math.round(dx / h)
-  const v = Math.round(dy / h)
+  const adim = surukleAdim()
+  const u = Math.round(dx / adim)
+  const v = Math.round(dy / adim)
   return cevrik ? { x: v, y: u } : { x: u, y: v }
+}
+
+/** Büyüteç yalnız kare küçükken açılır. Karar cihaza değil karenin boyuna bakar. */
+export const buyutecGerekli = () => h < T.oyun.buyutecKare
+
+/** Sayfa noktasını tuval içi noktaya çevirir. */
+export function tuvalNoktasi(sx, sy) {
+  const k = tuval.getBoundingClientRect()
+  return { px: sx - k.left, py: sy - k.top }
+}
+
+/** Büyütecin tuval içindeki kutusu ve büyütme oranı. isaretci: tuval içi nokta. */
+function buyutecOlc(isaretci) {
+  const kutu = buyutecYeri({ en, boy, px: isaretci.px, py: isaretci.py })
+  const zum = Math.max(B.kare / h, B.zumEnAz)
+  return { ...kutu, zum, kare: h * zum }
+}
+
+/** Büyütecin sayfadaki kutusu. Test ve yerleşim bunu okur. */
+export function buyutecKutusu(isaretci) {
+  const k = tuval.getBoundingClientRect()
+  const b = buyutecOlc(isaretci)
+  return { x: k.left + b.x, y: k.top + b.y, boyut: b.boyut, kare: b.kare }
 }
 
 // --- Yardımcılar -----------------------------------------------------------------
@@ -144,10 +183,15 @@ function kenarSay(d, cx, cy) {
   return { n, yarim, yon }
 }
 
-function statikCiz(d) {
-  const k = statikC
+function tabanCiz() {
+  const anahtar = [en, boy, dpr, h, ox, oy, cevrik].join(':')
+  if (anahtar === tabanAnahtar) return
+  tabanAnahtar = anahtar
+  if (!taban) taban = document.createElement('canvas')
+  taban.width = statik.width
+  taban.height = statik.height
+  const k = taban.getContext('2d')
   k.setTransform(dpr, 0, 0, dpr, 0, 0)
-  k.clearRect(0, 0, en, boy)
   const gen = (cevrik ? Y : G) * h
   const yuk = (cevrik ? G : Y) * h
 
@@ -166,6 +210,16 @@ function statikCiz(d) {
   for (let y = 1; y < Y; y++) {
     for (let x = 1; x < G; x++) k.fillRect(ex(x, y) - nokta / 2, ey(x, y) - nokta / 2, nokta, nokta)
   }
+}
+
+function statikCiz(d) {
+  tabanCiz()
+  const k = statikC
+  k.setTransform(dpr, 0, 0, dpr, 0, 0)
+  k.clearRect(0, 0, en, boy)
+  k.drawImage(taban, 0, 0, en, boy)
+  const gen = (cevrik ? Y : G) * h
+  const yuk = (cevrik ? G : Y) * h
 
   // Kapanan alan: tuğla örgüsü. Derz çizgileri ekrana göre örülür.
   k.fillStyle = R.tugla
@@ -338,14 +392,15 @@ export function temizle() {
   statikAnahtar = ''
 }
 
-export const efektler = () => ({ parcacik: parcaciklar.length, yazi: yazilar.length, dolgu: dolgular.length, sarsinti: sonSarsinti, ipucu: sonIpucu, yol: sonYol })
+export const efektler = () => ({ parcacik: parcaciklar.length, yazi: yazilar.length, dolgu: dolgular.length, sarsinti: sonSarsinti, ipucu: sonIpucu, yol: sonYol, halka: sonHalka, bag: sonBag })
 
 /** Sürmekte olan bir hareket varsa doğrudur. Döngü buna göre kare çizer. */
 export const canli = () => parcaciklar.length + yazilar.length + dolgular.length > 0 || sarsGuc > 0
 
 // --- Kare -----------------------------------------------------------------------------
 /**
- * g: { durum, surum, nisan: { x, y, eksen }, bilgi, iz, akis, aski, tehlike, ipucu, az }
+ * g: { durum, surum, nisan: { x, y, eksen }, bilgi, iz, akis, aski, kademe: { kademe, toplar }, bag, buyutec, ipucu, az }
+ * kademe: tehlike kademesi ve her topun kademesi. bag: duvarın bağlanacağı yarım duvar köşeleri. buyutec: tuval içi işaretçi ya da null.
  * aski: kesim sürüyor ama oyun kesildi. Islak duvar ve toplar yerinde durur. Yol izi ve yön oku çizilmez:
  * askıya almak topların yolu hakkında yeni bilgi vermez.
  */
@@ -377,29 +432,84 @@ export function ciz(g, simdi) {
       sonSarsinti = Math.abs(kx) + Math.abs(ky)
     }
   }
+  // Duran katman sayfada kendi tuvalinde durur. Sarsıntıda oynayan katmanla birlikte kayar.
+  const kayma = kx || ky ? `translate(${kx}px, ${ky}px)` : 'none'
+  if (kayma !== statikKayma) {
+    statik.style.setProperty('transform', kayma)
+    statikKayma = kayma
+  }
   c.save()
   c.translate(kx, ky)
-  c.drawImage(statik, 0, 0, en, boy)
 
   dolguCiz(simdi)
   const toplar = topListesi(d)
   const kg = kesimGorunumu(d)
   sonIpucu = ''
   sonYol = false
+  sonHalka = 0
+  sonBag = 0
   if (g.aski) {
     izler = []
   } else if (!g.akis) {
     izler = []
     yolCiz(g, toplar)
+    bagCiz(g)
     nisanCiz(g, simdi)
   } else if (!g.az) {
     izBirik(toplar, simdi)
   }
-  if (kg) islakCiz(kg, g.tehlike.length > 0, simdi)
+  // Islak duvar ikinci kademeden başlayarak uyarı rengine döner: "bırakın" eşiği.
+  if (kg) islakCiz(kg, g.kademe.kademe > 1, simdi)
   topCiz(toplar, g)
   parcaCiz(simdi, dt)
   c.restore()
   yaziCiz(simdi)
+  if (g.buyutec && !g.akis && !g.aski) buyutecCiz(g)
+}
+
+/**
+ * Bağ işareti: nişandan örülecek duvarın değeceği yarım duvar köşesine içi boş karo çizilir.
+ * Yalnız duran tahtayı gösterir. Topların yolundan bilgi taşımaz.
+ */
+function bagCiz(g) {
+  if (!g.bag || !g.bag.length) return
+  const r = Math.max(h * C.bag, C.bagEnAz)
+  c.lineJoin = 'miter'
+  for (const k of g.bag) {
+    karo(c, ex(k.x, k.y), ey(k.x, k.y), r)
+    c.strokeStyle = R.kagit
+    c.lineWidth = kalinlik(C.bagCizgi, C.duvarEnAz) * 2
+    c.stroke()
+    c.strokeStyle = R['tugla-koyu']
+    c.lineWidth = kalinlik(C.bagCizgi, C.duvarEnAz)
+    c.stroke()
+    sonBag++
+  }
+}
+
+/**
+ * Büyüteç: nişanın çevresini parmağın dışında, büyütülmüş gösterir.
+ * Çizilmiş karenin bir parçası kutuya kopyalanır. Kutu işaretçiden en az T.buyutec.uzaklik kadar uzaktadır.
+ */
+function buyutecCiz(g) {
+  const b = buyutecOlc(g.buyutec)
+  const kaynak = b.boyut / b.zum
+  const sinirla = (v, ust) => Math.min(Math.max(v, 0), Math.max(ust, 0))
+  const kx = sinirla(ex(g.nisan.x, g.nisan.y) - kaynak / 2, en - kaynak)
+  const ky = sinirla(ey(g.nisan.x, g.nisan.y) - kaynak / 2, boy - kaynak)
+  c.save()
+  c.fillStyle = R.gece
+  c.fillRect(b.x, b.y, b.boyut, b.boyut)
+  c.drawImage(statik, kx * dpr, ky * dpr, kaynak * dpr, kaynak * dpr, b.x, b.y, b.boyut, b.boyut)
+  c.drawImage(tuval, kx * dpr, ky * dpr, kaynak * dpr, kaynak * dpr, b.x, b.y, b.boyut, b.boyut)
+  c.lineJoin = 'miter'
+  c.strokeStyle = R.murekkep
+  c.lineWidth = B.cerceve
+  c.strokeRect(b.x + B.cerceve / 2, b.y + B.cerceve / 2, b.boyut - B.cerceve, b.boyut - B.cerceve)
+  c.strokeStyle = R.beyaz
+  c.lineWidth = B.cerceve / 2
+  c.strokeRect(b.x + B.cerceve, b.y + B.cerceve, b.boyut - B.cerceve * 2, b.boyut - B.cerceve * 2)
+  c.restore()
 }
 
 function dolguCiz(simdi) {
@@ -578,14 +688,21 @@ function topCiz(toplar, g) {
     const hiz = Math.sqrt(t.vx * t.vx + t.vy * t.vy) || 1
     const ux = (cevrik ? t.vy : t.vx) / hiz
     const uy = (cevrik ? t.vx : t.vy) / hiz
-    if (g.tehlike.includes(i)) {
-      // Tehlike halkası: top ıslak duvara yakın. Kesik çizgi, renkten bağımsız işarettir.
-      c.strokeStyle = R.tehlike
-      c.lineWidth = kalinlik(C.tehlikeCizgi, C.duvarEnAz)
-      c.setLineDash([h * C.kesikBos, h * C.kesikBos])
-      daire(c, px, py, r + h * C.tehlikeHalka)
-      c.stroke()
+    const kademe = g.kademe.toplar[i] || 0
+    if (kademe > 0) {
+      // Tehlike halkaları: top ıslak duvara yaklaştıkça halka sayısı artar (1, 2, 3).
+      // Kademeyi halka sayısı söyler. Renk yalnız ikinci işarettir: ilk kademe mürekkep, sonrası uyarı rengi.
+      const cizgi = kalinlik(C.tehlikeCizgi, C.duvarEnAz)
+      const ara = Math.max(h * C.halkaAra, cizgi * 2)
+      c.strokeStyle = kademe > 1 ? R.tehlike : R.murekkep
+      c.lineWidth = cizgi
+      c.setLineDash(kademe > 1 ? [] : [h * C.kesikBos, h * C.kesikBos])
+      for (let j = 0; j < kademe; j++) {
+        daire(c, px, py, r + h * C.tehlikeHalka + j * ara)
+        c.stroke()
+      }
       c.setLineDash([])
+      if (kademe > sonHalka) sonHalka = kademe
     }
     if (t.tur === 'cevik') {
       karo(c, px, py, r)

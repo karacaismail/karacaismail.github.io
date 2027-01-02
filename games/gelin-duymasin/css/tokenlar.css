@@ -6,7 +6,7 @@
   font-display: swap;
 }
 
-/* Gri oyuncak: bütün renkler gridir. Anlamı şekil taşır. */
+/* Düğün salonu: bordo duvar, krem masa örtüsü, altın ışık. Anlamı yine şekil taşır, renk yalnız destekler. */
 :root {
   --yazi-ailesi: 'Outfit', system-ui, -apple-system, sans-serif;
   --yazi-kucuk: 0.875rem;
@@ -19,32 +19,38 @@
   --agirlik-orta: 600;
   --agirlik-kalin: 700;
 
-  --zemin-sayfa: #ececec;
-  --zemin-duvar: #b9b9b9;
-  --zemin-karo: #dedede;
+  --zemin-sayfa: #fff6ea;
+  --zemin-duvar: #5b1a30;
+  --zemin-karo: #f3dfc4;
   --zemin-karo-secili: #ffffff;
+  --zemin-karo-duydu: #ffd27a;
 
-  --yuzey-dugme: #cfcfcf;
-  --yuzey-dugme-uzeri: #c2c2c2;
-  --yuzey-dugme-basili: #b3b3b3;
-  --yuzey-birincil: #1c1c1c;
-  --yuzey-birincil-uzeri: #333333;
-  --yuzey-birincil-basili: #000000;
-  --yuzey-devredisi: #dddddd;
+  --yuzey-dugme: #ecd9bf;
+  --yuzey-dugme-uzeri: #e2cba9;
+  --yuzey-dugme-basili: #d6bb93;
+  --yuzey-birincil: #7b1e3c;
+  --yuzey-birincil-uzeri: #8f2a4a;
+  --yuzey-birincil-basili: #5e1029;
+  --yuzey-devredisi: #f1e6d6;
+  --yuzey-panel: #fffaf2;
+  --yuzey-secili: #f7e6b8;
+  --perde: rgba(42, 13, 26, 0.62);
 
-  --metin: #161616;
-  --metin-ikincil: #454545;
+  --metin: #2a0d1a;
+  --metin-ikincil: #5c3a47;
   --metin-ters: #ffffff;
-  --metin-devredisi: #5e5e5e;
+  --metin-devredisi: #6a5560;
+  --metin-duvar: #ffe9cf;
+  --yildiz: #875300;
 
   /* Salon çizimi */
-  --davetli: #6a6a6a;
-  --davetli-duydu: #141414;
-  --davetli-iz: #f6f6f6;
+  --davetli: #8c4a63;
+  --davetli-duydu: #1b2a52;
+  --davetli-iz: #fff6ea;
   --gelin: #ffffff;
-  --gelin-cizgi: #141414;
+  --gelin-cizgi: #3b0f22;
   --isaret: #ffffff;
-  --isaret-cizgi: #141414;
+  --isaret-cizgi: #2a0d1a;
   --cizgi-ince: 3;
   --cizgi-kalin: 4;
   --cizgi-zarf: 2;
@@ -54,8 +60,16 @@
   --kisi-merkez: 50px 50px;
   --zarf-en: 1.75rem;
   --zarf-boy: 1.25rem;
+  --cizgi-uc: 3;
+  --kesik-uc: 3 2;
+  --yildiz-boy: 1.125rem;
+  --cizgi-yildiz: 2;
+  --kesik-yildiz: 3 2;
+  --simge-boy: 1rem;
+  --cizgi-simge: 2.5;
+  --imlec-boy: 0.75rem;
 
-  --odak: #141414;
+  --odak: #2a0d1a;
   --odak-kalinlik: 0.3125rem;
   --odak-alt-cizgi: 0.1875rem;
   --odak-ofset: 0.25rem;
@@ -77,7 +91,18 @@
   --salon-boy-sinir: 145cqw;
   --katman-karo: -2;
   --katman-karo-secili: -1;
+  --katman-panel: 10;
+  --katman-onay: 20;
+  --sayfa-en: 34rem;
+  --liste-boy: 45vh;
+  --sutun-tam: 1 / -1;
+  --panel-en: 24rem;
+  --panel-kayma: 0.75rem;
+  --bilgi-satir: 2;
+  --gorunur: 1;
   --esne-sabit: 0 0 auto;
+  --esne-tam: 1 0 100%;
+  --ayar-en-az-en: 9rem;
   --ters: -1;
   --gizli-kirpma: 50%;
   --dugme-en-az-en: 5.5rem;
@@ -96,7 +121,9 @@
   --bosluk-3: 0.75rem;
 
   --kose-kucuk: 0.375rem;
-  --golge-secili: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.4);
+  --kose-orta: 0.75rem;
+  --golge-secili: 0 0.25rem 0.75rem rgba(42, 13, 26, 0.45);
+  --golge-panel: 0 0.75rem 2rem rgba(42, 13, 26, 0.5);
 
   --egri-varsayilan: cubic-bezier(.65, 0, .35, 1);
   --sure-hizli: 160ms;
@@ -107,6 +134,8 @@
   --gecikme-sifir: 0ms;
   /* Bu süreleri js/ana.js, js/tokenlar.js üzerinden buradan okur. */
   --sure-zincir-adim: 180ms;
+  /* Uzun zincir en çok bu kadar sürer. Adım süresi buna göre kısalır. */
+  --sure-zincir-en-cok: 2000ms;
   --sure-donma: 450ms;
   --sure-cift-dokunma: 400ms;
   --sure-kip-koruma: 400ms;
@@ -114,6 +143,12 @@
   --tekrar-suclu: 3;
   --tekrar-sarsma: 2;
   --olcek-duyma: 1.16;
+  /* Bitiş kademesi: yıldız sayısına göre hareket. 0 yıldızda hareket yoktur. */
+  --tekrar-bitis-1: 1;
+  --tekrar-bitis-2: 2;
+  --tekrar-bitis-3: 3;
+  --olcek-parlama: 1.4;
+  --olcek-kutlama: 1.1;
   --olcek-ipucu: 1.08;
   --sarsma-mesafe: 0.25rem;
 
@@ -123,7 +158,13 @@
   --ses-ret: 150Hz 110Hz 120ms 0.05 square;
   --ses-nota: 261.63Hz 261.63Hz 160ms 0.13 sine;
   --ses-gelin: 196Hz 55Hz 450ms 0.12 sawtooth;
-  --ses-bitti: 783.99Hz 783.99Hz 220ms 0.1 sine;
+  /* Bitiş sesi yıldız sayısına göre dört kademedir. 0: tek pes ses. 1, 2 ve 3: giderek uzayan basamak. */
+  --ses-bitis-0: 392Hz 349.23Hz 200ms 0.07 sine;
+  --ses-bitis: 523.25Hz 523.25Hz 200ms 0.1 sine;
+  --ses-bitis-basamak-1: 0;
+  --ses-bitis-basamak-2: 0 4;
+  --ses-bitis-basamak-3: 0 4 7 12;
+  --ses-bitis-aralik: 90ms;
   --ses-nota-basamak: 0 2 4 7 9;
   --ses-nota-en-cok: 17;
   --ses-atak: 12ms;
@@ -134,7 +175,36 @@
   --titresim-cevir: 8ms;
   --titresim-ret: 12ms 40ms 12ms;
   --titresim-gelin: 30ms 50ms 80ms;
-  --titresim-bitti: 14ms;
+  --titresim-bitis-0: 10ms;
+  --titresim-bitis-1: 16ms;
+  --titresim-bitis-2: 16ms 60ms 16ms;
+  --titresim-bitis-3: 16ms 50ms 16ms 50ms 32ms;
+
+  /* Dil seçici kabuktan gelir (kabuk/dil-secici.css) ve görünümünü bu tokenlardan okur. */
+  --ds-yazi-ailesi: var(--yazi-ailesi);
+  --ds-yazi: var(--yazi-govde);
+  --ds-agirlik: var(--agirlik-orta);
+  --ds-agirlik-secili: var(--agirlik-kalin);
+  --ds-metin: var(--metin);
+  --ds-metin-soluk: var(--metin-ikincil);
+  --ds-yuzey: var(--yuzey-dugme);
+  --ds-yuzey-ustu: var(--yuzey-dugme-uzeri);
+  --ds-yuzey-basili: var(--yuzey-dugme-basili);
+  --ds-golge: var(--golge-panel);
+  --ds-kose: var(--kose-kucuk);
+  --ds-bosluk: var(--bosluk-3);
+  --ds-bosluk-kucuk: var(--bosluk-1);
+  --ds-hedef: var(--dokunma-en-az);
+  --ds-simge: var(--simge-boy);
+  --ds-cizgi: var(--cizgi-yildiz);
+  --ds-panel-en: var(--olcu-tam);
+  --ds-panel-boy: var(--liste-boy);
+  --ds-katman: var(--katman-panel);
+  --ds-sure: var(--sure-hizli);
+  --ds-sure-azaltilmis: var(--sure-aninda);
+  --ds-egri: var(--egri-varsayilan);
+  --ds-odak-kalinlik: var(--odak-alt-cizgi);
+  --ds-odak-aralik: var(--odak-ofset);
 }
 
 @supports (height: 100dvh) {
@@ -150,6 +220,12 @@
     --zemin-duvar: Canvas;
     --zemin-karo: Canvas;
     --zemin-karo-secili: Highlight;
+    --zemin-karo-duydu: Canvas;
+    --yuzey-panel: Canvas;
+    --yuzey-secili: Canvas;
+    --perde: Canvas;
+    --metin-duvar: CanvasText;
+    --yildiz: CanvasText;
     --davetli: GrayText;
     --davetli-duydu: CanvasText;
     --davetli-iz: Canvas;

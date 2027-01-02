@@ -5,8 +5,14 @@ import { T } from './tokenlar.js'
 
 const S = T.ses
 
-export function duyuOlustur(ayar) {
+/**
+ * kopru: kabuğun platform nesnesi. Yerel pakette titreşim Capacitor Haptics ile verilir.
+ * Köprü yoksa ya da tarayıcıdaysa navigator.vibrate deseni kullanılır.
+ */
+export function duyuOlustur(ayar, kopru = null) {
   let baglam = null
+  // Ses istekleri. Yalnız ses açıkken artar. Test ve hata ayıklama içindir.
+  const istek = { cekim: 0, ritim: 0 }
 
   function ac() {
     if (!ayar.ses) return null
@@ -61,33 +67,54 @@ export function duyuOlustur(ayar) {
     }
   }
 
-  function titret(desen) {
-    if (!ayar.titresim || typeof navigator.vibrate !== 'function') return
+  const tarayiciTitresimi = typeof navigator.vibrate === 'function'
+  function titret(desen, tur) {
+    if (!ayar.titresim) return
+    // Yerel pakette kademe, sistemin dokunsal türüyle verilir. Hata olursa köprü tarayıcı yedeğini dener.
+    if (kopru && kopru.yerel) {
+      kopru.titret(tur)
+      return
+    }
+    if (!tarayiciTitresimi) return
     try {
       navigator.vibrate(desen)
     } catch {}
   }
 
   return {
-    titresimVar: typeof navigator.vibrate === 'function',
+    titresimVar: tarayiciTitresimi || Boolean(kopru && kopru.yerel),
     uyandir: ac,
-    /** Çekim anı. sira 0, 1, 2 ya da 3 (martı). */
-    cekim(sira, gecerli) {
+    olcum: () => ({ ...istek }),
+    /**
+     * Çekim anı. sira 0, 1, 2 ya da 3 (martı). kademe 0 kaçtı, 1 kıl payı, 2 net, 3 çok net.
+     * Kademe perdeyle ve titreşim deseniyle ayrışır. Aynı bilgi ekranda metin ve şekille de verilir.
+     */
+    cekim(sira, kademe) {
+      if (ayar.ses) istek.cekim++
       deklansor()
-      if (gecerli) {
-        const m = S.gecerli
-        ton(S.notalar[Math.min(S.notalar.length - 1, sira)], m.sure, { tur: m.tur, gecikme: m.gecikme })
-        titret(T.titresim.gecerli)
+      if (kademe > 0) {
+        const k = S.kademe[Math.min(S.kademe.length, kademe) - 1]
+        const nota = S.notalar[Math.min(S.notalar.length - 1, sira)]
+        ton(nota * k.kat, k.sure, { tur: k.tur, gecikme: S.gecerli.gecikme })
+        if (k.ekKat > 0) ton(nota * k.ekKat, S.gecerli.sure, { tur: S.gecerli.tur, gecikme: S.gecerli.gecikme + k.ekGecikme })
+        titret(T.titresim.kademe[Math.min(T.titresim.kademe.length, kademe) - 1], T.titresim.yerel.kademe[Math.min(T.titresim.yerel.kademe.length, kademe) - 1])
       } else {
         const m = S.kacti
         ton(m.frekans, m.sure, { tur: m.tur, kazanc: m.kazanc, gecikme: m.gecikme, bitis: m.bitis })
-        titret(T.titresim.kacti)
+        titret(T.titresim.kacti, T.titresim.yerel.kacti)
       }
+    },
+    /** Sıçrayışın başladığı an: kısa ve kısık vuruş. Ses kapalıysa çalmaz. Titreşim yoktur. */
+    ritim(sira) {
+      if (!ayar.ses) return
+      istek.ritim++
+      const m = S.ritim
+      ton(m.frekanslar[Math.min(m.frekanslar.length - 1, sira)], m.sure, { tur: m.tur, kazanc: m.kazanc })
     },
     tam() {
       const m = S.tam
       S.notalar.slice(0, m.adet).forEach((n, i) => ton(n * m.kat, m.sure, { gecikme: m.gecikme + i * m.ara, kazanc: m.kazanc }))
-      titret(T.titresim.tam)
+      titret(T.titresim.tam, T.titresim.yerel.tam)
     },
     baski() {
       const m = S.baski
@@ -96,7 +123,7 @@ export function duyuOlustur(ayar) {
     dene() {
       const m = S.dene
       ton(m.frekans, m.sure, { tur: m.tur })
-      titret(T.titresim.dene)
+      titret(T.titresim.dene, T.titresim.yerel.dene)
     },
   }
 }

@@ -8,7 +8,8 @@ export const GECIS_TOKENLARI = Object.freeze({
   geri: 'sure-geri',
   zorlanma: 'sure-zorlanma',
   kabuk: 'sure-kabuk',
-  esneme: 'sure-esneme'
+  esneme: 'sure-esneme',
+  vurgu: 'sure-vurgu'
 });
 
 // Dönen hareket adı ve bir dönemin süresini veren token.
@@ -36,7 +37,7 @@ export function hareketOlustur() {
 
   // Geçiş düz veridir. Süre başlangıçta tokendan alınır.
   function baslat(ad, simdi, azHareket = false) {
-    if (!(ad in GECIS_TOKENLARI)) throw new Error(`Tanımsız geçiş: ${ad}`);
+    if (!(ad in GECIS_TOKENLARI)) throw new Error(`GECIS_TOKENLARI: ${ad}`);
     return { ad, t0: simdi, sure: azHareket ? azaltilmis : sure[ad] };
   }
 

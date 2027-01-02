@@ -5,14 +5,14 @@ Choose from 12 games and play right in your browser.
 - [Tiny Hotel](https://karacaismail.github.io/games/en/tiny-hotel/) Match each guest’s outfit and put their item nearby.
 - [Two Little Friends](https://karacaismail.github.io/games/en/two-little-friends/) Take turns holding the switches. Collect both stars and reach the door.
 - [Tiny Island](https://karacaismail.github.io/games/en/tiny-island/) Place a field or sheep beside each home.
-- [Pota](https://karacaismail.github.io/games/pota/) Drop essence stones into the crucible, bounce them off the wall seals and build element chain combos. (In Turkish)
+- [Pota](https://karacaismail.github.io/games/pota/) Drop essence stones into the crucible, bounce them off the wall seals and build element chain combos.
 - [Pipsworth](https://karacaismail.github.io/pipsworth/) See your opponent’s die, then build a better one with 21 points. A game that teaches kids to compare chances.
-- [Gelin Duymasın](https://karacaismail.github.io/games/gelin-duymasin/) Turn the wedding guests and pass a whisper around the hall. If the news reaches the bride, the try is lost. (Early version · In Turkish)
-- [Bir Çorap Daha](https://karacaismail.github.io/games/bir-corap-daha/) Put one more thing in the suitcase or pull the zip. If the suitcase bursts, the round is lost. (Early version · In Turkish)
-- [Poz Kaçtı!](https://karacaismail.github.io/games/poz-kacti/) Hold to move the scan line across the scene. Catch three separate moments in a single photo. (Early version · In Turkish)
+- [Gelin Duymasın](https://karacaismail.github.io/games/gelin-duymasin/) Turn the wedding guests and pass a whisper around the hall. If the news reaches the bride, the try is lost. (Early version)
+- [Bir Çorap Daha](https://karacaismail.github.io/games/bir-corap-daha/) Put one more thing in the suitcase or pull the zip. If the suitcase bursts, the round is lost. (Early version)
+- [Poz Kaçtı!](https://karacaismail.github.io/games/poz-kacti/) Hold to move the scan line across the scene. Catch three separate moments in a single photo. (Early version)
 - [MONSTER MAZE 3D](https://karacaismail.github.io/incigame/) Collect the gems in a three-dimensional maze and reach the exit gate. Nine levels are waiting.
-- [Yarım Duvar](https://karacaismail.github.io/games/yarim-duvar/) Hold the button to build a wall. If the ball touches the wet wall it falls, and when you let go the wall dries. (Early version · In Turkish)
-- [Kenardan](https://karacaismail.github.io/games/kenardan/) Flick a row or a column from the edge of the tray. Neighbouring stones of the same colour go, and the rest pile up that way. (Early version · In Turkish)
-- [Kor Sekmesi](https://karacaismail.github.io/games/kor-sekmesi/) Bounce the ball off the paddle five times and break the shells. On the fifth bounce it turns to ember and pierces the cores. (Early version · In Turkish)
+- [Yarım Duvar](https://karacaismail.github.io/games/yarim-duvar/) Hold the button to build a wall. If the ball touches the wet wall it falls, and when you let go the wall dries. (Early version)
+- [Kenardan](https://karacaismail.github.io/games/kenardan/) Flick a row or a column from the edge of the tray. Neighbouring stones of the same colour go, and the rest pile up that way. (Early version)
+- [Kor Sekmesi](https://karacaismail.github.io/games/kor-sekmesi/) Bounce the ball off the paddle five times and break the shells. On the fifth bounce it turns to ember and pierces the cores. (Early version)
 
 karacahanismail@gmail.com

@@ -1,0 +1,21 @@
+{
+  "kabuk.dil.etiket": "Language",
+  "kabuk.dil.sec": "Choose a language",
+  "kabuk.cikis.soru": "Do you want to leave the game?",
+  "kabuk.cikis.evet": "Leave",
+  "kabuk.cikis.hayir": "Stay",
+  "kabuk.guncelleme.hazir": "A new version is ready.",
+  "kabuk.guncelleme.yenile": "Refresh",
+  "kabuk.cevrimdisi": "You are offline. The game still works.",
+  "kabuk.paylas": "Share",
+  "kabuk.kopyalandi": "Copied to the clipboard.",
+  "kabuk.duraklatildi": "The game is paused.",
+  "kabuk.geri": "Back to the game",
+  "kabuk.gizlilik.baslik": "Privacy",
+  "kabuk.gizlilik.ozet": "This game collects no data from you.",
+  "kabuk.gizlilik.kayit": "Your progress stays only on this device.",
+  "kabuk.gizlilik.ag": "The game sends no data over the internet.",
+  "kabuk.gizlilik.reklam": "The game has no ads, tracking or analytics.",
+  "kabuk.gizlilik.silme": "To delete your progress, remove the app or clear the site data.",
+  "kabuk.gizlilik.iletisim": "Questions? Write to us: {adres}"
+}

@@ -1,13 +1,29 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e2230">
 <meta name="description" content="Poz Kaçtı! Üç ayrı anı tek fotoğrafta birleştirin. İstanbul kıyısında şerit taramalı fotoğraf oyunu.">
 <title>Poz Kaçtı! · İstanbul</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Poz Kaçtı! · İstanbul">
+<meta property="og:description" content="Üç ayrı anı tek fotoğrafta birleştirin. İstanbul kıyısında şerit taramalı fotoğraf oyunu.">
+<meta property="og:image" content="simgeler/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Poz Kaçtı!">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="simgeler/favicon.ico" sizes="48x48">
+<link rel="icon" href="simgeler/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="simgeler/apple-touch-icon.png">
 <link rel="preload" href="fonts/outfit.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="css/tokenlar.css">
+<link rel="stylesheet" href="kabuk/guvenli-alan.css">
+<link rel="stylesheet" href="kabuk/dil-secici.css">
 <link rel="stylesheet" href="css/oyun.css">
 </head>
 <body>
@@ -23,10 +39,10 @@
       </div>
       <h2 id="durum"></h2>
     </div>
-    <button type="button" id="ayarlarAc" class="dugme dugme-cizgili dugme-kucuk" aria-haspopup="dialog"><span class="dugme-metin">Ayarlar</span></button>
+    <button type="button" id="ayarlarAc" class="dugme dugme-cizgili dugme-kucuk" aria-haspopup="dialog"><span class="dugme-metin" data-dil="dugme.ayarlar">Ayarlar</span></button>
   </header>
 
-  <section id="vizor" aria-label="Vizör">
+  <section id="vizor" aria-label="Vizör" data-dil-ozellik="aria-label:bolge.vizor">
     <canvas id="tuval" role="img" aria-label=""></canvas>
     <figure id="kart" hidden>
       <canvas id="kartTuval" role="img" aria-label=""></canvas>
@@ -37,39 +53,52 @@
     </figure>
   </section>
 
-  <section id="serit" aria-label="Zaman şeridi">
+  <section id="serit" aria-label="Zaman şeridi" data-dil-ozellik="aria-label:serit.ad">
+    <p id="netlikSatir" class="netlik-satir">
+      <span id="netlikYildiz" class="yildizlar" role="img" aria-label=""><span class="yildiz-im"></span><span class="yildiz-im"></span><span class="yildiz-im"></span></span>
+      <span id="netlikMetin" class="netlik-metin"></span>
+      <span id="netlikEnIyi" class="netlik-en-iyi"></span>
+    </p>
+    <p id="birakIpucu" class="ipucu-satir" hidden>
+      <span class="ipucu-sekil" aria-hidden="true"></span>
+      <span id="birakIpucuMetin" data-dil="ipucu.birak">Parmağınızı kaldırın. Çizgi bekler, dünya akar.</span>
+    </p>
     <div class="serit-yol">
       <div id="seritSatirlar" class="serit-satirlar"></div>
       <div class="serit-katman" aria-hidden="true"><span id="seritAn" class="serit-an"></span></div>
-      <input type="range" id="kaydirici" min="0" max="7200" step="10" value="0" aria-label="Anı ileri geri sarın" hidden>
+      <input type="range" id="kaydirici" min="0" max="7200" step="10" value="0" aria-label="Anı ileri geri sarın" data-dil-ozellik="aria-label:serit.kaydirici" hidden>
       <span class="serit-odak" aria-hidden="true"></span>
     </div>
   </section>
 
-  <section id="panel" aria-label="Kumanda">
+  <section id="panel" aria-label="Kumanda" data-dil-ozellik="aria-label:bolge.kumanda">
     <div class="sira sira-ana">
       <button type="button" id="tut" class="dugme dugme-birincil dugme-buyuk"><span class="dugme-metin" id="tutMetin">Basılı tutun</span></button>
-      <button type="button" id="ilerlet" class="dugme dugme-birincil dugme-buyuk" hidden><span class="dugme-metin">İlerlet</span><span class="dugme-ek">0,1 sn</span></button>
-      <button type="button" id="bekle" class="dugme dugme-buyuk" hidden><span class="dugme-metin">Bekle</span><span class="dugme-ek">0,1 sn</span></button>
-      <button type="button" id="al" class="dugme dugme-buyuk" hidden><span class="dugme-metin">Üç puanı alın</span><span class="dugme-ek">Fotoğraf sizde kalır</span></button>
-      <button type="button" id="marti" class="dugme dugme-birincil dugme-buyuk" hidden><span class="dugme-metin">Martıyı deneyin</span><span class="dugme-ek">5 ya da 1 puan</span></button>
-      <button type="button" id="yeniden" class="dugme dugme-buyuk" hidden><span class="dugme-metin">Yeniden çekin</span></button>
-      <button type="button" id="sonraki" class="dugme dugme-buyuk" hidden><span class="dugme-metin" id="sonrakiMetin">Sıradaki sahne</span></button>
+      <!-- Yeri hep ayrılıdır. Bir poz kaçınca görünür. "Basılı tutun" düğmesi bu yüzden yerinden oynamaz. -->
+      <button type="button" id="hizli" class="dugme dugme-buyuk dugme-hizli" data-gizli hidden><span class="dugme-metin" data-dil="dugme.hizli">Yeniden çekin</span><span class="dugme-ek" data-dil="dugme.hizliEk">Bu çekim 0 puan</span></button>
+      <button type="button" id="ilerlet" class="dugme dugme-birincil dugme-buyuk" hidden><span class="dugme-metin" data-dil="dugme.ilerlet">İlerlet</span><span class="dugme-ek" data-dil="dugme.adimSure">0,1 sn</span></button>
+      <button type="button" id="bekle" class="dugme dugme-buyuk" hidden><span class="dugme-metin" data-dil="dugme.bekle">Bekle</span><span class="dugme-ek" data-dil="dugme.adimSure">0,1 sn</span></button>
+      <button type="button" id="al" class="dugme dugme-buyuk" hidden><span class="dugme-metin" data-dil="dugme.al">Üç puanı alın</span><span class="dugme-ek" data-dil="dugme.alEk">Fotoğraf sizde kalır</span></button>
+      <button type="button" id="marti" class="dugme dugme-birincil dugme-buyuk" hidden><span class="dugme-metin" data-dil="dugme.marti">Martıyı deneyin</span><span class="dugme-ek" data-dil="dugme.martiEk">5 ya da 1 puan</span></button>
+      <button type="button" id="yeniden" class="dugme dugme-buyuk" hidden><span class="dugme-metin" data-dil="dugme.hizli">Yeniden çekin</span></button>
+      <button type="button" id="sonraki" class="dugme dugme-buyuk" hidden><span class="dugme-metin" id="sonrakiMetin">Sıradaki sahne</span><span class="dugme-ek" id="sonrakiEk" hidden></span></button>
     </div>
     <div class="sira sira-yan">
-      <button type="button" id="bastan" class="dugme dugme-ikincil" hidden><span class="dugme-metin">Baştan</span><span class="dugme-ek">Bu çekim 0 puan</span></button>
-      <button type="button" id="gonder" class="dugme dugme-ikincil" hidden><span class="dugme-metin">Gönder</span></button>
-      <button type="button" id="incele" class="dugme dugme-ikincil" aria-pressed="false" hidden><span class="dugme-metin" id="inceleMetin">Anı incele</span></button>
+      <button type="button" id="devam" class="dugme dugme-ikincil" hidden><span class="dugme-metin" data-dil="dugme.devam">Devam edin</span></button>
+      <button type="button" id="bastan" class="dugme dugme-ikincil" hidden><span class="dugme-metin" data-dil="dugme.bastan">Baştan</span><span class="dugme-ek" data-dil="dugme.hizliEk">Bu çekim 0 puan</span></button>
+      <button type="button" id="gonder" class="dugme dugme-ikincil" hidden><span class="dugme-metin" data-dil="dugme.gonder">Gönder</span></button>
+      <button type="button" id="incele" class="dugme dugme-ikincil" aria-pressed="false" hidden><span class="dugme-metin" id="inceleMetin" data-dil="dugme.incele">Anı incele</span></button>
       <button type="button" id="albumAc" class="dugme dugme-ikincil dugme-album" aria-haspopup="dialog">
-        <span class="album-soz dugme-metin">Albüm</span>
+        <span class="album-soz dugme-metin" data-dil="dugme.album">Albüm</span>
         <span class="yuvalar" aria-hidden="true"><span class="yuva"></span><span class="yuva"></span><span class="yuva"></span></span>
       </button>
     </div>
     <div id="bildirim" hidden>
       <p id="bildirimMetin"></p>
-      <button type="button" id="bildirimKapat" class="dugme dugme-ikincil dugme-kucuk"><span class="dugme-metin">Kapat</span></button>
+      <button type="button" id="bildirimEylem" class="dugme dugme-kucuk" hidden><span class="dugme-metin" data-dil="kabuk.guncelleme.yenile">Yenileyin</span></button>
+      <button type="button" id="bildirimKapat" class="dugme dugme-ikincil dugme-kucuk"><span class="dugme-metin" data-dil="dugme.kapat">Kapat</span></button>
     </div>
-    <nav id="film" aria-label="Sahneler"><ol id="filmListe"></ol></nav>
+    <nav id="film" aria-label="Sahneler" data-dil-ozellik="aria-label:film.ad"><ol id="filmListe"></ol></nav>
   </section>
 
   <p id="canli" class="gorunmez" role="status" aria-live="polite"></p>
@@ -77,56 +106,70 @@
 
 <dialog id="ayarlarPencere" aria-labelledby="ayarlarBaslik">
   <div class="pencere-govde">
-  <h2 id="ayarlarBaslik">Ayarlar</h2>
+  <h2 id="ayarlarBaslik" data-dil="dugme.ayarlar">Ayarlar</h2>
   <div class="ayar">
     <button type="button" role="switch" aria-checked="true" id="anahtarSes" class="anahtar" aria-describedby="sesAciklama">
-      <span class="anahtar-ad dugme-metin">Ses</span>
+      <span class="anahtar-ad dugme-metin" data-dil="ayar.ses">Ses</span>
       <span class="anahtar-durum"><span class="anahtar-top" aria-hidden="true"></span><span class="anahtar-yazi">Açık</span></span>
     </button>
-    <p id="sesAciklama">Deklanşör ve nota sesleri.</p>
+    <p id="sesAciklama" data-dil="ayar.sesAciklama">Deklanşör, nota ve ritim sesleri.</p>
   </div>
   <div class="ayar">
     <button type="button" role="switch" aria-checked="true" id="anahtarTitresim" class="anahtar" aria-describedby="titresimAciklama">
-      <span class="anahtar-ad dugme-metin">Titreşim</span>
+      <span class="anahtar-ad dugme-metin" data-dil="ayar.titresim">Titreşim</span>
       <span class="anahtar-durum"><span class="anahtar-top" aria-hidden="true"></span><span class="anahtar-yazi">Açık</span></span>
     </button>
-    <p id="titresimAciklama">Çekim anında kısa titreşim.</p>
+    <p id="titresimAciklama" data-dil="ayar.titresimAciklama">Çekim anında kısa titreşim.</p>
   </div>
   <div class="ayar">
     <button type="button" role="switch" aria-checked="false" id="anahtarAdim" class="anahtar" aria-describedby="adimAciklama">
-      <span class="anahtar-ad dugme-metin">Adım adım</span>
+      <span class="anahtar-ad dugme-metin" data-dil="ayar.adim">Adım adım</span>
       <span class="anahtar-durum"><span class="anahtar-top" aria-hidden="true"></span><span class="anahtar-yazi">Kapalı</span></span>
     </button>
-    <p id="adimAciklama">Basılı tutmazsınız. Her dokunuş 0,1 saniye ilerler.</p>
+    <p id="adimAciklama" data-dil="ayar.adimAciklama">Basılı tutmazsınız. Her dokunuş 0,1 saniye ilerler.</p>
   </div>
+  <div class="ayar" id="dilYeri"></div>
+  <p class="ayar"><a class="dugme dugme-ikincil" href="gizlilik.html"><span class="dugme-metin" data-dil="kabuk.gizlilik.baslik">Gizlilik</span></a></p>
   </div>
   <div class="pencere-alt">
-    <button type="button" id="ayarlarKapat" class="dugme"><span class="dugme-metin">Kapat</span></button>
+    <button type="button" id="ayarlarKapat" class="dugme"><span class="dugme-metin" data-dil="dugme.kapat">Kapat</span></button>
   </div>
 </dialog>
 
 <dialog id="albumPencere" aria-labelledby="albumBaslik">
   <div class="pencere-govde">
-  <h2 id="albumBaslik">Albüm</h2>
+  <h2 id="albumBaslik" data-dil="dugme.album">Albüm</h2>
   <ol id="albumListe" class="album-liste"></ol>
   <p id="albumToplam" class="album-toplam"></p>
   <p id="albumRekor" class="album-rekor"></p>
-  <p id="albumAciklama">Başladığınız her çekim albüme bir kez girer. Yarıda bıraktığınız çekim 0 puandır. Üç fotoğraf dolunca toplam rekorunuzla karşılaştırılır. Yeni albüm kendiliğinden başlar.</p>
+  <p id="albumYildiz" class="album-yildiz"></p>
+  <p id="albumAciklama" data-dil="album.aciklama">Başladığınız her çekim albüme bir kez girer. Yarıda bıraktığınız çekim 0 puandır. Üç fotoğraf dolunca toplam rekorunuzla karşılaştırılır. Yeni albüm kendiliğinden başlar.</p>
+  <p id="yildizAciklama" data-dil="album.yildizAciklama">Yıldız, sahnedeki en net üçlünüzü gösterir. En zayıf pozunuz yıldızı belirler.</p>
   <figure id="sonFoto" class="son-foto" hidden>
     <div class="son-foto-cerceve"><canvas id="sonFotoTuval" role="img" aria-label=""></canvas></div>
     <figcaption>
       <span id="sonFotoYazi" class="son-foto-ad"></span>
-      <button type="button" id="sonFotoGonder" class="dugme dugme-ikincil"><span class="dugme-metin">Son fotoğrafı gönderin</span></button>
+      <button type="button" id="sonFotoGonder" class="dugme dugme-ikincil"><span class="dugme-metin" data-dil="dugme.sonFotoGonder">Son fotoğrafı gönderin</span></button>
       <p id="sonFotoDurum"></p>
     </figcaption>
   </figure>
   </div>
   <div class="pencere-alt">
-    <button type="button" id="albumKapat" class="dugme"><span class="dugme-metin">Kapat</span></button>
+    <button type="button" id="albumKapat" class="dugme"><span class="dugme-metin" data-dil="dugme.kapat">Kapat</span></button>
   </div>
 </dialog>
 
-<noscript><p class="betiksiz">Oyun için tarayıcınızda JavaScript açık olmalı.</p></noscript>
+<dialog id="cikisPencere" aria-labelledby="cikisSoru">
+  <div class="pencere-govde">
+  <h2 id="cikisSoru" data-dil="kabuk.cikis.soru">Oyundan çıkmak istiyor musunuz?</h2>
+  </div>
+  <div class="pencere-alt">
+    <button type="button" id="cikisEvet" class="dugme dugme-ikincil"><span class="dugme-metin" data-dil="kabuk.cikis.evet">Çıkın</span></button>
+    <button type="button" id="cikisHayir" class="dugme"><span class="dugme-metin" data-dil="kabuk.cikis.hayir">Oyunda kalın</span></button>
+  </div>
+</dialog>
+
+<noscript><p class="betiksiz">Oyun için tarayıcınızda JavaScript açık olmalı.</p><p class="betiksiz" lang="en">This game needs JavaScript turned on in your browser.</p></noscript>
 <script type="module" src="js/ana.js"></script>
 </body>
 </html>

@@ -101,6 +101,12 @@
   --cizgi-ince: 1.5px;
   --cizgi-kalin: 2px;
   --gorunmez: 1px;
+  /* Tutma düğmesindeki üç kademe işareti. Dolu işaret sayısı tehlike kademesidir. */
+  --kademe-en: 14px;
+  --kademe-boy: 6px;
+  --kademe-alt: 2px;
+  /* Sonuçtaki puan dökümünün en çok eni: etiket ile sayı birbirinden kopmaz. */
+  --dokum-en: 17rem;
 
   /* Köşe */
   --kose-1: 6px;
@@ -138,4 +144,30 @@
   --sure-koruma: 450ms;
   --sure-iz: 260ms;
   --nabiz-saydamlik: 0.55;
+
+  /* Dil seçici (kabuk/dil-secici.css) bu tokenları okur. Değerler oyunun kendi tokenlarına bağlanır. */
+  --ds-yazi-ailesi: var(--yazi-ailesi);
+  --ds-yazi: var(--yazi-govde);
+  --ds-agirlik: var(--agirlik-govde);
+  --ds-agirlik-secili: var(--agirlik-kalin);
+  --ds-metin: var(--c-metin);
+  --ds-metin-soluk: var(--c-metin-soluk);
+  --ds-yuzey: var(--c-yuzey-2);
+  --ds-yuzey-ustu: var(--c-yuzey-3);
+  --ds-yuzey-basili: var(--c-iz);
+  --ds-golge: var(--golge-2);
+  --ds-kose: var(--kose-2);
+  --ds-bosluk: var(--b-3);
+  --ds-bosluk-kucuk: var(--b-1);
+  --ds-hedef: var(--hedef);
+  --ds-simge: var(--simge);
+  --ds-cizgi: var(--cizgi-kalin);
+  --ds-panel-en: min(20rem, 100%);
+  --ds-panel-boy: 16rem;
+  --ds-katman: 5;
+  --ds-sure: var(--sure-hizli);
+  --ds-sure-azaltilmis: var(--sure-az);
+  --ds-egri: var(--egri);
+  --ds-odak-kalinlik: var(--odak-kalinlik);
+  --ds-odak-aralik: var(--odak-ofset);
 }

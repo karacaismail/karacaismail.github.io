@@ -12,6 +12,8 @@ html {
 }
 
 body {
+  /* Sayfa genişliği yazı boyuna göre ölçülür: dar ekranda büyük yazı sıkışık düzeni açar. */
+  container: sayfa / inline-size;
   margin: 0;
   min-height: 100dvh;
   background: var(--zemin);
@@ -363,29 +365,53 @@ button {
   height: 100%;
 }
 
-/* Kısa olay başlığı. Tuğla ızgarasının altında belirir, aşağı doğru büyür. */
-.bant {
+/* Sahne üstü yazılar: olay başlığı ve atış karnesi. İkisi aynı yerde durur, aynı anda görünmez.
+   Tuğla ızgarasının altında belirir, aşağı doğru büyür. */
+.olay-yazi {
   position: absolute;
   top: var(--bant-ust);
   left: 50%;
+  display: flex;
+  flex-direction: column;
   width: calc(100% - var(--b-4));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* Kapalı yazı akıştan çıkar: açık olan en üste oturur. İkisi de açıksa karne başlığın altına iner, üst üste binmezler. */
+.bant,
+.karne {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
   margin: 0;
   opacity: 0;
-  transform: translate(-50%, var(--bant-kayma));
+  transform: translateY(var(--bant-kayma));
   color: var(--metin);
-  font-size: var(--yazi-baslik);
   font-weight: var(--agirlik-kalin);
   line-height: var(--satir);
   text-align: center;
   text-shadow: var(--golge-yazi);
   white-space: pre-line;
-  pointer-events: none;
   transition: opacity var(--sure-orta) var(--egri), transform var(--sure-orta) var(--egri);
 }
 
-.bant.acik {
+.bant {
+  font-size: var(--yazi-baslik);
+}
+
+/* Atış karnesi: kor atışın sonucu. Başlıktan küçük ve sarıdır, ilk satırı sonuç, ikincisi öğreten bilgidir. */
+.karne {
+  color: var(--birincil);
+  font-size: var(--yazi-govde);
+}
+
+.bant.acik,
+.karne.acik {
+  position: static;
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: translateY(0);
 }
 
 /* --- Anlatım satırı: ipucu ve güç bilgisi. Sahnenin dışındadır, sahneyi örtmez. ------------- */
@@ -415,8 +441,9 @@ button {
 }
 
 /* Az hareket: konum değiştiren geçiş kalkar. Renk ve saydamlık geçişi kalır. */
-[data-hareket='az'] .bant {
-  transform: translate(-50%, 0);
+[data-hareket='az'] .bant,
+[data-hareket='az'] .karne {
+  transform: translateY(0);
   transition-property: opacity;
 }
 
@@ -425,8 +452,9 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root:not([data-hareket='tam']) .bant {
-    transform: translate(-50%, 0);
+  :root:not([data-hareket='tam']) .bant,
+  :root:not([data-hareket='tam']) .karne {
+    transform: translateY(0);
     transition-property: opacity;
   }
 
@@ -528,6 +556,33 @@ button {
   color: var(--metin-ikincil);
 }
 
+.alt-baslik {
+  margin: 0;
+  color: var(--metin-ikincil);
+  font-size: var(--yazi-govde);
+  font-weight: var(--agirlik-kalin);
+  letter-spacing: var(--harf-arasi-etiket);
+}
+
+/* Günün Duvarı geçmişi: gün ve sonuç alt alta. */
+.gecmis {
+  display: flex;
+  flex-direction: column;
+  gap: var(--b-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gecmis li {
+  display: flex;
+  flex-direction: column;
+}
+
+.gecmis-gun {
+  color: var(--metin-ikincil);
+}
+
 .ikili {
   display: flex;
   flex-wrap: wrap;
@@ -622,7 +677,7 @@ button {
   flex-direction: column;
   gap: var(--b-1);
   margin: 0;
-  padding-left: var(--b-6);
+  padding-inline-start: var(--b-6);
 }
 
 .sonuc-puan {
@@ -653,6 +708,161 @@ button {
   background: var(--secili);
   color: var(--secili-metin);
   font-weight: var(--agirlik-kalin);
+}
+
+/* --- Sonuç kartı: özet, ayrıntı, duvar duvar kor işaretleri, öneri, düğmeler ------------------- */
+.pencere-sonuc {
+  padding-bottom: 0;
+}
+
+.sonuc-ozet,
+.sonuc-ayrinti,
+.sonuc-duvarlar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--b-2);
+  min-width: 0;
+}
+
+.isaretler {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--panel-en-az), 1fr));
+  gap: var(--b-2) var(--b-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.isaretler li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--b-2);
+}
+
+.isaret-ad {
+  font-weight: var(--agirlik-orta);
+}
+
+.isaret-sira {
+  display: inline-flex;
+  gap: var(--b-2);
+  padding-inline: var(--b-1);
+}
+
+/* Kor işareti: dolu kare kazanılmış, içi boş kare kazanılmamış. Sayısı yanında yazıyla da durur. */
+.isaret {
+  width: var(--isaret);
+  height: var(--isaret);
+  box-shadow: var(--isaret-bos);
+  rotate: var(--isaret-donus);
+}
+
+.isaret.dolu {
+  background: var(--birincil);
+  box-shadow: none;
+}
+
+.isaret-metin {
+  flex: 1 1 100%;
+  color: var(--metin-ikincil);
+}
+
+/* Düğmeler kart kayınca da altta görünür. */
+.sonuc-dugmeler {
+  position: sticky;
+  bottom: 0;
+  padding-block: var(--b-2) var(--b-4);
+  background: var(--yuzey);
+}
+
+/* --- Sıkışık düzen: dar ekranda büyük yazı ---------------------------------------------------
+   Süs boşluğu, top gözleri ve ikinci bilgi satırı kalkar. Yazı 14 pikselin (büyütülmüş hâlinin) altına inmez,
+   düğmeler 44 pikselin altına inmez. İpucu, sahne ve alt düğmeler kaydırmadan birlikte görünür. */
+@container sayfa (max-width: 14rem) {
+  .oyun {
+    gap: var(--b-1);
+    padding: var(--b-1) var(--b-1) 0;
+  }
+
+  .ust {
+    align-items: center;
+    gap: var(--b-2);
+  }
+
+  .sayaclar {
+    gap: 0 var(--b-3);
+    min-height: 0;
+  }
+
+  .sayac {
+    flex: 0 1 auto;
+    gap: var(--b-2);
+  }
+
+  .sayac dt,
+  .sayac dd {
+    font-size: var(--yazi-kucuk);
+  }
+
+  .noktalar {
+    display: none;
+  }
+
+  .ust .simge {
+    width: var(--simge-dar);
+    height: var(--simge-dar);
+  }
+
+  .anlatim,
+  .anlatim.ogretiyor {
+    min-height: 0;
+  }
+
+  .ipucu,
+  .rozetler {
+    font-size: var(--yazi-kucuk);
+    line-height: var(--satir);
+  }
+
+  /* İpucu varken güç satırı gizlenir: güç, topun çevresindeki yaylarla sahnede de görünür. */
+  .ipucu:not([hidden]) + .rozetler {
+    display: none;
+  }
+
+  .alt {
+    gap: var(--b-1);
+    padding-bottom: max(var(--b-1), env(safe-area-inset-bottom));
+  }
+
+  .dugme-yon,
+  .dugme-eylem {
+    min-height: var(--hedef);
+    padding-block: var(--b-1);
+  }
+
+  .dugme-eylem {
+    font-size: var(--yazi-kucuk);
+  }
+
+  .bant {
+    font-size: var(--yazi-govde);
+  }
+
+  .karne {
+    font-size: var(--yazi-kucuk);
+  }
+
+  /* Sonuç ve rekor listesi tek sütuna iner: uzun kelime ortadan bölünmez. */
+  .liste {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .liste dd {
+    margin-bottom: var(--b-2);
+    text-align: left;
+  }
 }
 
 /* --- Yatay ve geniş ekran: ad ve bilgi solda, sahne ortada, anlatım ve düğmeler sağda ------- */
@@ -728,6 +938,45 @@ button {
     flex: 1 1 100%;
     order: -1;
   }
+
+  /* Sonuç kartı iki sütundur: solda özet ve öneri, sağda ayrıntı. Düğmeler altta boydan boya. */
+  .pencere-sonuc {
+    max-width: var(--pencere-gen-yatay);
+  }
+
+  .pencere-sonuc[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: 'ozet ayrinti' 'oneri ayrinti' 'dugmeler dugmeler';
+    align-items: start;
+    gap: var(--b-2) var(--b-6);
+  }
+
+  .sonuc-ozet {
+    grid-area: ozet;
+  }
+
+  .sonuc-ayrinti {
+    grid-area: ayrinti;
+  }
+
+  .sonuc-oneri {
+    grid-area: oneri;
+  }
+
+  .sonuc-dugmeler {
+    grid-area: dugmeler;
+  }
+
+  /* Yatay ekranda her duvar tek satırdır. */
+  .pencere-sonuc .isaretler {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--b-1);
+  }
+
+  .pencere-sonuc .isaret-metin {
+    flex: 1 1 auto;
+  }
 }
 
 /* Dar sütunda kural cümlesi yer açar. Aynı cümle menüdeki anlatımda da yazar. */
@@ -735,4 +984,17 @@ button {
   .slogan {
     display: none;
   }
+}
+
+.alt { direction: ltr; }
+#gizlilik, #gizlilik .etiket { max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
+[dir=rtl] #eylem { direction: rtl; }
+.dil-secici, .dil-secici-dugme { width: 100%; }
+.dil-secici-dugme { justify-content: space-between; flex-wrap: wrap; }
+.dil-secici-secenek { overflow-wrap: anywhere; }
+.sayfa {
+  max-width: var(--pencere-gen-yatay);
+  margin: auto;
+  padding: max(env(safe-area-inset-top), var(--b-4)) max(env(safe-area-inset-right), var(--b-4)) max(env(safe-area-inset-bottom), var(--b-4)) max(env(safe-area-inset-left), var(--b-4));
+  overflow-wrap: anywhere;
 }

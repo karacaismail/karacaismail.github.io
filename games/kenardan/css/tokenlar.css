@@ -16,6 +16,7 @@
   --yazi-baslik: 1.625rem;
   --satir: 1.3;
   --satir-tek: 1;
+  --satir-sik: 1.15; /* sayaç öbeğinin kısa satırları */
   --agirlik-govde: 420;
   --agirlik-orta: 560;
   --agirlik-kalin: 700;
@@ -88,12 +89,22 @@
   --dokunma: 2.75rem; /* 44 px */
   --dugme-boy: 3rem;
   --dugme-buyuk-boy: 3.25rem;
+  --baslik-dugme-en: 5.5rem; /* "Bölüm 40" sığar, daha uzun ad iki satıra kırılır */
+  --baslik-dugme-uzun: 9rem;
+  --tablet-esik: 48rem;
+  --tablet-en: clamp(var(--oyun-en-cok), calc(var(--oyun-tablet-en-cok) + (100vw - var(--tablet-esik)) * 999), var(--oyun-tablet-en-cok));
   --kenar-payi: 8px; /* px: metin büyüyünce kenar payı büyümez, tahtaya yer kalır */
   /* Tahta ölçüleri px ile yazılır: metin büyüyünce tahta büyümez, sayfa uzar. */
   --tahta-en-az-en: 288px; /* 6 sütun x 44 px ve tepsi kenarı */
   --tahta-en-az-boy: 336px; /* 7 satır x 44 px, tepsi kenarı ve gölgesi */
   --panel-en: min(22rem, 40vw);
+  /* Kenar payı güvenli alandan küçük olamaz. Güvenli alan kabuk/guvenli-alan.css içindeki --ga- tokenlarından gelir. */
+  --pay-ust: max(var(--kenar-payi), var(--ga-ust));
+  --pay-sag: max(var(--kenar-payi), var(--ga-sag));
+  --pay-alt: max(var(--kenar-payi), var(--ga-alt));
+  --pay-sol: max(var(--kenar-payi), var(--ga-sol));
   --oyun-en-cok: 34rem;
+  --oyun-tablet-en-cok: 44rem; /* dikey tablette tahta büyür */
   --oyun-yatay-en-cok: 60rem;
   --oyun-yatay-boy: min(100dvh, 44rem); /* geniş ekranda oyun ortada durur */
   --pencere-en-cok: calc(100vw - 1.5rem);
@@ -101,11 +112,9 @@
   --durum-boy: 2.6em; /* iki satır */
   --pencere-en: 28rem;
   --bolum-dugme: 3.5rem;
-  --bolum-sutun: 4;
+  --bolum-dugme-en: 6.5rem; /* bölüm düğmesi en az bu kadar geniştir. Sütun sayısı genişliğe göre çıkar. */
   --centik-en: 0.5rem;
   --centik-boy: 0.875rem;
-  --centik-buyuk-en: 0.875rem;
-  --centik-buyuk-boy: 1.75rem;
   --centik-egim: -12deg;
   --anahtar-en: 3rem;
   --anahtar-boy: 1.75rem;
@@ -115,6 +124,9 @@
   --simge: 1.5rem;
   --simge-cizgi: 0.1875rem;
   --cizgi: 1px;
+
+  --liste-boy: 40vh; /* dil listesinin en çok boyu */
+  --katman-liste: 10;
 
   /* Köşe */
   --kose-2: 0.875rem;
@@ -137,6 +149,7 @@
   --sure-sira: 18ms; /* grubun taşları arasındaki gecikme */
   --sure-dogum: 200ms;
   --sure-sarsinti: 150ms;
+  --sure-an: 420ms; /* karar anında sayaç vurgusu */
   --sure-dalga: 460ms;
   --sure-parcacik: 520ms;
   --sure-ret: 260ms;
@@ -145,4 +158,31 @@
   --sure-gosterge: 1500ms; /* öğretici parmağın bir turu */
   --sure-gosterge-bekle: 2400ms; /* giriş yoksa öğretici parmak bu kadar sonra çıkar */
   --sure-yazi-bekle: 6000ms; /* giriş yoksa yazılı ipucu bu kadar sonra çıkar */
+
+  /* Dil seçicinin (kabuk/dil-secici.css) okuduğu tokenlar */
+  --ds-yazi-ailesi: var(--yazi-ailesi);
+  --ds-yazi: var(--yazi-govde);
+  --ds-agirlik: var(--agirlik-orta);
+  --ds-agirlik-secili: var(--agirlik-kalin);
+  --ds-metin: var(--metin);
+  --ds-metin-soluk: var(--metin-ikincil);
+  --ds-yuzey: var(--dugme);
+  --ds-yuzey-ustu: var(--dugme-uzeri);
+  --ds-yuzey-basili: var(--dugme-basili);
+  --ds-golge: var(--golge-pencere);
+  --ds-kose: var(--kose-2);
+  --ds-bosluk: var(--b-3);
+  --ds-bosluk-kucuk: var(--b-2);
+  --ds-hedef: var(--dugme-boy);
+  --ds-simge: var(--simge);
+  --ds-cizgi: 2;
+  --ds-panel-en: 100%;
+  --ds-panel-boy: var(--liste-boy);
+  --ds-katman: var(--katman-liste);
+  --ds-sure: var(--sure-hizli);
+  --ds-sure-azaltilmis: var(--sure-az);
+  --ds-egri: var(--egri);
+  --ds-odak-kalinlik: var(--odak-kalinlik);
+  --ds-odak-aralik: var(--odak-bosluk);
 }
+

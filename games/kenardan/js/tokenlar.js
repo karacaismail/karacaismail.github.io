@@ -39,14 +39,21 @@ export const T = dondur({
     usta: { adimlar: [2, 4, 5, 7, 9], ara: 0.1 },
     olmadi: { adimlar: [3, 1], ara: 0.2 },
     sec: { adim: 5, kazanc: 0.12, sure: 0.12 },
+    // Karar anları: hamle sesinden alçak, iki notalık işaret. Son fiske aynı notayı iki kez çalar, izin yükselir, usta çizgisi iner.
+    an: { kazanc: 0.2, sonFiske: { adimlar: [6, 6], ara: 0.12 }, izin: { adimlar: [3, 5], ara: 0.1 }, ustaAsildi: { adimlar: [4, 2], ara: 0.14 } },
   },
   // Titreşim desenleri (ms): titre, dur, titre.
-  titresim: { grup: [8], kayma: [15], ortak: [10], temiz: [10, 40, 10] },
+  titresim: { grup: [8], kayma: [15], ortak: [10], temiz: [10, 40, 10], sonFiske: [18, 60, 18], izin: [12, 40, 24], ustaAsildi: [26], olmadi: [30, 70, 30] },
+
+  // Karar anında sayaç öbeği bu oranla büyür ve yerine döner. Süre --sure-an tokenıdır.
+  an: { olcek: 1.14 },
 
   // Tuval keskinliği.
   tuval: { dprEnCok: 3 },
   // Giriş: sürükleme bu kadar CSS pikselden sonra önizleme açar.
   giris: { esik: 12 },
+  // pay: satır boyu ölçümünde yuvarlama payı (px). Durum satırı bu kadar taşarsa iki satırı geçmiş sayılmaz.
+  yerlesim: { pay: 2 },
   // Yardımların açıldığı başarısız deneme sayıları ve deneme başına geri alma hakkı.
   yardim: { geriAl: 3, hamleGoster: 2, gec: 3, ogreticiBolum: 2 },
 
@@ -58,7 +65,7 @@ export const T = dondur({
   isaret: { ok: 9, okKalin: 13, imlec: 4, imlecPay: 5, iz: 5, izUc: 7, retKayma: 5 },
   // Ufalanan taşın parçacıkları. Hız hücre boyu / saniye.
   parcacik: { adet: 7, hiz: 2.6, hizSacilma: 1.8, cekim: 6, boy: 0.085, boySacilma: 0.06, enCok: 260 },
-  sarsinti: { genlik: 2.5 },
+  sarsinti: { genlik: 2.5, olmadiGenlik: 4 },
   dalga: { bas: 0.3, son: 1.5, kalinlik: 3 },
   // Öğretici parmak ve hamle gösterme. Oranlar hücre boyuna göredir.
   gosterge: { parmak: 0.3, halka: 0.42, yol: 2.2, bas: 0.08, son: 0.8, izKalin: 0.16, okBoy: 0.28 },

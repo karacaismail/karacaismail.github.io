@@ -66,7 +66,8 @@ button {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(var(--bolge-en-az), 1fr) auto;
+  /* Orta satır en az oyun alanı kadardır. Büyük metinde sonuç paneli sığmazsa satır uzar ve sayfa kayar. */
+  grid-template-rows: auto minmax(auto, 1fr) auto;
   width: 100%;
   min-height: 100dvh;
   pointer-events: none;
@@ -74,7 +75,9 @@ button {
 
 .ust,
 .alt,
-.sonuc {
+.sonuc,
+.menu,
+.ipucu .dugme {
   pointer-events: auto;
 }
 
@@ -99,9 +102,43 @@ button {
   white-space: nowrap;
 }
 
+.puan-satir {
+  display: flex;
+  align-items: baseline;
+  gap: var(--bosluk-2);
+  margin: 0;
+}
+
 .puan {
   font-size: var(--yazi-altbaslik);
   font-weight: var(--agirlik-kalin);
+}
+
+/* Puan artışı: eşya oturunca kısa süre görünür. Puanın kendisi hemen güncellenir, bu yalnız vurgudur. */
+.puan-artis {
+  color: var(--metin-kazanc);
+  font-size: var(--yazi-govde);
+  font-weight: var(--agirlik-kalin);
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transform: translateY(var(--artis-kayma));
+  transition:
+    opacity var(--sure-hizli) var(--egri-varsayilan) var(--gecikme-sifir),
+    transform var(--sure-orta) var(--egri-varsayilan) var(--gecikme-sifir);
+}
+
+.puan-artis[data-gorunur] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Bu eşya sırasının en iyi sonucu ve sıradaki hedef. Üst şeritte kendi satırında durur. */
+.tur-bilgi {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--metin-ikincil);
+  font-size: var(--yazi-kucuk);
+  line-height: var(--satir-siki);
 }
 
 /* Fermuar şimdi çekilirse puanın neden düştüğünü söyler. Boşken de yer tutar, yerleşim oynamaz. */
@@ -116,7 +153,7 @@ button {
 .bolge {
   position: relative;
   min-width: 0;
-  min-height: 0;
+  min-height: var(--bolge-en-az);
 }
 
 .sahne-odak-cizgisi {
@@ -150,14 +187,103 @@ button {
   text-align: center;
 }
 
-/* Sonuç paneli bavulun üstündeki boş bırakma alanında durur. Bavulu örtmez.
-   "Yeni tur" düğmesi alt şerittedir, panel yalnız metin taşır. */
-.sonuc {
+/* İpucu: oyunu durdurmaz. Kutu dokunuşu geçirir, yalnız "Kapat" düğmesi dokunuş alır. */
+.ipucu {
   position: absolute;
   left: var(--bosluk-2);
   right: var(--bosluk-2);
   top: var(--bosluk-2);
+  z-index: var(--katman-ipucu);
   margin: 0 auto;
+  max-width: var(--panel-en-cok);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bosluk-1) var(--bosluk-2);
+  padding: var(--bosluk-1) var(--bosluk-1) var(--bosluk-1) var(--bosluk-3);
+  background-color: var(--yuzey-panel);
+  border-radius: var(--kose-orta);
+  box-shadow: var(--golge-panel);
+  pointer-events: none;
+}
+
+/* Büyük metinde düğme alt satıra, sağa iner. Kutunun ortası dokunuşu geçirmeye devam eder. */
+.ipucu .dugme {
+  margin-left: auto;
+}
+
+.ipucu-metin {
+  flex: 1 1 var(--ipucu-metin-en-az);
+  min-width: 0;
+  margin: 0;
+  font-weight: var(--agirlik-orta);
+  line-height: var(--satir-siki);
+}
+
+/* Menü: ses, titreşim ve yardım. Oyun alanının üstünde açılır, oyunu durdurmaz. */
+.menu {
+  position: absolute;
+  left: var(--bosluk-2);
+  right: var(--bosluk-2);
+  top: var(--bosluk-2);
+  z-index: var(--katman-menu);
+  margin: 0 auto;
+  max-width: var(--panel-en-cok);
+  /* Menü oyun alanından uzunsa kendi içinde kayar. Sayfa taşmaz. */
+  max-height: calc(100% - var(--bosluk-2) - var(--bosluk-2));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bosluk-2);
+  padding: var(--bosluk-3);
+  background-color: var(--yuzey-panel);
+  border-radius: var(--kose-orta);
+  box-shadow: var(--golge-panel);
+}
+
+.menu h2 {
+  margin: 0;
+  font-size: var(--yazi-altbaslik);
+  font-weight: var(--agirlik-kalin);
+  line-height: var(--satir-siki);
+}
+
+.menu-dugmeler {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--dugme-en-az)), 1fr));
+  gap: var(--bosluk-2);
+}
+
+.nasil-liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bosluk-2);
+  margin: 0;
+  padding: var(--bosluk-2) 0 0 var(--bosluk-5);
+  /* Odak çizgisinin yeri hep ayrılıdır. Odak gelince yerleşim oynamaz. */
+  border-top: var(--odak-kalinlik) solid transparent;
+  transition: border-color var(--sure-hizli) var(--egri-varsayilan) var(--gecikme-sifir);
+}
+
+.menu > * {
+  flex-shrink: 0;
+}
+
+/* Liste klavyeyle odaklanır. Ok tuşları menüyü kaydırır. Odak işareti listenin üst kenarında düz bir çizgidir.
+   Liste köşesizdir. Çizgi çevreyi sarmaz. */
+[data-klavye] .nasil-liste:focus-visible {
+  border-top-color: var(--odak-acik);
+}
+
+/* Sonuç paneli bavulun üstündeki boş bırakma alanında durur. Bavulu örtmez.
+   Düğmeler alt şerittedir, panel yalnız metin taşır.
+   Panel akıştadır: büyük metinde oyun alanını uzatır, alt şeridi örtmez. */
+.sonuc {
+  position: relative;
+  z-index: var(--katman-sonuc);
+  width: calc(100% - var(--bosluk-2) - var(--bosluk-2));
+  margin: var(--bosluk-2) auto 0;
   max-width: var(--panel-en-cok);
   display: flex;
   flex-direction: column;
@@ -203,7 +329,12 @@ button {
   column-gap: var(--bosluk-4);
 }
 
-.sonuc-olcum {
+.sonuc p {
+  line-height: var(--satir-siki);
+}
+
+.sonuc-durma,
+.sonuc-hedef {
   font-weight: var(--agirlik-orta);
   font-variant-numeric: tabular-nums;
 }
@@ -309,6 +440,11 @@ button {
   text-decoration-color: var(--odak-devredisi);
 }
 
+/* Sayfa kayıyorsa (büyük metin) bavul panelin altında kalan alana çizilir. Alan burada ayrılır. */
+[data-kayar] .sonuc {
+  margin-bottom: var(--bolge-en-az);
+}
+
 /* Kısa ve yatay ekran: düğmeler sağ sütuna geçer, oyun alanı tam boy kalır.
    İstisna: medya sorgusu var() okuyamaz. 32rem eşiği bu yüzden burada yazılıdır. */
 @media (orientation: landscape) and (max-height: 32rem) {
@@ -321,21 +457,32 @@ button {
   .bolge {
     grid-column: 1;
     grid-row: 1 / span 2;
+    min-height: 0;
+  }
+
+  [data-kayar] .sonuc {
+    margin-bottom: 0;
   }
 
   .ust {
     grid-column: 2;
     grid-row: 1;
     flex-direction: column;
+    flex-wrap: nowrap;
     align-items: stretch;
     padding-right: max(var(--bosluk-3), env(safe-area-inset-right));
+  }
+
+  .tur-bilgi {
+    flex-basis: auto;
   }
 
   .puan-kutu {
     margin-right: 0;
   }
 
-  .sonuc {
+  .sonuc,
+  .menu {
     max-width: var(--panel-genis);
   }
 
@@ -351,6 +498,7 @@ button {
 
 @media (forced-colors: active) {
   [data-klavye] .dugme:focus-visible,
+  [data-klavye] .nasil-liste:focus-visible,
   [data-klavye] #sahne:focus-visible {
     outline: var(--odak-zorunlu-kalinlik) solid CanvasText;
   }
@@ -362,7 +510,33 @@ button {
 
 @media (prefers-reduced-motion: reduce) {
   .dugme,
-  .sahne-odak-cizgisi {
+  .sahne-odak-cizgisi,
+  .nasil-liste,
+  .puan-artis {
     transition-duration: var(--sure-azaltilmis);
   }
+
+  /* Puan artışı yerinde belirir, kaymaz. */
+  .puan-artis {
+    transform: none;
+  }
 }
+
+.uygulama, .sayfa {
+  padding-left: var(--ga-sol);
+  padding-right: var(--ga-sag);
+  overflow-wrap: anywhere;
+}
+.sayfa {
+  max-width: var(--panel-genis);
+  margin: auto;
+  padding: calc(var(--bosluk-4) + var(--ga-ust)) calc(var(--bosluk-4) + var(--ga-sag))
+    calc(var(--bosluk-4) + var(--ga-alt)) calc(var(--bosluk-4) + var(--ga-sol));
+}
+a.dugme { text-decoration: none; }
+.puan-satir { flex-wrap: wrap; }
+.puan, .puan-alt { white-space: normal; }
+#dil .dil-secici, #dil .dil-secici-dugme { width: 100%; }
+#dil .dil-secici-dugme { flex-wrap: wrap; }
+#dil .dil-secici-liste { position: static; display: none; }
+#dil [data-acik] .dil-secici-liste { display: block; }

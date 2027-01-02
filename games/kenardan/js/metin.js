@@ -1,121 +1,157 @@
-// Kenardan: ekran metinleri. Yalın Türkçe, "siz" hitabı. Noktalı virgül ve uzun çizgi kullanılmaz.
-// Bu modül DOM kullanmaz. Testler metinleri buradan okur.
+// Kenardan: ekran metinleri. Cümleler diller/<kod>.json içindedir. Türkçe kaynak dildir.
+// Bu modül cümle yazmaz: anahtarı seçer, sayıları ve adları yerine koyar. Çeviri için yalnız diller/ değişir.
+// index.html yalnız anahtar taşır (data-m), metni js/ana.js yerleştirir. Bu modül DOM kullanmaz.
+// M nesnesinin biçimi sabittir. Değerler her okumada geçerli dilden gelir: dil değişince M de değişir.
 
-const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']
-const GUNLER = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi']
-const KENAR = { '>': 'Soldan', '<': 'Sağdan', v: 'Üstten', '^': 'Alttan' }
-const YONE = { '>': 'sağa', '<': 'sola', v: 'aşağı', '^': 'yukarı' }
-const RENKLER = ['', 'kiremit', 'zeytin', 'deniz camı', 'hardal', 'erik', 'ortak']
+let t = (anahtar) => '[' + anahtar + ']'
+let tarihBicimi = (gun) => gun.toDateString()
+
+/** Metin kaynağını bağlar. kaynak: { t(anahtar, degerler), tarih(Date) }. Tarayıcıda kabuk/dil.mjs nesnesidir. */
+export function metinBagla(kaynak) {
+  t = (anahtar, degerler) => kaynak.t(anahtar, degerler)
+  tarihBicimi = (gun) => kaynak.tarih(gun)
+}
+
+const YON = { '>': 'sag', '<': 'sol', v: 'asagi', '^': 'yukari' }
+const RENKLER = ['', 'kiremit', 'zeytin', 'deniz', 'hardal', 'erik', 'ortak']
 
 const coz = (hamle) => {
   const m = /^([SK])(\d+)([<>v^])$/.exec(String(hamle))
-  return m ? { satir: m[1] === 'S', sira: m[2], yon: m[3] } : { satir: true, sira: '1', yon: '>' }
+  return m ? { satir: m[1] === 'S', sira: Number(m[2]), yon: m[3] } : { satir: true, sira: 1, yon: '>' }
 }
 // "Soldan 3. satır", "Üstten 2. sütun"
 const sira = (hamle) => {
   const h = coz(hamle)
-  return `${KENAR[h.yon]} ${h.sira}. ${h.satir ? 'satır' : 'sütun'}`
+  return t(`sira.${YON[h.yon]}`, { n: h.sira })
 }
-// "3. satırı sağa", "2. sütunu aşağı"
-const siraYone = (hamle) => {
-  const h = coz(hamle)
-  return `${h.sira}. ${h.satir ? 'satırı' : 'sütunu'} ${YONE[h.yon]}`
-}
-const yone = (hamle) => YONE[coz(hamle).yon]
-const renk = (no) => RENKLER[no] || 'ortak'
+// "sağa", "aşağı"
+const yone = (hamle) => t(`yon.${YON[coz(hamle).yon]}`)
+const renk = (no) => t(`renk.${RENKLER[no] || 'ortak'}`)
 
-/** "YYYY-AA-GG" metnini "1 Ocak 2027 Cuma günü" biçiminde yazar. */
+/** Düz metin taşıyan anahtarlardan canlı bir nesne kurar. Her okuma geçerli dili verir. */
+const duz = (on, adlar, ek = {}) => Object.assign(Object.defineProperties({}, Object.fromEntries(adlar.map((ad) => [ad, { enumerable: true, get: () => t(on + ad) }]))), ek)
+const yonTablosu = (on) => Object.defineProperties({}, Object.fromEntries(Object.entries(YON).map(([isaret, ad]) => [isaret, { enumerable: true, get: () => t(on + ad) }])))
+const liste = (anahtar) => ({ enumerable: true, get: () => t(anahtar).split('\n') })
+
+/** "YYYY-AA-GG" metnini geçerli dilin uzun tarihiyle yazar. Türkçede: "1 Ocak 2027 Cuma günü". */
 export function tarihYaz(tarih) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(tarih))
   if (!m) return ''
-  const g = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
-  return `${g.getDate()} ${AYLAR[g.getMonth()]} ${g.getFullYear()} ${GUNLER[g.getDay()]} günü`
+  return tarihBicimi(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])))
 }
 
-export const M = {
-  bolum: (no) => `Bölüm ${no}`,
-  gunluk: 'Günün tepsisi',
-  ozel: 'Deneme tepsisi',
-  perde: (no, ad) => `Perde ${no}: ${ad}`,
-  tahtaAdi: (w, h) => `Oyun tahtası. ${h} satır, ${w} sütun.`,
+// Tanıtım adımı. talimat: oyuncudan bir iş ister (en çok 10 kelime). Değilse açıklamadır (en çok 15 kelime).
+// Her adım tek cümle ve tek düşüncedir.
+const adim = (anahtar, talimat = false) => ({ talimat, yaz: (izin) => t(anahtar, { izin }) })
+const adimlar = (no, turler) => turler.map((talimat, i) => adim(`ogretici.${no}.${i}`, talimat))
 
-  baslangic: (izin) => (izin > 0 ? `Tepsiyi boşaltın. En çok ${izin} taş kalabilir.` : 'Tepsiyi boşaltın.'),
-  // İlk üç bölüm terimleri ilk görüldükleri yerde açıklar: fiske, boş fiske, usta.
+const ekran = duz('ekran.', [
+  'bolumAcYardim', 'menuAc', 'tahtaYardim', 'geriAl', 'yeniden', 'bitir', 'ipucu', 'yonler', 'vazgec', 'sonucGeri', 'sonucGec', 'menuBaslik', 'devam', 'bolumler', 'ayarlar',
+  'ses', 'titresim', 'azHareket', 'azHareketNot', 'rahat', 'rahatNot', 'sinirsiz', 'sinirsizNot', 'onizleme', 'onizlemeNot', 'tekBasis', 'tekBasisNot', 'nasil', 'klavye', 'kapat',
+])
+Object.defineProperties(ekran, { kurallar: liste('ekran.kurallar'), klavyeListe: liste('ekran.klavyeListe') })
+
+export const M = duz('', ['ad', 'gunluk', 'ozel', 'kaydirin', 'donus', 'hazirlaniyor', 'gunlukHata', 'ret', 'onizleRet', 'vazgecildi', 'oneriYok', 'geriAlYok', 'bastan', 'bastanGeriVar', 'bastanGeriAlindi', 'titresimYok', 'titresimVar'], {
+  bolum: (no) => t('bolum', { n: Number(no) }),
+  perde: (no) => t('perde', { n: no, ad: t(`perde.ad.${no}`) }),
+  tahtaAdi: (w, h) => t('tahtaAdi', { w, h }),
+  tarih: tarihYaz,
+
+  // index.html içindeki sabit metinler. Anahtar HTML'de data-m, data-m-ad ya da data-m-liste ile verilir.
+  ekran,
+  // Ortak kabuğun hazır metinleri: dil, çıkış onayı, güncelleme, çevrimdışı, paylaşım, gizlilik.
+  kabuk: duz('kabuk.', ['paylas', 'kopyalandi', 'cevrimdisi', 'geri']),
+  cikis: duz('kabuk.cikis.', ['soru', 'evet', 'hayir']),
+  guncelleme: duz('kabuk.guncelleme.', ['hazir', 'yenile']),
+  gizlilik: duz('kabuk.gizlilik.', ['baslik']),
+  paylasMetni: (centik, enCok) => t('paylas.metin', { centik, enCok }),
+  paylasYok: () => t('paylas.yok'),
+
+  // Başlıktaki iki öbek. Görünen parça kısadır, ekran okuyucu tam cümleyi okur.
+  sayac: duz('sayac.', ['fiske', 'tas', 'ustaAsildi', 'izinTamam'], {
+    usta: (n) => t('sayac.usta', { n }),
+    kalan: (n) => t('sayac.kalan', { n }),
+    izin: (n) => t('sayac.izin', { n }),
+    fazla: (n) => t('sayac.fazla', { n }),
+    fiskeTam: (harcanan, usta, kalan) => t('sayac.fiskeTam', { harcanan, usta, kalan }),
+    fiskeTamAsildi: (harcanan, usta, kalan) => t('sayac.fiskeTamAsildi', { harcanan, usta, kalan }),
+    tasTam: (kalan, izin) => t('sayac.tasTam', { kalan, izin }),
+    tasTamIzinde: (kalan, izin) => t('sayac.tasTamIzinde', { kalan, izin }),
+  }),
+
+  baslangic: (izin) => (izin > 0 ? t('baslangic.izinli', { izin }) : t('baslangic')),
+  // İlk üç bölüm terimleri ilk görüldükleri yerde açıklar. Adım numarası yapılan hamle sayısıdır.
   ogretici: {
-    1: () => 'Bir sırayı kaydırın. Her kaydırma 1 fiske harcar.',
-    2: () => 'Tek taş gitmez. Kaydırın, taşlar yan yana gelsin.',
-    3: (izin) => `En çok ${izin} taş kalabilir. Usta, bilinen en az fiske sayısıdır.`,
+    1: adimlar(1, [true, false, false]),
+    2: adimlar(2, [true, false, false]),
+    3: adimlar(3, [false, false, false]),
   },
-  kaydirin: 'Parmağınızı bir sıra boyunca kaydırın.',
-  donus: 'Son turunuzun sonucu duruyor.',
-  yeniOrtak: 'Yeni: ortak taş. Beş taşlı grup gidince kalır. Her renge uyar.',
-  yeniKazik: 'Yeni: kazık. Kaymaz ve gitmez. Fiskeyi durdurur.',
-  hazirlaniyor: 'Günün tepsisi hazırlanıyor.',
-  gunlukHata: 'Günün tepsisi açılamadı. Bölümlerden devam edebilirsiniz.',
+  // Ortak taş ve kazık: cümle, öğe tahtada ilk kez işe karışana kadar gösterilir. Sonra ikinci cümle bir kez söylenir.
+  ortakTanitim: { bekleyen: adim('ortakTanitim.bekleyen'), karisti: adim('ortakTanitim.karisti') },
+  kazikTanitim: { bekleyen: adim('kazikTanitim.bekleyen'), isabet: adim('kazikTanitim.isabet'), dayandi: adim('kazikTanitim.dayandi') },
 
   // Kısa metin ekranda görünür. Tam metin ekran okuyucuya gider: sıra, sonuç ve kalan sayılar.
-  gittiKisa: (n, renkNo) => `${n} ${renk(renkNo)} taş gitti.`,
-  gittiOrtakKisa: (n, renkNo) => `${n} ${renk(renkNo)} taş gitti. Yerinde ortak taş kaldı.`,
-  bosKisa: (hamle) => `Taş gitmedi. Tahta ${yone(hamle)} kaydı. 1 fiske harcandı.`,
-  hamleTam: (hamle, kisa, kalan, fiske) => `${sira(hamle)}. ${kisa} ${kalan} taş, ${fiske} fiske kaldı.`,
-  ret: 'Bu hamle tahtayı değiştirmiyor. Fiske harcanmadı.',
-  onizleGider: (hamle, n, renkNo) => `${n} ${renk(renkNo)} taş gidecek. Tahta ${yone(hamle)} kayacak.`,
-  onizleBos: (hamle) => `Taş gitmeyecek. Tahta ${yone(hamle)} kayacak. 1 fiske harcanır.`,
-  onizleRet: 'Bu hamle tahtayı değiştirmiyor.',
-  onizleTam: (hamle, kisa) => `${sira(hamle)}. ${kisa}`,
-  yonAdi: { '>': 'Sağa kaydırın', '<': 'Sola kaydırın', v: 'Aşağı kaydırın', '^': 'Yukarı kaydırın' },
-  yonYolla: { '>': 'Sağa yollayın', '<': 'Sola yollayın', v: 'Aşağı yollayın', '^': 'Yukarı yollayın' },
-  yonKapali: { '>': 'Sağa kaydırmak tahtayı değiştirmiyor', '<': 'Sola kaydırmak tahtayı değiştirmiyor', v: 'Aşağı kaydırmak tahtayı değiştirmiyor', '^': 'Yukarı kaydırmak tahtayı değiştirmiyor' },
-  yonSecin: (x, y) => `${y}. satır, ${x}. sütun seçili. Bir yön seçin.`,
-  vazgecildi: 'Seçim kapatıldı.',
-  imlec: (x, y, icerik) => `${y}. satır, ${x}. sütun. ${icerik}.`,
-  hucre: { bos: 'Boş', ortak: 'Ortak taş', kazik: 'Kazık', tas: (renkNo) => `${renk(renkNo)} taş` },
-  oneri: (hamle) => `Öneri: ${siraYone(hamle)} kaydırın.`,
-  oneriYok: 'Bu tahtada önerecek hamle kalmadı. Geri alabilir ya da baştan alabilirsiniz.',
-  geriAlindi: (kalan) => (kalan >= 0 ? `Son hamle geri alındı. ${kalan} geri alma hakkınız kaldı.` : 'Son hamle geri alındı.'),
-  geriAlYok: 'Geri alma hakkınız bitti. Baştan alabilirsiniz.',
-  bastan: 'Tahta baştan açıldı.',
-  bastanGeriVar: 'Tahta baştan açıldı. İsterseniz geri alabilirsiniz.',
-  bastanGeriAlindi: 'Baştan alma geri alındı. Kaldığınız yerdesiniz.',
-
-  dugme: {
-    geriAl: (kalan) => (kalan >= 0 ? `Geri alın (${kalan})` : 'Geri alın'),
-    bastanGeri: 'Baştan almayı geri alın',
-    tahtayaBak: 'Tahtaya bakın',
-    sonucuGoster: 'Sonucu gösterin',
-    sonraki: 'Sonraki bölüm',
-    yenidenDene: 'Yeniden deneyin',
-    bolumlereDon: 'Bölümlere dönün',
-    tekrar: 'Yeniden oynayın',
-    daha: 'Daha az fiskeyle deneyin',
+  gittiKisa: (n, renkNo) => t('gittiKisa', { n, renk: renk(renkNo) }),
+  gittiOrtakKisa: (n, renkNo) => t('gittiOrtakKisa', { n, renk: renk(renkNo) }),
+  bosKisa: (hamle) => t('bosKisa', { yon: yone(hamle) }),
+  // Yanına ikinci bir cümle gelecekse kısa biçim kullanılır. Satır iki satırı geçmez.
+  bosEnKisa: (hamle) => t('bosEnKisa', { yon: yone(hamle) }),
+  hamleTam: (hamle, kisa, kalan, fiske) => t('hamleTam', { sira: sira(hamle), kisa, kalan, fiske }),
+  onizleGider: (hamle, n, renkNo) => t('onizleGider', { n, renk: renk(renkNo), yon: yone(hamle) }),
+  onizleBos: (hamle) => t('onizleBos', { yon: yone(hamle) }),
+  onizleTam: (hamle, kisa) => t('onizleTam', { sira: sira(hamle), kisa }),
+  yonAdi: yonTablosu('yonAdi.'),
+  yonYolla: yonTablosu('yonYolla.'),
+  yonKapali: yonTablosu('yonKapali.'),
+  yonSecin: (x, y) => t('yonSecin', { x, y }),
+  imlec: (x, y, icerik) => t('imlec', { x, y, icerik }),
+  hucre: duz('hucre.', ['bos', 'ortak', 'kazik'], { tas: (renkNo) => t('hucre.tas', { renk: renk(renkNo) }) }),
+  oneri: (hamle) => {
+    const h = coz(hamle)
+    return t(h.satir ? 'oneri.satir' : 'oneri.sutun', { n: h.sira, yon: yone(hamle) })
   },
+  geriAlindi: (kalan) => (kalan >= 0 ? t('geriAlindi.kalan', { kalan }) : t('geriAlindi')),
 
-  sonuc: {
-    usta: 'Usta işi',
-    temiz: 'Tepsi boş',
-    gecti: 'Geçtiniz',
-    olmadi: 'Olmadı',
-    ustaAciklama: (fiske) => `Tepsiyi ${fiske} fiskede boşalttınız. Bilinen en az sayı bu.`,
-    temizAciklama: (fiske, usta) => `Tepsiyi ${fiske} fiskede boşalttınız. Usta sayısı ${usta}.`,
-    gectiAciklama: (kalan) => `${kalan} taş kaldı. Tepsiyi boşaltırsanız ikinci çentiği alırsınız.`,
-    olmadiAciklama: (kalan, izin) => (izin > 0 ? `${kalan} taş kaldı. En çok ${izin} taş kalabilir.` : `${kalan} taş kaldı. Tepsi boşalmalı.`),
-    centik: (n) => `3 çentikten ${n}`,
-    puan: (p) => `Puan ${p}`,
-    rekor: (p) => `Rekorunuz ${p}`,
-    yeniRekor: 'Yeni rekor',
-    sonBolum: 'Bütün bölümleri açtınız. Günün tepsisi her gün yenilenir.',
-  },
+  // Karar anları. Her biri bir turda en çok bir kez söylenir.
+  an: duz('an.', ['sonFiske', 'izin', 'ustaAsildi']),
 
-  bolumler: {
-    ad: (no, centik) => (centik > 0 ? `Bölüm ${no}, ${centik} çentik` : `Bölüm ${no}, henüz geçilmedi`),
-    kilitli: (no) => `Bölüm ${no}, kilitli`,
-    kilitNotu: (no, onceki) => `Bölüm ${no} kilitli. Önce Bölüm ${onceki} geçilmeli.`,
-    gunluk: (tarih) => `Günün tepsisi, ${tarih}`,
-    gunlukSonuc: (centik, puan) => (centik > 0 ? `Bugün ${centik} çentik aldınız. Puanınız ${puan}.` : `Bugün denediniz. Puanınız ${puan}.`),
-    gunlukYeni: 'Bugün henüz oynamadınız.',
-    toplam: (centik, enCok) => `${enCok} çentikten ${centik} sizde.`,
-  },
+  dugme: duz('dugme.', ['bastanGeri', 'tahtayaBak', 'sonucuGoster', 'sonraki', 'yenidenDene', 'bolumlereDon', 'tekrar', 'daha', 'bosalt'], {
+    geriAl: (kalan) => (kalan >= 0 ? t('dugme.geriAl.kalan', { kalan }) : t('ekran.geriAl')),
+  }),
 
-  titresimYok: 'Bu cihaz titreşimi desteklemiyor.',
-  titresimVar: 'Taşlar gidince telefon kısa titrer.',
-}
+  sonuc: duz('sonuc.', ['usta', 'temiz', 'gecti', 'olmadi', 'yeniRekor', 'sonBolum'], {
+    ustaAciklama: (fiske) => t('sonuc.ustaAciklama', { fiske }),
+    temizAciklama: (fiske, usta) => t('sonuc.temizAciklama', { fiske, usta }),
+    gectiAciklama: (kalan, izin) => t('sonuc.gectiAciklama', { kalan, izin }),
+    olmadiAciklama: (kalan, izin) => (izin > 0 ? t('sonuc.olmadiAciklama.izinli', { kalan, izin }) : t('sonuc.olmadiAciklama', { kalan })),
+    // Sıradaki hedef: her sonuçta tek cümle.
+    hedefOlmadi: (fazla) => t('sonuc.hedefOlmadi', { fazla }),
+    hedefGecti: (kalan) => t('sonuc.hedefGecti', { kalan }),
+    hedefTemiz: (fark) => t('sonuc.hedefTemiz', { fark }),
+    enIyiYeni: (fiske) => t('sonuc.enIyiYeni', { fiske }),
+    enIyiEsit: (fiske) => t('sonuc.enIyiEsit', { fiske }),
+    enIyiGeride: (enIyi) => t('sonuc.enIyiGeride', { enIyi }),
+    centik: (n) => t('sonuc.centik', { n }),
+    puan: (p) => t('sonuc.puan', { p }),
+    rekor: (p) => t('sonuc.rekor', { p }),
+  }),
+
+  bolumler: duz('bolumler.', ['gunlukYeni'], {
+    ad: (no, centik) => (centik > 0 ? t('bolumler.ad', { no, centik }) : t('bolumler.ad.yeni', { no })),
+    // Erişilebilir adın devamı ve düğmede görünen kısa not.
+    adEnIyi: (fiske) => t('bolumler.adEnIyi', { fiske }),
+    adEnAzKalan: (kalan) => t('bolumler.adEnAzKalan', { kalan }),
+    adUsta: (usta) => t('bolumler.adUsta', { usta }),
+    notTemiz: (fiske, usta) => t('bolumler.notTemiz', { fiske, usta }),
+    notGecti: (kalan, usta) => t('bolumler.notGecti', { kalan, usta }),
+    notUsta: (usta) => t('bolumler.notUsta', { usta }),
+    kilitli: (no) => t('bolumler.kilitli', { no }),
+    kilitNotu: (no, onceki) => t('bolumler.kilitNotu', { no, onceki }),
+    gunluk: (tarih) => t('bolumler.gunluk', { tarih }),
+    gunlukSonuc: (centik, puan) => (centik > 0 ? t('bolumler.gunlukSonuc', { centik, puan }) : t('bolumler.gunlukSonuc.yok', { puan })),
+    toplam: (centik, enCok) => t('bolumler.toplam', { centik, enCok }),
+  }),
+
+  // Kayıt durumu. Oyuncuya bir kez söylenir, menüdeki not kalıcıdır.
+  kayit: duz('kayit.', ['cihazda', 'yazilamadi', 'yazilamiyor', 'yeniSurum', 'okunamadi']),
+})

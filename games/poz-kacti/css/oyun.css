@@ -76,6 +76,10 @@ figure {
   /* Bildirim kendine yer açarken sahne küçülmez. Sayfa bildirim kadar uzar. */
   min-height: calc(100vh + var(--bildirim-pay));
   min-height: calc(100dvh + var(--bildirim-pay));
+  /* Güvenli alan: çentik ve sistem çubukları içeriği örtmez. Üst ve alt pay başlıkta ve paneldedir,
+     sahne ekranın üstüne kadar uzanır. Yan paylar bütün oyunu içeri alır. */
+  padding-left: var(--ga-sol);
+  padding-right: var(--ga-sag);
 }
 
 #vizor {
@@ -167,6 +171,27 @@ figure {
     visibility: visible;
   }
 
+  /* Yan sütun dardır. "Yeniden çekin" kendi satırına iner ve yalnız gerektiğinde yer tutar.
+     Üstündeki "Basılı tutun" düğmesi yine yerinden oynamaz. */
+  .dugme-hizli {
+    flex: 1 1 100%;
+  }
+
+  .dugme-hizli[data-gizli] {
+    display: none;
+  }
+
+  /* Yan sütunda netlik satırı yalnız sonuçta yer tutar. Sahne yan sütundan etkilenmez, çekim sırasında yer kazanılır. */
+  #oyun:not([data-faz='bitti']) .netlik-satir {
+    display: none;
+  }
+
+  /* Dar yan sütunda durum başlığı iki satıra iner. Yeri hep iki satırdır: çizgi durup kalkarken
+     başlık uzayıp kısalmaz, düğmeler parmağın altında kaymaz. */
+  #oyun[data-faz] #durum {
+    min-height: calc(var(--yazi-govde) * var(--satir) * var(--sayi-durum-satir));
+  }
+
   /* Sığmayan kumanda ezilmez. Panel kendi içinde kayar. */
   #panel {
     overflow-y: auto;
@@ -203,17 +228,26 @@ figure {
   cursor: pointer;
 }
 
+/* Başlık yazısı ve Ayarlar düğmesi yan yanadır. Düğmenin yazısı uzunsa ya da yazı büyükse düğme alt satıra iner,
+   başlığın üstüne binmez. */
 #ust {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: flex-end;
   gap: var(--b-1) var(--b-3);
   padding: var(--b-1) var(--b-3);
-  padding-top: max(var(--b-1), env(safe-area-inset-top));
+  padding-top: calc(var(--b-1) + var(--ga-ust));
 }
 
 .ust-yazi {
+  flex: 1 1 var(--ust-yazi-taban);
   min-width: 0;
+}
+
+#ust .dugme {
+  flex: none;
+  max-width: 100%;
 }
 
 .ust-satir {
@@ -329,6 +363,98 @@ figure {
   background: var(--yuzey-saydam);
 }
 
+/* Netlik satırı: yeri her fazda ayrılıdır, sonuçta dolar. Sahne sonuç gelince yerinden oynamaz. */
+.netlik-satir {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--b-3);
+  min-height: calc(var(--yazi-govde) * var(--satir));
+  margin-bottom: var(--b-1);
+  font-weight: var(--agirlik-kalin);
+  line-height: var(--satir);
+}
+
+#oyun:not([data-faz='bitti']) .netlik-satir > * {
+  visibility: hidden;
+}
+
+.netlik-en-iyi {
+  margin-inline-start: auto;
+  font-weight: var(--agirlik-orta);
+}
+
+/* Yıldız şekildir, kazanılmamış yıldız küçük noktadır. Ayrım renge dayanmaz. */
+.yildizlar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--b-0);
+}
+
+.yildiz-im {
+  display: block;
+  width: var(--yildiz-bos);
+  height: var(--yildiz-bos);
+  margin: var(--yildiz-bos-pay);
+  border-radius: var(--kose-tam);
+  background: currentColor;
+}
+
+.yildiz-im[data-dolu] {
+  width: var(--yildiz);
+  height: var(--yildiz);
+  margin: 0;
+  border-radius: var(--kose-0);
+  clip-path: var(--sekil-yildiz);
+}
+
+.netlik-satir .yildiz-im {
+  margin: var(--yildiz-buyuk-bos-pay);
+}
+
+.netlik-satir .yildiz-im[data-dolu] {
+  width: var(--yildiz-buyuk);
+  height: var(--yildiz-buyuk);
+  margin: 0;
+}
+
+/* Bırakma ipucu: hazır ekranında ve süren çekimde şeridin yerinde durur. Sahneyi ve düğmeleri örtmez.
+   Dikeyde şerit gizlidir, ipucu kendi zeminiyle görünür. */
+.ipucu-satir {
+  display: flex;
+  align-items: center;
+  gap: var(--b-4);
+  min-height: calc(var(--serit-yukseklik) + var(--yazi-govde) * var(--satir) + var(--b-1));
+  padding: var(--b-1) var(--b-4);
+  border-radius: var(--kose-2);
+  background: var(--yuzey-ust);
+  color: var(--metin);
+  font-weight: var(--agirlik-orta);
+  line-height: var(--satir);
+  visibility: visible;
+}
+
+/* Şekil: çizgi durunca sahnede beliren duraklama işaretiyle aynıdır. */
+.ipucu-sekil {
+  display: inline-flex;
+  flex: none;
+  gap: var(--ipucu-cubuk-en);
+  color: var(--birincil);
+}
+
+.ipucu-sekil::before,
+.ipucu-sekil::after {
+  content: '';
+  width: var(--ipucu-cubuk-en);
+  height: var(--ipucu-cubuk-boy);
+  background: currentColor;
+}
+
+#oyun[data-ipucu] .serit-yol,
+#oyun[data-ipucu] .netlik-satir {
+  display: none;
+}
+
 .serit-yol {
   position: relative;
   min-height: var(--serit-yukseklik);
@@ -341,7 +467,7 @@ figure {
 
 .serit-satir {
   display: grid;
-  grid-template-columns: var(--serit-satir) minmax(0, 1fr);
+  grid-template-columns: var(--serit-satir) minmax(0, 1fr) var(--serit-metin-en);
   align-items: center;
   height: var(--serit-satir);
 }
@@ -360,6 +486,48 @@ figure {
   position: relative;
   height: 100%;
   background: var(--kagit-koyu);
+}
+
+/* Satırın sonucu: geçerli çekimin tepe anına uzaklığı ya da "Kaçtı". */
+.serit-metin {
+  padding-left: var(--b-3);
+  font-size: var(--yazi-kucuk);
+  font-weight: var(--agirlik-orta);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--satir-tek);
+  white-space: nowrap;
+}
+
+/* Yazı sütuna sığmıyorsa sarar. Satır yazı kadar uzar, iz kendi boyunda kalır. */
+#serit[data-sarili] .serit-satir {
+  height: auto;
+  min-height: var(--serit-satir);
+}
+
+#serit[data-sarili] .serit-satir[data-tek] {
+  min-height: var(--serit-yukseklik);
+}
+
+#serit[data-sarili] .serit-iz {
+  height: var(--serit-satir);
+}
+
+#serit[data-sarili] .serit-satir[data-tek] .serit-iz {
+  height: var(--serit-yukseklik);
+}
+
+#serit[data-sarili] .serit-metin {
+  white-space: normal;
+}
+
+/* Tepe işareti: pencerenin en net anı. Açık renkli dik çizgi koyu bandı böler. */
+.serit-tepe {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--serit-tepe-en);
+  translate: -50% 0;
+  background: var(--yuzey-ust);
 }
 
 /* Sıçrayış penceresi dolu banttır. Sahte pencere taralıdır ve çerçevelidir. Ayrım tona dayanmaz. */
@@ -421,7 +589,7 @@ figure {
 .serit-katman {
   position: absolute;
   left: var(--serit-satir);
-  right: 0;
+  right: var(--serit-metin-en);
   top: 0;
   bottom: 0;
   pointer-events: none;
@@ -446,7 +614,7 @@ figure {
   position: absolute;
   left: var(--serit-satir);
   top: 50%;
-  width: calc(100% - var(--serit-satir));
+  width: calc(100% - var(--serit-satir) - var(--serit-metin-en));
   height: max(100%, var(--dokunma));
   min-height: var(--dokunma);
   margin: 0;
@@ -490,7 +658,7 @@ figure {
 .serit-odak {
   position: absolute;
   left: var(--serit-satir);
-  right: 0;
+  right: var(--serit-metin-en);
   bottom: calc(var(--b-2) * -1);
   height: var(--odak-kalinlik);
   background: var(--odak);
@@ -508,7 +676,7 @@ figure {
   flex-direction: column;
   gap: var(--b-2);
   padding: var(--b-2) var(--b-3);
-  padding-bottom: max(var(--b-2), env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--b-2) + var(--ga-alt));
   background: var(--yuzey);
 }
 
@@ -666,8 +834,19 @@ figure {
 }
 
 #tut {
+  padding-block: 0;
   touch-action: none;
   -webkit-touch-callout: none;
+}
+
+/* Kaçan pozdan sonra tek dokunuşla yeniden çekim. Yeri hep ayrılıdır: görünmezken de yer tutar.
+   Böylece "Basılı tutun" düğmesi parmağın altında yer değiştirmez. */
+.dugme-hizli {
+  flex: 0 1 auto;
+}
+
+.dugme-hizli[data-gizli] {
+  visibility: hidden;
 }
 
 /* Basma alanı ilk bakışta kendini gösterir. Boyut değişmez, yalnız işaret yanıp söner. */
@@ -704,7 +883,7 @@ figure {
 .dugme-album {
   flex-direction: row;
   gap: var(--b-3);
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .yuvalar {
@@ -812,19 +991,9 @@ figure {
   background: var(--kagit-acik);
 }
 
-/* Çözülen sahnede küçük yıldız vardır. */
-.kare-yildiz {
-  display: block;
-  width: var(--yildiz);
-  height: var(--yildiz);
+/* Her karede üç şekil vardır: kazanılan yıldız, kazanılmayan nokta. */
+.kare .yildizlar {
   margin-top: var(--b-1);
-  background: currentColor;
-  clip-path: var(--sekil-yildiz);
-  visibility: hidden;
-}
-
-.kare[data-cozuldu='true'] .kare-yildiz {
-  visibility: visible;
 }
 
 /* Seçili sahne: sarı zemin ve kalın, büyük rakam. Odak göstergesinden farklıdır. */
@@ -839,7 +1008,8 @@ figure {
   display: flex;
   align-items: center;
   gap: var(--b-3);
-  padding: var(--b-1) var(--b-1) var(--b-1) var(--b-4);
+  padding-block: var(--b-1);
+  padding-inline: var(--b-4) var(--b-1);
   border-radius: var(--kose-2);
   background: var(--yuzey-ust);
   /* Panel kayarken bildirim devam okunun altında kalmaz. */
@@ -858,8 +1028,10 @@ figure {
 /* --- Pencereler --------------------------------------------------------------
    İçerik kayar, alttaki Kapat satırı kaymaz. Kapat her ekranda görünür. */
 dialog {
-  width: min(100vw - var(--pencere-kenar), var(--pencere-en));
-  max-height: calc(100dvh - var(--pencere-kenar));
+  /* Pencere güvenli alanın içinde ortalanır. */
+  inset: var(--ga-ust) var(--ga-sag) var(--ga-alt) var(--ga-sol);
+  width: min(100vw - var(--pencere-kenar) - var(--ga-sol) - var(--ga-sag), var(--pencere-en));
+  max-height: calc(100dvh - var(--pencere-kenar) - var(--ga-ust) - var(--ga-alt));
   padding: 0;
   border: 0;
   border-radius: var(--kose-3);
@@ -915,7 +1087,7 @@ dialog p {
   font-family: inherit;
   font-size: var(--yazi-baslik);
   font-weight: var(--agirlik-orta);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -925,7 +1097,8 @@ dialog p {
   align-items: center;
   gap: var(--b-3);
   min-width: var(--anahtar-en);
-  padding: var(--b-1) var(--b-3) var(--b-1) var(--b-1);
+  padding-block: var(--b-1);
+  padding-inline: var(--b-1) var(--b-3);
   border-radius: var(--kose-tam);
   background: var(--dugme-ikincil);
   font-size: var(--yazi-govde);
@@ -943,7 +1116,7 @@ dialog p {
 /* Açık durumda top sağa geçer ve yazı değişir. Ayrım renge dayanmaz. */
 .anahtar[aria-checked='true'] .anahtar-durum {
   flex-direction: row-reverse;
-  padding: var(--b-1) var(--b-1) var(--b-1) var(--b-3);
+  padding-inline: var(--b-3) var(--b-1);
   background: var(--secili);
   color: var(--secili-metin);
 }
@@ -961,8 +1134,68 @@ dialog p {
   display: flex;
   flex: none;
   justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--b-3);
   padding: var(--b-3) var(--b-5);
   border-top: var(--cizgi) solid var(--kagit-koyu);
+}
+
+/* Bağlantı düğme görünümündedir. Odak göstergesi düğmelerle aynıdır. */
+a.dugme {
+  text-decoration: none;
+}
+
+/* Yeni sürüm bildirimi iki düğme taşır. Dar ekranda düğmeler alt satıra iner. */
+#bildirim[data-eylem] {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+#bildirim[data-eylem] #bildirimMetin {
+  flex-basis: 100%;
+}
+
+/* --- Yön ----------------------------------------------------------------------
+   Sahne, zaman şeridi ve film şeridi zamanı soldan sağa gösterir. Sağdan sola dillerde de yönü değişmez.
+   Başlık, düğmeler ve pencereler dilin yönüne uyar. */
+#vizor,
+.serit-yol,
+.serit-satir,
+#film {
+  direction: ltr;
+}
+
+/* Gizlilik sayfası ve yerel pakette sayfa dışı ekranlar */
+.sayfa {
+  display: grid;
+  /* Tek sütun sayfadan geniş olamaz. Uzun kelime ve e-posta adresi büyük yazıda satır içinde kırılır. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--b-4);
+  justify-items: start;
+  max-width: var(--pencere-en);
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(var(--b-5) + var(--ga-ust)) calc(var(--b-5) + var(--ga-sag)) calc(var(--b-5) + var(--ga-alt)) calc(var(--b-5) + var(--ga-sol));
+  align-content: start;
+  background: var(--yuzey-ust);
+}
+
+.sayfa h1 {
+  font-size: var(--yazi-buyuk);
+  font-weight: var(--agirlik-kalin);
+  line-height: var(--satir);
+}
+
+.sayfa h1,
+.sayfa p {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+.sayfa .dugme {
+  max-width: 100%;
+  white-space: normal;
 }
 
 .album-liste {
@@ -989,13 +1222,14 @@ dialog p {
 }
 
 dialog .album-toplam,
-dialog .album-rekor {
+dialog .album-rekor,
+dialog .album-yildiz {
   color: var(--metin);
   font-size: var(--yazi-baslik);
   font-weight: var(--agirlik-kalin);
 }
 
-.album-rekor {
+.album-yildiz {
   margin-bottom: var(--b-4);
 }
 

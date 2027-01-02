@@ -33,6 +33,7 @@ body[data-akis] {
 h1,
 h2,
 h3,
+h4,
 p,
 dl,
 dd,
@@ -153,7 +154,8 @@ svg {
   text-underline-offset: var(--odak-ofset);
 }
 
-[data-klavye][data-siki] .dugme-arac:focus-visible svg {
+[data-klavye][data-siki] .dugme-arac:focus-visible svg,
+[data-klavye][data-siki] .dugme-yon:focus-visible svg {
   box-shadow: 0 calc(var(--odak-ofset) + var(--odak-kalinlik)) 0 calc(-1 * var(--odak-ofset)) currentColor;
 }
 
@@ -167,9 +169,9 @@ svg {
   block-size: 100vh;
   block-size: 100dvh;
   padding: var(--b-2);
-  padding-block-start: max(var(--b-2), env(safe-area-inset-top));
-  padding-block-end: max(var(--b-2), env(safe-area-inset-bottom));
-  padding-inline: max(var(--b-2), env(safe-area-inset-left)) max(var(--b-2), env(safe-area-inset-right));
+  padding-block-start: max(var(--b-2), var(--ga-ust));
+  padding-block-end: max(var(--b-2), var(--ga-alt));
+  padding-inline: max(var(--b-2), var(--ga-sol)) max(var(--b-2), var(--ga-sag));
 }
 
 .ust {
@@ -282,6 +284,30 @@ svg {
   transition: inset-inline-start var(--sure-yavas) var(--egri);
 }
 
+/* İkinci ve üçüncü tuğlanın eşiği. Hedef çizgisi çubuktan taşar, eşik çizgileri çubuğun içinde kalır: boyla ayrılırlar. */
+.cubuk-esik {
+  position: absolute;
+  inset-block: 0;
+  inline-size: var(--cizgi-kalin);
+  background: var(--c-metin);
+  transition: inset-inline-start var(--sure-yavas) var(--egri);
+}
+
+/* Canlı puan. Formül kural modülündedir, burada yalnız gösterilir. */
+.puan {
+  font-size: var(--yazi-kucuk);
+  font-weight: var(--agirlik-orta);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bitir-puan {
+  display: none;
+  font-weight: var(--agirlik-govde);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .alt-satir {
   display: flex;
   flex-wrap: wrap;
@@ -336,7 +362,10 @@ svg {
   -webkit-user-select: none;
 }
 
+/* İki tuval üst üste durur: altta duran tahta, üstte oynayan katman. */
 .tahta canvas {
+  position: absolute;
+  inset: 0;
   display: block;
   inline-size: 100%;
   block-size: 100%;
@@ -429,6 +458,60 @@ svg {
   }
 }
 
+/* Bağ işareti: nişan yarım duvara bağlanıyorsa düğme bunu yazıyla ve simgeyle söyler. */
+[data-bag] .dugme-tut .alt-yazi {
+  display: block;
+  font-weight: var(--agirlik-orta);
+}
+
+.tut-satir {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--b-1);
+}
+
+.tut-bag {
+  display: none;
+}
+
+[data-bag] .tut-bag {
+  display: block;
+}
+
+/* Kademe işaretleri: tutarken düğmenin alt kenarında üç kutu. Dolu kutu sayısı kademedir, renk taşımaz. */
+.tut-kademe {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: var(--kademe-alt);
+  display: none;
+  justify-content: center;
+  gap: var(--pip-ara);
+  pointer-events: none;
+}
+
+[data-akis] .tut-kademe {
+  display: flex;
+}
+
+/* Tutarken klavye notu görünmez olur ve yerini kademe işaretlerine bırakır. Yer tutmayı sürdürür: düğme metni kaymaz. */
+[data-akis] .dugme-tut .alt-yazi {
+  visibility: hidden;
+}
+
+.tut-kademe span {
+  inline-size: var(--kademe-en);
+  block-size: var(--kademe-boy);
+  border: var(--cizgi-ince) solid currentColor;
+  opacity: var(--kapali-saydamlik);
+}
+
+.tut-kademe span[data-dolu] {
+  background: currentColor;
+  opacity: 1;
+}
+
 [data-akis] .dugme-tut,
 [data-akis] .dugme-tut:hover {
   background: var(--c-islak);
@@ -494,11 +577,13 @@ svg {
 }
 
 /* --- Pencere ------------------------------------------------------------------ */
+/* Pencere güvenli alanın içinde ortalanır: çentik ve sistem çubuğu pencerenin üstüne gelmez (kabuk/guvenli-alan.css). */
 .pencere {
-  inline-size: min(100vw, var(--pencere-en));
+  inset: var(--ga-ust) var(--ga-sag) var(--ga-alt) var(--ga-sol);
+  inline-size: min(100vw - var(--ga-sol) - var(--ga-sag), var(--pencere-en));
   max-inline-size: none;
-  max-block-size: calc(100vh - var(--b-4));
-  max-block-size: calc(100dvh - var(--b-4));
+  max-block-size: calc(100vh - var(--b-4) - var(--ga-ust) - var(--ga-alt));
+  max-block-size: calc(100dvh - var(--b-4) - var(--ga-ust) - var(--ga-alt));
   margin: auto;
   padding: 0;
   border: 0;
@@ -591,6 +676,52 @@ svg {
   gap: var(--b-1);
 }
 
+/* Son günlerde oynanan turlar. Yalnız oynanan günler listelenir. */
+.gunluk-gecmis {
+  display: flex;
+  flex: 1 1 100%;
+  flex-direction: column;
+  gap: var(--b-1);
+  min-inline-size: 0;
+}
+
+.gunluk-gecmis h4 {
+  font-size: var(--yazi-kucuk);
+  font-weight: var(--agirlik-orta);
+}
+
+.gunluk-gecmis ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--b-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--c-metin-soluk);
+  font-size: var(--yazi-kucuk);
+}
+
+.gunluk-gecmis li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--b-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bölüm özeti: toplam tuğla ve usta sayısı. */
+.pafta-ozet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--b-1) var(--b-4);
+  font-weight: var(--agirlik-orta);
+  font-variant-numeric: tabular-nums;
+}
+
+.pafta-ozet:empty {
+  display: none;
+}
+
 /* Bölüm ızgarası */
 .katlar {
   display: flex;
@@ -654,6 +785,17 @@ svg {
 .bolum svg {
   inline-size: var(--simge-kucuk);
   block-size: var(--simge-kucuk);
+}
+
+/* Bölümün rekoru ve usta işareti görünür metindir. Usta yazıyla söylenir, renge dayanmaz. */
+.bolum-rekor,
+.bolum-usta {
+  font-size: var(--yazi-kucuk);
+  font-variant-numeric: tabular-nums;
+}
+
+.bolum-rekor {
+  font-weight: var(--agirlik-govde);
 }
 
 /* Tuğla rozeti: kazanılan dolu, kazanılmayan içi boş çerçevedir. Renk tek işaret değildir. */
@@ -801,8 +943,38 @@ svg {
   transform: translateX(var(--anahtar-kayma));
 }
 
+/* Sağdan sola dillerde top ters yöne kayar. */
+[dir='rtl'] .anahtar[aria-checked='true'] .anahtar-top {
+  transform: translateX(calc(-1 * var(--anahtar-kayma)));
+}
 .anahtar[aria-disabled='true'] .anahtar-ray {
   opacity: var(--kapali-saydamlik);
+}
+
+/* Kayıt yazılamıyorsa Ayarlar penceresinin başında kalıcı açıklama durur. */
+.kayit-durum {
+  padding: var(--b-3);
+  border-radius: var(--kose-2);
+  background: var(--c-yuzey-2);
+  font-weight: var(--agirlik-orta);
+}
+
+.kayit-isaret {
+  color: var(--c-vurgu);
+}
+
+.kelimeler {
+  display: flex;
+  flex-direction: column;
+  gap: var(--b-2);
+}
+
+.kelimeler dt {
+  font-weight: var(--agirlik-orta);
+}
+
+.kelimeler dd {
+  color: var(--c-metin-soluk);
 }
 
 .nasil {
@@ -824,11 +996,104 @@ svg {
   flex: 1 1 100%;
 }
 
+/* Dil seçici (kabuk/dil-secici.css). Görünümü css/tokenlar.css içindeki --ds- tokenlarından gelir. */
+.dil-yeri {
+  display: flex;
+  padding-inline: var(--b-3);
+}
+.dil-yeri:empty {
+  display: none;
+}
+/* Yeni sürüm hazır olunca Ayarlar penceresinin başında durur. Oyuncu onaylayana kadar sayfa yenilenmez. */
+.guncelleme {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--b-2) var(--b-3);
+}
+/* Düğme görünümlü bağlantı: gizlilik sayfası ve oyuna dönüş. */
+.baglanti {
+  align-self: flex-start;
+  text-decoration: none;
+}
+.sonuc-durum:empty {
+  display: none;
+}
+/* Gizlilik sayfası: tek sütun, okunur satır boyu. */
+.sayfa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--b-4);
+  max-inline-size: var(--pencere-en);
+  margin-inline: auto;
+  padding: var(--b-5) var(--b-4);
+  padding-block-start: calc(var(--b-5) + var(--ga-ust));
+  padding-block-end: calc(var(--b-5) + var(--ga-alt));
+  padding-inline: calc(var(--b-4) + var(--ga-sol)) calc(var(--b-4) + var(--ga-sag));
+}
+.sayfa h1 {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  font-size: var(--yazi-dev);
+  font-weight: var(--agirlik-kalin);
+  line-height: var(--satir-sik);
+}
+.sayfa p {
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
 /* Sonuç */
 .pencere-sonuc .pencere-govde {
   align-items: center;
   padding-block-start: var(--b-5);
   text-align: center;
+}
+
+/* Usta işareti: ulaşıldıysa simge ve kalın yazı, ulaşılmadıysa hedef puan ve kalan fark. */
+.usta-isaret {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--b-1);
+  color: var(--c-metin-soluk);
+}
+
+.usta-isaret svg {
+  display: none;
+}
+
+.usta-isaret[data-tamam] {
+  color: var(--c-metin);
+  font-weight: var(--agirlik-kalin);
+}
+
+.usta-isaret[data-tamam] svg {
+  display: block;
+}
+
+/* Puan dökümü: alan puanı ve kalan kesim puanı iki satırdır. Toplamları alttaki puandır. */
+.sonuc-dokum {
+  display: flex;
+  flex-direction: column;
+  gap: var(--b-1);
+  inline-size: min(100%, var(--dokum-en));
+}
+
+.sonuc-dokum div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--b-3);
+  text-align: start;
+}
+
+.sonuc-dokum dt {
+  color: var(--c-metin-soluk);
+}
+
+.sonuc-dokum dd {
+  font-weight: var(--agirlik-orta);
+  font-variant-numeric: tabular-nums;
 }
 
 .sonuc-sayilar {
@@ -878,9 +1143,9 @@ svg {
 [data-siki] .oyun {
   gap: var(--b-1);
   padding: var(--b-1);
-  padding-block-start: max(var(--b-1), env(safe-area-inset-top));
-  padding-block-end: max(var(--b-1), env(safe-area-inset-bottom));
-  padding-inline: max(var(--b-1), env(safe-area-inset-left)) max(var(--b-1), env(safe-area-inset-right));
+  padding-block-start: max(var(--b-1), var(--ga-ust));
+  padding-block-end: max(var(--b-1), var(--ga-alt));
+  padding-inline: max(var(--b-1), var(--ga-sol)) max(var(--b-1), var(--ga-sag));
 }
 
 [data-siki] .ust-sira {
@@ -946,15 +1211,61 @@ svg {
   display: none;
 }
 
+/* "Hedef" yazısı sıkı yerleşimde kısa ayraca iner: kalan kesim sayısı aynı satıra sığar. Adı ekran okuyucuda kalır. */
+.hedef-kisa {
+  display: none;
+}
+
+[data-siki] .hedef-kisa {
+  display: inline;
+}
+
+[data-siki] .hedef-ad {
+  position: absolute;
+  inline-size: var(--gorunmez);
+  block-size: var(--gorunmez);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Ekran metne göre kısaysa canlı puan göstergeye sığmaz: Bitirin düğmesinin içine taşınır (js/ana.js karar verir). */
+[data-puan-dugmede] .puan {
+  display: none;
+}
+
+[data-puan-dugmede] .bitir-puan {
+  display: inline;
+}
+
+[data-puan-dugmede] .dugme-bitir {
+  flex-wrap: wrap;
+  gap: 0 var(--b-2);
+}
+
 [data-siki] .alt {
   gap: var(--b-1);
 }
 
-/* Kumanda: yön ve bitirme yan yana, tutma düğmesi altta tam genişlikte. */
+/* Kumanda: yön ve bitirme yan yana, tutma düğmesi altta tam genişlikte.
+   Yön düğmesi simgeye iner: simge yönü gösterir, adı ekran okuyucuda kalır. Açılan yer Bitirin ile puana kalır. */
 [data-siki] .kumanda {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: auto 1fr;
   gap: var(--b-1);
+}
+
+[data-siki] .dugme-yon .dugme-metin {
+  position: absolute;
+  inline-size: var(--gorunmez);
+  block-size: var(--gorunmez);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+[data-siki] .dugme-bitir svg {
+  display: none;
 }
 
 [data-siki] .dugme-yan {
@@ -969,9 +1280,8 @@ svg {
   min-block-size: var(--tut-yukseklik-siki);
 }
 
-/* Klavye notu ve "Yön:" ön eki sıkı yerleşimde yer açmak için gizlenir. Düğmenin erişilebilir adı tamdır. */
+/* Klavye notu sıkı yerleşimde yer açmak için gizlenir. Bağ işareti simgeyle kalır, yazısı ekran okuyucuya okunur. */
 [data-siki] .dugme-tut .alt-yazi,
-[data-siki] .yon-on,
 [data-siki] .dugme-baslik svg {
   display: none;
 }

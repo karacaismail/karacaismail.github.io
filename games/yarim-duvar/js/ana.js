@@ -1,17 +1,24 @@
 // Yarım Duvar arayüzü: girdi, oyun akışı, gösterge, pencereler ve kayıt.
 // Kural burada yoktur. Her karar kural/kural.mjs içindeki saf işlevlerden gelir.
 import * as K from '../kural/kural.mjs'
-import { BOLUMLER, BOLUM_SAYISI, bolumTanimi, gunlukTanimlar, tarihMetni } from '../kural/icerik.mjs'
+import { BOLUMLER, BOLUM_SAYISI, bolumTanimi, gunlukTanimlar } from '../kural/icerik.mjs'
+import { ustaEsigi, ustaMi } from '../kural/usta.mjs'
 import { T, sure, remOlarak } from './tokenlar.js'
-import { M } from './metin.js'
+import { M, SOZLUK, metinBagla } from './metin.js'
+import { puanDokumu, hedefeKalan, kademeBul, yarimBagi, gunlukGecmis } from './hesap.js'
 import * as depo from './depo.js'
 import * as ses from './ses.js'
 import * as cizim from './cizim.js'
 import './klavye.js'
+import { dilKur } from '../kabuk/dil.mjs'
+import { dilSeciciKur } from '../kabuk/dil-secici.mjs'
+import { platformKur } from '../kabuk/platform.mjs'
+import { swKaydet } from '../kabuk/pwa-kayit.mjs'
 
 const $ = (id) => document.getElementById(id)
 const O = T.oyun
 const V = T.titresim
+const D = T.depo
 const param = new URLSearchParams(location.search)
 const TEST = param.get('test') === '1'
 const kok = document.documentElement
@@ -19,15 +26,23 @@ const govde = document.body
 const azSorgu = window.matchMedia('(prefers-reduced-motion: reduce)')
 const yataySorgu = window.matchMedia('(orientation: landscape)')
 
+// Dil: 20 dil, metinler diller/ ve kabuk/diller/ altındadır. Sıra: adresteki ?dil=, kayıtlı seçim, cihaz dili, İngilizce.
+const dil = await dilKur({ tabanlar: [new URL('../kabuk/diller/', import.meta.url), new URL('../diller/', import.meta.url)], anahtar: D.dilAnahtari })
+metinBagla(dil.t)
+
 const el = {
   tahta: $('tahta'), tuval: $('tuval'), tut: $('tut'), tutMetin: $('tutMetin'), tutAlt: $('tutAlt'), yon: $('yon'), yonMetin: $('yonMetin'),
-  yonYatay: $('yonYatay'), yonDikey: $('yonDikey'), bitir: $('bitir'), baslik: $('baslik'), yuzde: $('yuzde'), hedef: $('hedef'),
+  yonYatay: $('yonYatay'), yonDikey: $('yonDikey'), bitir: $('bitir'), baslik: $('baslik'), yuzde: $('yuzde'), hedef: $('hedefDeger'),
   cubukDolgu: $('cubukDolgu'), cubukHedef: $('cubukHedef'), kesimYazi: $('kesimYazi'), kesimler: $('kesimler'), durumSatiri: $('durumSatiri'),
   pafta: $('pafta'), ayarlar: $('ayarlar'), sonuc: $('sonuc'), katlar: $('katlar'), paftaNot: $('paftaNot'),
-  odakCubuk: document.querySelector('.odak-cubuk'),
+  puan: $('puan'), bitirPuan: $('bitirPuan'), cubukEsik2: $('cubukEsik2'), cubukEsik3: $('cubukEsik3'), tutKademe: $('tutKademe'),
+  odakCubuk: document.querySelector('.odak-cubuk'), cikis: $('cikis'), kesimAd: $('kesimAd'),
 }
 
-let { kayit, calisiyor: depoCalisiyor } = depo.yukle()
+let { kayit } = depo.yukle()
+// Kayıt yazılamıyorsa nedeni: 'kota' ya da 'kapali'. Boşsa sorun yoktur.
+let kayitSorunu = ''
+const KADEME_YOK = { kademe: 0, toplar: [] }
 
 // Oyun durumu. "durum" kural modülünün durumudur, gerisi arayüzündür.
 // faz: nisan (dünya durur, nişan alınır), akis (tutuluyor, dünya akar), aski (kesim sürüyor ama oyun kesildi), sonuc.
@@ -35,7 +50,7 @@ const o = {
   tanim: null, durum: null, hamleler: [], surum: 0,
   mod: 'pafta', bolum: 1, gunluk: null,
   nisan: { x: G2(), y: Y2(), eksen: 'y' }, bilgi: null, iz: null, izDurum: null,
-  faz: 'nisan', tutuluyor: false, birikim: 0, tehlike: [], sonKesim: null, ipucu: false,
+  faz: 'nisan', tutuluyor: false, birikim: 0, kademe: KADEME_YOK, bag: [], sonKesim: null, ipucu: false,
   sonucZamani: 0, kayitBirikim: 0,
 }
 let kirli = true
@@ -45,13 +60,24 @@ let dongu = 0
 let duraklatildi = false
 let sonGirdi = -Infinity
 let sonNisanSesi = 0
+let cizilen = 0
+// Test kancası: açıkken dünya yalnız kancanın verdiği adımla akar. Döngü çizmeyi sürdürür.
+let elle = false
+// Test kancası: açıkken her karenin arası ve o karede harcanan iş süresi tutulur (test/performans.mjs).
+let kareOlcum = null
 
 function G2() { return K.G / 2 }
 function Y2() { return K.Y / 2 }
 
 const azHareket = () => kayit.ayar.azHareket || azSorgu.matches
 const asagi = (x) => Math.floor(x + O.yuvarlamaPayi)
-const pencereAcik = () => el.pafta.open || el.ayarlar.open || el.sonuc.open
+const pencereAcik = () => el.pafta.open || el.ayarlar.open || el.sonuc.open || el.cikis.open
+
+/** "YYYY-AA-GG" tarihini seçili dilin biçimiyle yazar. Türkçede: 13 Kasım 2026 Cuma günü. */
+function tarihYaz(tarih) {
+  const [yil, ay, gun] = tarih.split('-').map(Number)
+  return dil.tarih(new Date(yil, ay - 1, gun))
+}
 
 function bugun() {
   const verilen = TEST ? param.get('tarih') : null
@@ -61,8 +87,35 @@ function bugun() {
   return `${t.getFullYear()}-${iki(t.getMonth() + 1)}-${iki(t.getDate())}`
 }
 
+/**
+ * Kaydı yazar. Yazılamazsa oyun sürer: kayıt bellekte durur ve sonraki yazmada son haliyle yeniden denenir.
+ * Oyuncu bir kez görünür iletiyle uyarılır. Uyarı işareti ilk başarılı yazmada kalkar.
+ */
 function kaydet() {
-  depoCalisiyor = depo.kaydet(kayit)
+  const sonuc = depo.kaydet(kayit)
+  if (sonuc.tamam) {
+    if (kayitSorunu) {
+      kayitSorunu = ''
+      kayitSorunuGoster()
+    }
+    return
+  }
+  if (kayitSorunu) return
+  kayitSorunu = sonuc.neden
+  kayitSorunuGoster()
+  // İleti o anki oyun iletisinin üstüne yazılır: bir kez söylenir, sonraki yazmalarda yinelenmez.
+  queueMicrotask(() => {
+    if (kayitSorunu) duyur(M.durum.kayitSorunu[kayitSorunu])
+  })
+}
+
+function kayitSorunuGoster() {
+  const sorun = !!kayitSorunu
+  govde.toggleAttribute('data-kayit-sorunu', sorun)
+  $('kayitIsaret').toggleAttribute('hidden', !sorun)
+  $('kayitIsaretAd').textContent = sorun ? M.sabit.kayitIsaret : ''
+  $('kayitDurum').hidden = !sorun
+  $('kayitDurum').textContent = sorun ? M.durum.kayitSorunu[kayitSorunu].join(' ') : ''
 }
 
 /** Durum satırı canlı bölgedir. gorunen ekranda durur, ek yalnız ekran okuyucuya okunur. */
@@ -113,7 +166,7 @@ function tahtaKur(tanim, hamleler = [], ek = {}) {
   o.surum++
   o.faz = askida ? 'aski' : 'nisan'
   o.tutuluyor = false
-  o.tehlike = []
+  o.kademe = KADEME_YOK
   o.sonKesim = null
   o.kayitBirikim = 0
   const ipucu = tanim.ipucu
@@ -198,10 +251,18 @@ function gostergeGuncelle() {
   el.baslik.textContent = o.mod === 'pafta' ? M.baslik.bolum(o.bolum) : M.baslik.gunluk(o.gunluk.sira + 1)
   el.yuzde.textContent = M.gosterge.yuzde(y)
   el.yuzde.setAttribute('aria-label', M.gosterge.yuzdeAd(y))
-  el.hedef.textContent = M.gosterge.hedef(d.hedef)
+  el.hedef.textContent = M.gosterge.yuzde(d.hedef)
   el.cubukDolgu.style.setProperty('inline-size', K.yuzde(d) + '%')
   el.cubukHedef.style.setProperty('inset-inline-start', d.hedef + '%')
   el.kesimYazi.textContent = M.gosterge.kesim(d.kalan)
+  el.kesimAd.textContent = M.gosterge.kesimAd(d.kalan)
+  // Canlı puan: formül kural modülündedir, burada yalnız gösterilir. Dar yerleşimde Bitirin düğmesinde durur.
+  const puanMetni = M.gosterge.puan(K.puan(d))
+  el.puan.textContent = puanMetni
+  el.bitirPuan.textContent = puanMetni
+  // İkinci ve üçüncü tuğlanın eşiği: hedefin üstüne K.TUGLA_ESIK kadar.
+  el.cubukEsik2.style.setProperty('inset-inline-start', `${d.hedef + K.TUGLA_ESIK[1]}%`)
+  el.cubukEsik3.style.setProperty('inset-inline-start', `${d.hedef + K.TUGLA_ESIK[2]}%`)
   while (el.kesimler.children.length > d.kesimHakki) el.kesimler.lastChild.remove()
   while (el.kesimler.children.length < d.kesimHakki) {
     const pip = document.createElement('span')
@@ -221,15 +282,17 @@ function nisanGuncelle() {
   // Kesim sürerken (askıda) nişan bilgisi kesimden önceki tahtaya göre kalır: kılavuzun boyu oradan okunur.
   o.bilgi = K.nisanBilgisi(d.kesim ? K.iptal(d).durum : d, o.nisan.x, o.nisan.y, o.nisan.eksen)
   if (o.izDurum !== d && !d.kesim) {
-    o.iz = K.yolIzi(d, O.izSuresi)
+    // Rahat modda yol izi daha uzundur: oyuncu topun gideceği yeri daha ileriye kadar görür.
+    o.iz = K.yolIzi(d, d.rahat ? O.izSuresiRahat : O.izSuresi)
     o.izDurum = d
   }
   const yatay = ekranYatay()
-  const yonAdi = yatay ? M.yon.yatay : M.yon.dikey
-  el.yonMetin.textContent = yonAdi
-  el.yon.setAttribute('aria-label', M.yon.ad(yonAdi.toLocaleLowerCase('tr')))
+  el.yonMetin.textContent = yatay ? M.yon.yatay : M.yon.dikey
+  el.yon.setAttribute('aria-label', M.yon.ad(yatay))
   el.yonYatay.toggleAttribute('hidden', !yatay)
   el.yonDikey.toggleAttribute('hidden', yatay)
+  // Bağ işareti: bu nişandan örülecek duvar yarım duvara bağlanacak mı. Yalnız duran tahtadan okunur.
+  o.bag = !d.kesim && !d.bitti && o.bilgi.gecerli ? yarimBagi(d, o.nisan, o.bilgi) : []
   tutGuncelle()
   kirli = true
 }
@@ -239,24 +302,54 @@ function tutGuncelle() {
   let metin
   let kapali = false
   if (o.tutuluyor) {
-    if (o.tehlike.length) metin = tutmadan ? M.tut.tehlikeTutmadan : M.tut.tehlike
-    else metin = tutmadan ? M.tut.akisTutmadan : M.tut.akis
+    // Tutarken düğme kademeyi yazıyla söyler: uzak, yaklaşıyor, bırakın, hemen bırakın.
+    metin = (tutmadan ? M.tut.kademeTutmadan : M.tut.kademe)[o.kademe.kademe]
   } else if (o.faz === 'aski') {
     metin = tutmadan ? M.tut.askiTutmadan : M.tut.aski
+  } else if (o.durum.bitti) {
+    // Bölüm bittiyse düğme bunu söyler. Kesim hakkı bitmiş gibi görünmez.
+    kapali = true
+    metin = M.tut.bolumBitti
   } else if (o.bilgi && !o.bilgi.gecerli) {
     kapali = true
-    metin = o.bilgi.neden === 'hak-yok' || o.bilgi.neden === 'bolum-bitti' ? M.tut.hakYok : M.tut.gecersiz
+    metin = o.bilgi.neden === 'bolum-bitti' ? M.tut.bolumBitti : o.bilgi.neden === 'hak-yok' ? M.tut.hakYok : M.tut.gecersiz
   } else metin = tutmadan ? M.tut.hazirTutmadan : M.tut.hazir
   if (el.tutMetin.textContent !== metin) el.tutMetin.textContent = metin
   el.tut.setAttribute('aria-disabled', String(kapali))
-  el.tutAlt.textContent = M.tut.klavye
+  const bagli = o.bag.length > 0 && !o.tutuluyor && o.faz === 'nisan'
+  govde.toggleAttribute('data-bag', bagli)
+  const alt = bagli ? M.tut.bag : M.tut.klavye
+  if (el.tutAlt.textContent !== alt) el.tutAlt.textContent = alt
   govde.toggleAttribute('data-ipucu', o.ipucu && !o.tutuluyor)
   govde.toggleAttribute('data-aski', o.faz === 'aski')
 }
 
 function akisIsareti(acik) {
   govde.toggleAttribute('data-akis', acik)
-  if (!acik) govde.removeAttribute('data-tehlike')
+  if (!acik) kademeIsareti()
+}
+
+/** Kademeyi gövdeye ve düğmedeki üç işarete yazar. Bırakma uyarısı ikinci kademede başlar. */
+function kademeIsareti() {
+  const k = o.tutuluyor ? o.kademe.kademe : 0
+  if (k > 0) govde.dataset.kademe = k
+  else delete govde.dataset.kademe
+  govde.toggleAttribute('data-tehlike', k > 1)
+  ;[...el.tutKademe.children].forEach((isaret, i) => isaret.toggleAttribute('data-dolu', i < k))
+}
+
+/**
+ * Tehlike kademesi: en yakın top ıslak duvara ne kadar yakın. K.tehlikedekiToplar üç mesafeyle çağrılır.
+ * Her yukarı geçişte o kademenin titreşimi bir kez çalar. Ses, düğme ve tahta aynı kademeyi gösterir.
+ */
+function kademeGuncelle() {
+  const yeni = kademeBul(o.durum, O.tehlikeKademe)
+  const onceki = o.kademe.kademe
+  o.kademe = yeni
+  if (yeni.kademe === onceki) return
+  if (yeni.kademe > onceki) ses.titret(V.kademe[yeni.kademe - 1])
+  kademeIsareti()
+  tutGuncelle()
 }
 
 // --- Nişan ------------------------------------------------------------------------
@@ -264,8 +357,11 @@ function nisanKoy(x, y, eksen = o.nisan.eksen, sesli = true) {
   const nx = Math.min(K.G, Math.max(0, x))
   const ny = Math.min(K.Y, Math.max(0, y))
   if (nx === o.nisan.x && ny === o.nisan.y && eksen === o.nisan.eksen) return
+  const bagliydi = o.bag.length > 0
   o.nisan = { x: nx, y: ny, eksen }
   nisanGuncelle()
+  // Bağlanan nişan ekran okuyucuya da söylenir. Görünen durum satırı değişmez.
+  if (sesli && !bagliydi && o.bag.length > 0) bagDuyur()
   const simdi = performance.now()
   if (sesli && simdi - sonNisanSesi > O.nisanSesAra) {
     sonNisanSesi = simdi
@@ -284,9 +380,15 @@ function yonCevir() {
 
 function nisanDuyur() {
   const b = o.bilgi
-  const yon = (ekranYatay() ? M.yon.yatay : M.yon.dikey).toLocaleLowerCase('tr')
-  const yer = M.tahta.nisan(o.nisan.x, o.nisan.y, yon)
-  duyur('', b.gecerli ? `${yer} ${M.tahta.uzanim(b.eksi, b.arti)}` : `${yer} ${M.neden[b.neden].join(' ')}`)
+  const yer = M.tahta.nisan(o.nisan.x, o.nisan.y, ekranYatay())
+  const bag = o.bag.length > 0 ? ' ' + M.tahta.bag : ''
+  duyur('', b.gecerli ? `${yer} ${M.tahta.uzanim(b.eksi, b.arti)}${bag}` : `${yer} ${M.neden[b.neden].join(' ')}`)
+}
+
+/** Görünen durum metnini koruyarak bağ bilgisini ekran okuyucuya okutur. */
+function bagDuyur() {
+  const gorunen = [...el.durumSatiri.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.textContent).join('')
+  duyur(gorunen, M.tahta.bag)
 }
 
 // --- Kesim: başla, akıt, bırak, askıya al ----------------------------------------------
@@ -316,7 +418,7 @@ function basla() {
   o.kayitBirikim = 0
   o.faz = 'akis'
   o.ipucu = false
-  o.tehlike = []
+  o.kademe = KADEME_YOK
   sonZaman = performance.now()
   akisIsareti(true)
   tutGuncelle()
@@ -351,6 +453,11 @@ function akit(dt) {
   const n = Math.floor(o.birikim)
   if (n <= 0) return
   o.birikim -= n
+  akitAdim(n, gecen)
+}
+
+/** Dünyayı n adım ilerletir. gecen: bu adımların karşılığı olan gerçek süre (ms), aralıklı kayıt için. */
+function akitAdim(n, gecen) {
   o.sonKesim = K.kesimGorunumu(o.durum)
   const r = K.ilerlet(o.durum, n)
   o.durum = r.durum
@@ -361,23 +468,18 @@ function akit(dt) {
     o.kayitBirikim = 0
     devamKaydet()
   }
-  const tehlike = K.tehlikedekiToplar(o.durum, O.tehlikeMesafe)
-  if (tehlike.length !== o.tehlike.length) {
-    if (tehlike.length > o.tehlike.length) ses.titret(V.tehlike)
-    o.tehlike = tehlike
-    govde.toggleAttribute('data-tehlike', tehlike.length > 0)
-    tutGuncelle()
-  } else o.tehlike = tehlike
+  kademeGuncelle()
   const kg = K.kesimGorunumu(o.durum)
   const b = o.bilgi
   const boy = Math.max(b.eksi + b.arti, 1)
-  ses.ormeSur(Math.min((kg.yarilar[0].uzunluk + kg.yarilar[1].uzunluk) / boy, 1), tehlike.length > 0)
+  ses.ormeSur(Math.min((kg.yarilar[0].uzunluk + kg.yarilar[1].uzunluk) / boy, 1), o.kademe.kademe)
 }
 
-function birakTut() {
+/** kisaSay: test kancası kural günlüğünü yeniden oynatırken kısa kesimi de sayar. Oyuncunun yolu bunu açmaz. */
+function birakTut(kisaSay = false) {
   if (!o.tutuluyor) return
-  if (o.durum.kesim.adim < o.durum.tuglaAdim) {
-    // Bir tuğla bile bitmeden bırakıldı. Yanlışlıkla dokunuş hak harcamasın diye kesim geri alınır.
+  if (!kisaSay && o.durum.kesim.adim < o.durum.tuglaAdim) {
+    // Bir kare bile bitmeden bırakıldı. Yanlışlıkla dokunuş kesim hakkı harcamasın diye kesim geri alınır.
     o.durum = K.iptal(o.durum).durum
     kesimKapat()
     devamKaydet()
@@ -401,7 +503,7 @@ function askiyaAl() {
   if (!o.tutuluyor) return
   o.tutuluyor = false
   o.faz = 'aski'
-  o.tehlike = []
+  o.kademe = KADEME_YOK
   ses.ormeDur()
   akisIsareti(false)
   tutGuncelle()
@@ -415,7 +517,7 @@ function askiyaAl() {
 function kesimKapat() {
   o.tutuluyor = false
   o.faz = 'nisan'
-  o.tehlike = []
+  o.kademe = KADEME_YOK
   ses.ormeDur()
   akisIsareti(false)
   nisanGuncelle()
@@ -434,6 +536,7 @@ function olaylariIsle(olaylar) {
     } else if (olay.tur === 'onarim') {
       e = { ...olay, etiket: M.tuval.onarim }
       ses.cal.onarim()
+      ses.titret(V.onarim)
     } else if (olay.tur === 'yikildi') {
       ses.cal.yikildi()
       ses.titret(V.yikildi)
@@ -480,7 +583,7 @@ function kesimSonu(olaylar) {
     gorunen = d.sayac.yarim <= O.ipucuYarim ? M.durum.yarimIpucu : M.durum.yarim
     ek.push(M.durum.yarimEk)
   } else gorunen = M.durum.ayrildi
-  ek.push(M.durum.toplam(asagi(K.yuzde(d))))
+  ek.push(M.durum.toplam(asagi(K.yuzde(d))), M.durum.puan(K.puan(d)))
   if (!d.bitti) ek.push(M.durum.kalan(d.kalan))
   duyur(gorunen, ek.join(' '))
 
@@ -525,16 +628,27 @@ function bitir() {
 function bolumBitti() {
   const d = o.durum
   o.faz = 'sonuc'
-  const s = { puan: K.puan(d), tugla: K.tugla(d), gecildi: d.gecildi, yuzde: asagi(K.yuzde(d)), hedef: d.hedef, yeniRekor: false, rekor: 0 }
+  const s = {
+    puan: K.puan(d), tugla: K.tugla(d), gecildi: d.gecildi, yuzde: asagi(K.yuzde(d)), hedef: d.hedef, yeniRekor: false, rekor: 0,
+    dokum: puanDokumu(d), kalanKesim: d.kalan, hedefeKalan: hedefeKalan(d), yikilan: d.sayac.yikilan, eskiRekor: 0, usta: false, ustaEsik: 0,
+  }
   if (o.mod === 'pafta') {
-    const liste = kayit.ayar.rahat ? kayit.pafta.rahat : kayit.pafta.bolum
+    const rahat = kayit.ayar.rahat
+    const liste = rahat ? kayit.pafta.rahat : kayit.pafta.bolum
     const eski = liste[o.bolum] || { puan: 0, tugla: 0, deneme: 0, basarisiz: 0 }
     s.yeniRekor = s.gecildi && s.puan > eski.puan
+    s.eskiRekor = eski.puan
     liste[o.bolum] = {
       puan: s.gecildi ? Math.max(eski.puan, s.puan) : eski.puan,
       tugla: Math.max(eski.tugla, s.tugla),
       deneme: eski.deneme + 1,
       basarisiz: s.gecildi ? 0 : eski.basarisiz + 1,
+    }
+    // Usta hedefi yalnız normal modda sayılır. Bir kez alınan işaret kalır.
+    if (!rahat) {
+      s.ustaEsik = ustaEsigi(o.bolum)
+      s.usta = s.gecildi && ustaMi(o.bolum, s.puan)
+      liste[o.bolum].usta = !!eski.usta || s.usta
     }
     s.rekor = liste[o.bolum].puan
     s.basarisiz = liste[o.bolum].basarisiz
@@ -552,6 +666,8 @@ function bolumBitti() {
       s.yeniRekor = !eski || s.toplam > eski.puan
       kayit.gunluk[g.tarih] = { puan: Math.max(eski ? eski.puan : 0, s.toplam), gecen: Math.max(eski ? eski.gecen : 0, s.gecen) }
       s.rekor = kayit.gunluk[g.tarih].puan
+      // Bütün zamanların günün turu rekoru ayrı tutulur: gün kayıtları otuz günden sonra silinir.
+      if (!kayit.gunlukRekor || s.toplam > kayit.gunlukRekor.puan) kayit.gunlukRekor = { puan: s.toplam, tarih: g.tarih }
       kayit.devam = null
     } else {
       kayit.devam = { mod: 'gunluk', tarih: g.tarih, sira: g.sira + 1, rahat: kayit.ayar.rahat, sonuclar: g.sonuclar, hamleler: [] }
@@ -574,6 +690,7 @@ function tuglaCiz(kap, adet) {
 }
 
 let sonucIsleri = { birincil: null, ikincil: null }
+let paylasMetni = ''
 
 function sonucAc(s) {
   const yaz = (id, metin) => { $(id).textContent = metin }
@@ -584,20 +701,42 @@ function sonucAc(s) {
   tuglalar.hidden = false
   yaz('sonucRekorAd', kayit.ayar.rahat ? M.sonuc.rekorRahat : M.sonuc.rekor)
   yaz('sonucPuanAd', M.sonuc.puan)
+  // Puanın iki parçası. Toplamları her zaman gösterilen puandır.
+  const dokum = $('sonucDokum')
+  dokum.hidden = false
+  yaz('sonucAlanAd', M.sonuc.alanAd)
+  yaz('sonucAlan', String(s.dokum.alan))
+  yaz('sonucKesimAd', M.sonuc.kesimAd(s.kalanKesim))
+  yaz('sonucKesim', String(s.dokum.kesim))
+  // Geçilemeyen tahtada özet neyin eksik kaldığını söyler.
+  const ozet = s.gecildi ? M.sonuc.ozet(s.yuzde, s.hedef) : [M.sonuc.eksik(s.hedefeKalan), s.yikilan > 0 ? M.sonuc.yikilan(s.yikilan) : ''].filter(Boolean).join(' ')
+  const usta = $('sonucUsta')
+  usta.hidden = true
+  // Paylaşılan metin: geçilen bölüm ya da biten günün turu. Geçilemeyen tahtada paylaşım düğmesi görünmez.
+  paylasMetni = ''
+  $('sonucDurum').textContent = ''
 
   if (o.mod === 'pafta') {
     const sonBolum = o.bolum >= BOLUM_SAYISI
     yaz('sonucBaslik', s.gecildi ? (sonBolum ? M.sonuc.bitti : M.sonuc.gecti) : M.sonuc.olmadi)
-    yaz('sonucOzet', M.sonuc.ozet(s.yuzde, s.hedef))
+    yaz('sonucOzet', ozet)
+    // Usta hedefi: ulaşıldıysa işaret, ulaşılmadıysa hedef puan ve kalan fark yazılır. Hiçbir şeyi kilitlemez.
+    if (s.gecildi && s.ustaEsik > 0) {
+      usta.hidden = false
+      usta.toggleAttribute('data-tamam', s.usta)
+      yaz('sonucUstaMetin', s.usta ? M.sonuc.ustaTamam : M.sonuc.ustaKaldi(s.ustaEsik, s.ustaEsik - s.puan))
+    }
     tuglaCiz(tuglalar, s.tugla)
     tuglalar.setAttribute('aria-label', M.sonuc.tuglaAd(s.tugla))
     yaz('sonucPuan', String(s.puan))
+    if (s.gecildi) paylasMetni = M.paylas.bolum(o.bolum, s.puan, s.tugla)
     // Rekor yalnız geçilen bölümde yazılır. Geçilmemiş bölümde sıfır yerine "Yok" görünür ve neden söylenir.
     yaz('sonucRekor', s.rekor > 0 ? String(s.rekor) : M.sonuc.rekorYok)
     let not = [M.sonuc.rekorNeden, M.sonuc.cezaYok].join(' ')
     if (s.gecildi) {
+      // Rekorla fark: yeni rekor, eşit ya da kaç puan az.
       if (s.yeniRekor) not = M.sonuc.yeniRekor
-      else not = ''
+      else not = s.puan === s.eskiRekor ? M.sonuc.rekorEsit : M.sonuc.rekorFarki(s.eskiRekor - s.puan)
       const esik = K.TUGLA_ESIK[s.tugla]
       not = [not, s.tugla >= O.enCokTugla ? M.sonuc.ucTugla : M.sonuc.sonrakiTugla(s.hedef + esik)].filter(Boolean).join(' ')
     }
@@ -615,7 +754,7 @@ function sonucAc(s) {
   } else if (!s.son) {
     const sira = o.gunluk.sira + 1
     yaz('sonucBaslik', s.gecildi ? M.sonuc.tahtaGecti(sira) : M.sonuc.tahtaOlmadi(sira))
-    yaz('sonucOzet', M.sonuc.ozet(s.yuzde, s.hedef))
+    yaz('sonucOzet', ozet)
     tuglaCiz(tuglalar, s.tugla)
     tuglalar.setAttribute('aria-label', M.sonuc.tuglaAd(s.tugla))
     yaz('sonucPuan', String(s.puan))
@@ -629,8 +768,10 @@ function sonucAc(s) {
     yaz('sonucBaslik', M.sonuc.gunlukBitti)
     yaz('sonucOzet', M.sonuc.gunlukOzet(s.gecen))
     tuglalar.hidden = true
+    dokum.hidden = true
     yaz('sonucPuanAd', M.sonuc.toplam)
     yaz('sonucPuan', String(s.toplam))
+    paylasMetni = M.paylas.gunluk(s.toplam)
     yaz('sonucRekor', String(s.rekor))
     yaz('sonucNot', [s.yeniRekor ? M.sonuc.yeniRekor : '', M.sonuc.gunlukNot].filter(Boolean).join(' '))
     dugme('sonucBirincil', M.sonuc.birDaha)
@@ -638,6 +779,7 @@ function sonucAc(s) {
     sonucIsleri = { birincil: () => gunlukAc(), ikincil: paftayaDon }
   }
   $('sonucNot').hidden = !$('sonucNot').textContent
+  $('sonucPaylas').hidden = !(paylasMetni && platform.paylasimVar)
   if (s.gecildi || s.son) ses.cal.gecti()
   else ses.cal.olmadi()
   ses.titret(s.gecildi ? V.gecti : V.olmadi)
@@ -667,8 +809,8 @@ function sonucSec(ad) {
 const acanlar = new Map()
 
 // Pencere içinde odak alabilen öğeler. Pencere kutusunun kendisi hiçbir zaman odak durağı değildir.
-const odakListesi = (pencere) => [...pencere.querySelectorAll('button, [tabindex="0"]')].filter((e) => !e.hidden && e.getClientRects().length > 0)
-const acikPencere = () => [el.sonuc, el.ayarlar, el.pafta].find((p) => p.open) || null
+const odakListesi = (pencere) => [...pencere.querySelectorAll('button, a[href], [tabindex="0"]')].filter((e) => !e.hidden && e.getClientRects().length > 0)
+const acikPencere = () => [el.cikis, el.sonuc, el.ayarlar, el.pafta].find((p) => p.open) || null
 
 function pencereAc(pencere, acan) {
   // Tutarken pencere açılırsa kesim geri alınmaz, askıda bekler.
@@ -693,7 +835,10 @@ addEventListener('keydown', (olay) => {
   const liste = odakListesi(pencere)
   if (!liste.length) return
   olay.preventDefault()
-  const i = liste.indexOf(document.activeElement)
+  // Dil listesindeki seçenek odak durağı sayılmaz: tur, listeyi açan düğmeden sürer.
+  const simdiki = document.activeElement
+  const secici = simdiki instanceof Element ? simdiki.closest('.dil-secici') : null
+  const i = liste.indexOf(secici ? secici.querySelector('button') : simdiki)
   const adim = olay.shiftKey ? -1 : 1
   const hedef = i < 0 ? (olay.shiftKey ? liste.length - 1 : 0) : (i + adim + liste.length) % liste.length
   liste[hedef].focus()
@@ -719,16 +864,54 @@ el.sonuc.addEventListener('cancel', (olay) => olay.preventDefault())
 
 function paftaCiz() {
   const tarih = bugun()
-  $('gunlukTarih').textContent = tarihMetni(tarih)
+  $('gunlukTarih').textContent = tarihYaz(tarih)
   const g = kayit.gunluk[tarih]
   const d = kayit.devam
   const suren = o.mod === 'gunluk' ? o.gunluk : d && d.mod === 'gunluk' && d.tarih === tarih ? d : null
   $('gunlukRekor').textContent = g ? M.pafta.gunlukRekor(g.puan) : M.pafta.gunlukYok
   $('gunlukOyna').querySelector('.dugme-metin').textContent = suren && suren.sira > 0 ? M.pafta.gunlukDevam(suren.sira + 1) : M.pafta.gunlukOyna
+  // Günün turu kartı: bugün, bütün zamanların rekoru ve son günlerde oynanan turlar.
+  // Yalnız oynanan günler yazılır. Oynanmayan gün sayılmaz, gösterilmez ve hiçbir şeyi düşürmez.
+  const enIyi = kayit.gunlukRekor
+  $('gunlukEnIyi').hidden = !enIyi
+  $('gunlukEnIyi').textContent = enIyi ? M.pafta.gunlukEnIyi(enIyi.puan, tarihYaz(enIyi.tarih)) : ''
+  const gecmis = gunlukGecmis(kayit.gunluk, tarih, D.gecmisGun)
+  $('gunlukGecmisKutu').hidden = gecmis.length === 0
+  $('gunlukGecmisBaslik').textContent = M.pafta.gecmisBaslik(D.gecmisGun)
+  $('gunlukGecmis').replaceChildren(
+    ...gecmis.map((gun) => {
+      const satir = document.createElement('li')
+      const ad = document.createElement('span')
+      ad.textContent = tarihYaz(gun.tarih)
+      const puan = document.createElement('span')
+      puan.textContent = M.gosterge.puan(gun.puan)
+      satir.append(ad, ' ', puan)
+      return satir
+    })
+  )
+
+  // Bölüm özeti: toplam tuğla ve usta sayısı görünür metindir.
+  const rahat = kayit.ayar.rahat
+  const normalListe = kayit.pafta.bolum
+  const rahatListe = kayit.pafta.rahat
+  const tuglaSay = (no) => Math.max(normalListe[no] ? normalListe[no].tugla : 0, rahatListe[no] ? rahatListe[no].tugla : 0)
+  const ustaVar = (no) => !!(normalListe[no] && normalListe[no].usta)
+  const toplamTugla = BOLUMLER.reduce((a, b) => a + tuglaSay(b.no), 0)
+  const toplamUsta = BOLUMLER.filter((b) => ustaVar(b.no)).length
+  const ozetParca = (metin) => {
+    const parca = document.createElement('span')
+    parca.textContent = metin
+    return parca
+  }
+  const ozet = [ozetParca(M.pafta.ozetTugla(toplamTugla, BOLUM_SAYISI * O.enCokTugla)), ozetParca(M.pafta.ozetUsta(toplamUsta, BOLUM_SAYISI))]
+  if (rahat) ozet.push(ozetParca(M.pafta.ozetRahat))
+  $('paftaOzet').replaceChildren(...ozet)
+
   el.paftaNot.textContent = ''
   el.katlar.replaceChildren()
   const kilit = $('kilitSablon')
-  M.pafta.katlar.forEach((ad, katSira) => {
+  const katAdlari = M.pafta.katlar
+  katAdlari.forEach((ad, katSira) => {
     const bolme = document.createElement('section')
     bolme.className = 'kat'
     const baslik = document.createElement('h3')
@@ -740,8 +923,11 @@ function paftaCiz() {
       dugme.type = 'button'
       dugme.className = 'bolum'
       dugme.dataset.bolum = b.no
-      const sonuc = kayit.pafta.bolum[b.no] || kayit.pafta.rahat[b.no]
-      const tugla = Math.max(kayit.pafta.bolum[b.no] ? kayit.pafta.bolum[b.no].tugla : 0, kayit.pafta.rahat[b.no] ? kayit.pafta.rahat[b.no].tugla : 0)
+      // Rekor oynanan modun rekorudur: rahat mod rekoru ayrı tutulur. Tuğla ve ilerleme ortaktır.
+      const kayitli = (rahat ? rahatListe : normalListe)[b.no]
+      const rekor = kayitli ? kayitli.puan : 0
+      const tugla = tuglaSay(b.no)
+      const usta = ustaVar(b.no)
       const kilitli = b.no > kayit.pafta.acik
       const no = document.createElement('span')
       no.className = 'dugme-metin'
@@ -757,7 +943,21 @@ function paftaCiz() {
         rozet.className = 'tuglalar'
         tuglaCiz(rozet, tugla)
         dugme.append(rozet)
-        dugme.setAttribute('aria-label', sonuc && tugla > 0 ? M.pafta.bolumAd(b.no, tugla, sonuc.puan) : M.pafta.bolumYeni(b.no))
+        // Rekor ve usta işareti görünür metindir. Usta yalnız renkle değil, yazıyla gösterilir.
+        if (rekor > 0) {
+          const puan = document.createElement('span')
+          puan.className = 'bolum-rekor'
+          puan.textContent = rekor
+          dugme.append(puan)
+        }
+        if (usta) {
+          const isaret = document.createElement('span')
+          isaret.className = 'bolum-usta'
+          isaret.textContent = M.pafta.usta
+          dugme.append(isaret)
+        }
+        const adParca = [M.pafta.bolumAd(b.no), tugla > 0 ? M.pafta.bolumTugla(tugla) : M.pafta.bolumYeni, rekor > 0 ? M.pafta.bolumRekor(rekor) : '', usta ? M.pafta.bolumUsta : '']
+        dugme.setAttribute('aria-label', adParca.filter(Boolean).join(' '))
       }
       if (o.mod === 'pafta' && o.bolum === b.no) dugme.setAttribute('aria-current', 'true')
       izgara.append(dugme)
@@ -792,12 +992,13 @@ $('gunlukOyna').addEventListener('click', () => {
 })
 
 // Ayarlar
+let dilSecici = null
 const AYARLAR = [
-  { id: 'anahtarSes', ad: 'ses', metin: M.ayar.ses },
-  { id: 'anahtarTitresim', ad: 'titresim', metin: M.ayar.titresim },
-  { id: 'anahtarHareket', ad: 'azHareket', metin: M.ayar.hareket },
-  { id: 'anahtarRahat', ad: 'rahat', metin: M.ayar.rahat },
-  { id: 'anahtarTutmadan', ad: 'tutmadan', metin: M.ayar.tutmadan },
+  { id: 'anahtarSes', ad: 'ses', metin: () => M.ayar.ses },
+  { id: 'anahtarTitresim', ad: 'titresim', metin: () => M.ayar.titresim },
+  { id: 'anahtarHareket', ad: 'azHareket', metin: () => M.ayar.hareket },
+  { id: 'anahtarRahat', ad: 'rahat', metin: () => M.ayar.rahat(K.RAHAT_EK_KESIM) },
+  { id: 'anahtarTutmadan', ad: 'tutmadan', metin: () => M.ayar.tutmadan },
 ]
 
 function ayarKur() {
@@ -807,15 +1008,51 @@ function ayarKur() {
     const satir = sablon.content.cloneNode(true)
     const dugme = satir.querySelector('.anahtar')
     dugme.id = a.id
-    dugme.querySelector('.dugme-metin').textContent = a.metin[0]
     dugme.addEventListener('click', () => ayarDegistir(a))
     liste.append(satir)
   }
-  M.nasil.forEach((metin) => {
-    const madde = document.createElement('li')
-    madde.textContent = metin
-    $('nasilListe').append(madde)
-  })
+  // Dil seçici işletim sisteminin menüsü değildir: düğme ve liste kalıbıdır (kabuk/dil-secici.mjs).
+  dilSecici = dilSeciciKur($('dilYeri'), dil)
+}
+
+/**
+ * Sabit metinleri seçili dilde yazar: index.html içindeki data-dil öğeleri, sayfa başlığı, anlatım ve kelime listesi.
+ * Açılışta ve dil her değiştiğinde çağrılır.
+ */
+function sabitMetinleriYaz() {
+  dil.uygula()
+  document.title = M.sabit.ad
+  $('nasilListe').replaceChildren(
+    ...M.nasil.map((metin) => {
+      const madde = document.createElement('li')
+      madde.textContent = metin
+      return madde
+    })
+  )
+  // Kelimeler: metin modülünün başındaki sözlük. Ekrandaki her ad buradaki anlamla kullanılır.
+  $('kelimeListe').replaceChildren(
+    ...Object.values(SOZLUK).map((terim) => {
+      const satir = document.createElement('div')
+      const ad = document.createElement('dt')
+      ad.textContent = terim.ad
+      const anlam = document.createElement('dd')
+      anlam.textContent = terim.anlam
+      satir.append(ad, anlam)
+      return satir
+    })
+  )
+}
+
+/** Dil değişti: oyun durmaz ve hiçbir durum kaybolmaz. Yalnız görünen ve okunan metinler yeniden yazılır. */
+function dilDegisti() {
+  sabitMetinleriYaz()
+  kayitSorunuGoster()
+  gostergeGuncelle()
+  nisanGuncelle()
+  if (el.pafta.open) paftaCiz()
+  if (el.ayarlar.open) ayarCiz()
+  duyur(o.faz === 'aski' ? askiMetni() : acilisIpucu())
+  kirli = true
 }
 
 function ayarCiz() {
@@ -823,7 +1060,9 @@ function ayarCiz() {
     const dugme = $(a.id)
     let acik = kayit.ayar[a.ad]
     let kilitli = false
-    let aciklama = a.metin[1]
+    const [ad, ilkAciklama] = a.metin()
+    let aciklama = ilkAciklama
+    dugme.querySelector('.dugme-metin').textContent = ad
     if (a.ad === 'titresim' && !ses.titresimVar()) {
       acik = false
       kilitli = true
@@ -899,7 +1138,7 @@ el.tahta.addEventListener('pointerdown', (olay) => {
   if (!olay.button && o.faz === 'aski') duyur(askiMetni())
   if (olay.button || o.faz !== 'nisan' || o.tutuluyor) return
   ses.uyandir()
-  isaret = { id: olay.pointerId, bx: olay.clientX, by: olay.clientY, nx: o.nisan.x, ny: o.nisan.y, surukle: false }
+  isaret = { id: olay.pointerId, bx: olay.clientX, by: olay.clientY, sx: olay.clientX, sy: olay.clientY, nx: o.nisan.x, ny: o.nisan.y, surukle: false }
   try {
     el.tahta.setPointerCapture(olay.pointerId)
   } catch {
@@ -913,15 +1152,23 @@ el.tahta.addEventListener('pointermove', (olay) => {
   const dy = olay.clientY - isaret.by
   if (!isaret.surukle && dx * dx + dy * dy > O.surukleEsik * O.surukleEsik) isaret.surukle = true
   if (!isaret.surukle) return
+  isaret.sx = olay.clientX
+  isaret.sy = olay.clientY
   // Sürükleme nişanı göreli taşır. Parmak nişanın üstünde durmak zorunda değildir.
+  // Kare küçükse bir karelik yol uzar (cizim.surukleAdim) ve büyüteç nişanı parmağın dışında gösterir.
   const k = cizim.kaymadanHucre(dx, dy)
   nisanKoy(isaret.nx + k.x, isaret.ny + k.y)
+  kirli = true
 })
+
+/** Büyütecin işaretçisi: yalnız sürüklerken ve kare küçükken vardır. Tuval içi noktadır. */
+const buyutecIsaretcisi = () => (isaret && isaret.surukle && o.faz === 'nisan' && cizim.buyutecGerekli() ? cizim.tuvalNoktasi(isaret.sx, isaret.sy) : null)
 
 el.tahta.addEventListener('pointerup', (olay) => {
   if (!isaret || olay.pointerId !== isaret.id) return
   const surukle = isaret.surukle
   isaret = null
+  kirli = true
   if (surukle || o.faz !== 'nisan') return
   const k = cizim.noktadanKose(olay.clientX, olay.clientY)
   if (k.x === o.nisan.x && k.y === o.nisan.y) yonCevir()
@@ -931,6 +1178,7 @@ el.tahta.addEventListener('pointerup', (olay) => {
 el.tahta.addEventListener('pointercancel', () => {
   if (isaret) nisanKoy(isaret.nx, isaret.ny, o.nisan.eksen, false)
   isaret = null
+  kirli = true
 })
 
 // --- Girdi: tutma düğmesi --------------------------------------------------------------
@@ -1064,7 +1312,11 @@ azSorgu.addEventListener('change', ayarUygula)
 // --- Döngü ------------------------------------------------------------------------------
 function kareCiz(simdi) {
   kirli = false
-  cizim.ciz({ durum: o.durum, surum: o.surum, nisan: o.nisan, bilgi: o.bilgi, iz: o.iz, akis: o.tutuluyor, aski: o.faz === 'aski', tehlike: o.tehlike, ipucu: o.ipucu, az: azHareket() }, simdi)
+  cizilen++
+  cizim.ciz({
+    durum: o.durum, surum: o.surum, nisan: o.nisan, bilgi: o.bilgi, iz: o.iz, akis: o.tutuluyor, aski: o.faz === 'aski',
+    kademe: o.kademe, bag: o.faz === 'nisan' ? o.bag : [], buyutec: buyutecIsaretcisi(), ipucu: o.ipucu, az: azHareket(),
+  }, simdi)
 }
 
 function tik(simdi) {
@@ -1072,16 +1324,25 @@ function tik(simdi) {
   kare++
   const dt = simdi - sonZaman
   sonZaman = simdi
-  if (o.tutuluyor) akit(dt)
-  if (!(kirli || o.tutuluyor || cizim.canli() || (o.ipucu && !azHareket()))) return
-  kareCiz(simdi)
+  const tutuluyordu = o.tutuluyor
+  const isBasi = kareOlcum ? performance.now() : 0
+  if (o.tutuluyor && !elle) akit(dt)
+  // Nişan beklerken dünya durur: değişen bir şey yoksa kare çizilmez.
+  if (kirli || o.tutuluyor || cizim.canli() || (o.ipucu && !azHareket())) kareCiz(simdi)
+  if (kareOlcum) kareOlcum.push({ ara: dt, is: performance.now() - isBasi, tutus: tutuluyordu })
 }
 
 // --- Yerleşim ----------------------------------------------------------------------------
-/** Sıkı yerleşim: dikey ekran metne göre çok küçükse açılır. Karar cihaza değil, ekranın rem cinsinden boyuna bakar. */
+/**
+ * Sıkı yerleşim: dikey ekran metne göre çok küçükse açılır. Karar cihaza değil, ekranın rem cinsinden boyuna bakar.
+ * Ekran metne göre kısaysa (dikeyde sıkı yerleşim, yatayda kısa ekran) canlı puan göstergeden Bitirin düğmesine taşınır.
+ */
 function sikiGuncelle() {
-  const siki = !yataySorgu.matches && (remOlarak(window.innerHeight) < T.yerlesim.sikiBoy || remOlarak(window.innerWidth) < T.yerlesim.sikiEn)
+  const kisa = remOlarak(window.innerHeight) < T.yerlesim.sikiBoy
+  const siki = !yataySorgu.matches && (kisa || remOlarak(window.innerWidth) < T.yerlesim.sikiEn)
+  const puanDugmede = siki || (yataySorgu.matches && kisa)
   if (siki !== kok.hasAttribute('data-siki')) kok.toggleAttribute('data-siki', siki)
+  if (puanDugmede !== kok.hasAttribute('data-puan-dugmede')) kok.toggleAttribute('data-puan-dugmede', puanDugmede)
 }
 
 /** Tahta odak çubuğu çizilen tahtanın hemen altına, tahta genişliğinde oturur. */
@@ -1109,13 +1370,108 @@ addEventListener('resize', sikiGuncelle)
 new ResizeObserver(sikiGuncelle).observe($('remOlcer'))
 
 // --- Başlat ------------------------------------------------------------------------------
-sikiGuncelle()
-cizim.kur(el.tuval)
+// --- Platform: geri tuşu, arka plan, titreşim, paylaşım, çıkış onayı ---------------------------
+let cikisYaniti = null
+
+/** Çıkış onayı: yalnız hiçbir pencere açık değilken ve tutuş yokken geri basılırsa sorulur. */
+function cikisSor() {
+  return new Promise((coz) => {
+    cikisYaniti = (yanit) => {
+      cikisYaniti = null
+      if (el.cikis.open) el.cikis.close()
+      coz(yanit)
+      if (!yanit) el.tut.focus({ preventScroll: true })
+    }
+    el.cikis.showModal()
+    $('cikisHayir').focus()
+  })
+}
+$('cikisHayir').addEventListener('click', () => cikisYaniti && cikisYaniti(false))
+$('cikisEvet').addEventListener('click', () => {
+  kesinti()
+  if (cikisYaniti) cikisYaniti(true)
+})
+el.cikis.addEventListener('cancel', (olay) => {
+  olay.preventDefault()
+  if (cikisYaniti) cikisYaniti(false)
+})
+
+const platform = platformKur({ cikisOnayi: cikisSor, titresimAcik: true })
+ses.kopruBagla(platform)
+platform.durumCubugu('koyu')
+platform.disBaglantilariBagla()
+
+/**
+ * Geri tuşu (Android) sırası: çıkış sorusu, dil listesi, sonuç, silme onayı, Ayarlar, Bölümler, süren tutuş.
+ * Hiçbiri yoksa false döner ve platform çıkış onayını sorar. Geri tuşu kesim hakkı harcamaz: tutuş askıya alınır.
+ */
+function geriIsle() {
+  if (el.cikis.open) {
+    if (cikisYaniti) cikisYaniti(false)
+    return true
+  }
+  if (dilSecici && dilSecici.acik) {
+    dilSecici.kapat()
+    return true
+  }
+  if (el.sonuc.open) {
+    el.sonuc.close()
+    paftayaDon()
+    return true
+  }
+  if (el.ayarlar.open && !$('silOnay').hidden) {
+    silGorunum(false)
+    $('silAc').focus()
+    return true
+  }
+  for (const pencere of [el.ayarlar, el.pafta]) {
+    if (pencere.open) {
+      pencereKapat(pencere)
+      return true
+    }
+  }
+  if (o.tutuluyor) {
+    askiyaAl()
+    return true
+  }
+  return false
+}
+platform.geriEkle(geriIsle)
+// Uygulama arka plana gidince tutuş askıya alınır ve kayıt yazılır. Tarayıcıda görünürlük olayları aynı işi yapar.
+platform.arkaPlanda(kesinti)
+
+$('sonucPaylas').addEventListener('click', async () => {
+  if (!paylasMetni) return
+  const sonuc = await platform.paylas({ baslik: M.sabit.ad, metin: paylasMetni })
+  $('sonucDurum').textContent = sonuc === 'pano' ? M.kabuk.kopyalandi : sonuc === 'yok' ? M.paylas.olmadi : ''
+})
+
+if (TEST) ses.gunlukAc()
 ayarKur()
+sabitMetinleriYaz()
+sikiGuncelle()
+cizim.kur(el.tuval, $('zemin'))
 ayarUygula()
 baslangic()
 odakCubuguYerlestir()
-if (!depoCalisiyor) duyur(M.durum.kayitYok)
+dil.dinle(dilDegisti)
+
+// Çevrimdışı çalışma: service worker yalnız tarayıcıda kurulur. Capacitor paketinde dosyalar zaten cihazdadır.
+// Yeni sürüm oyunu yarıda kesmez: Ayarlar penceresinde bekler, oyuncu "Yenileyin" deyince uygulanır.
+if (!TEST || param.get('sw')) {
+  swKaydet({
+    guncellemeHazir: (uygula) => {
+      $('guncelleme').hidden = false
+      $('guncellemeUygula').onclick = () => {
+        kesinti()
+        uygula()
+      }
+    },
+  }).then((sonuc) => {
+    govde.dataset.sw = sonuc.durum
+  })
+}
+govde.dataset.hazir = ''
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(yenidenBoyutla)
 if (document.hidden) duraklatildi = true
 else dongu = requestAnimationFrame(tik)
@@ -1134,11 +1490,41 @@ if (TEST) {
         ozet: K.ozet(d), hamleler: o.hamleler.map((h) => ({ ...h })), tanim: JSON.parse(JSON.stringify(o.tanim)),
         ipucu: o.ipucu, azHareket: azHareket(), efekt: cizim.efektler(),
         cevrik: y.cevrik, hucre: y.hucre, tuvalYazi: y.yaziPx, tahta: y.tahta,
+        puan: K.puan(d), kademe: o.kademe.kademe, cizilen, bag: o.bag.map((k) => ({ ...k })), surukleAdim: cizim.surukleAdim(),
+        buyutec: buyutecIsaretcisi() ? cizim.buyutecKutusu(buyutecIsaretcisi()) : null,
       }
     },
     kose: (x, y) => cizim.koseKonumu(x, y),
     nisan: (x, y, eksen) => nisanKoy(x, y, eksen, false),
     siki: () => kok.hasAttribute('data-siki'),
     depo: () => depo.ham(),
+    // Aşağıdaki kancalar oyunu zamana bağlı olmadan sürer: aynı adım her koşuda aynı sonucu verir.
+    elle: (acik) => { elle = !!acik },
+    adim: (n) => { if (o.tutuluyor) akitAdim(n, 0) },
+    ciz: () => kareCiz(performance.now()),
+    tut: (acik) => (acik ? basla() : birakTut(true)),
+    /** Kural günlüğündeki bir hamleyi arayüzün kendi yolundan uygular: nişan, başla, akıt, bırak. */
+    hamle(h) {
+      if (h.bitir) return bitir()
+      nisanKoy(h.x, h.y, h.eksen, false)
+      basla()
+      if (!o.tutuluyor) return
+      akitAdim(h.adim, 0)
+      if (o.tutuluyor) birakTut(true)
+    },
+    bolumAc(no) {
+      if (!Number.isInteger(no) || no < 1 || no > kayit.pafta.acik) return
+      if (el.sonuc.open) el.sonuc.close()
+      bolumAc(no)
+    },
+    ses: () => ses.gunlukOku(),
+    sesSifirla: () => ses.gunlukAc(),
+    kayit: () => ({ yazma: depo.sayac().yazma, sorun: !!kayitSorunu }),
+    olcumAc: () => { kareOlcum = [] },
+    olcumOku: () => kareOlcum,
+    // Yayın testleri: geri tuşu, eksik çeviri anahtarları ve platform adı.
+    geri: () => platform.geri(),
+    eksik: () => [...dil.eksikler],
+    platform: () => platform.ad,
   }
 }
